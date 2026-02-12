@@ -1,0 +1,108 @@
+"use client"
+
+import Image from "next/image"
+import Link from "next/link"
+import { useState } from "react"
+
+const cards = [
+    {
+        title: "For Teachers",
+        desc: "Automates daily academic tasks so teachers can focus on teaching, not paperwork.",
+        illustration: "/images/Teacher.svg",
+    },
+    {
+        title: "For Admin",
+        desc: "Automates core operations so school leadership can focus on governance, growth, and quality education.",
+        illustration: "/images/Adnim.svg",
+    },
+    {
+        title: "For Students & Parents",
+        desc: "Gives parents and students clear access to academics, transport, and online classes, so they can focus on learning, not logistics.",
+        illustration: "/images/Student.svg",
+    },
+]
+
+export default function ErpWorksSection() {
+    const [selectedCard, setSelectedCard] = useState(0)
+
+    return (
+        <section className="w-full bg-white py-16 lg:py-24">
+            <div className="container mx-auto px-4 lg:px-8">
+
+                {/* Part 1: Header */}
+                <div className="text-center max-w-4xl mx-auto mb-16">
+                    <h2 className="text-3xl lg:text-5xl font-bold mb-6 text-gray-900">
+                        SFS ERP Works <span className="text-[#F48120]">For</span> Everyone
+                    </h2>
+                    <p className="text-lg lg:text-xl text-gray-600 leading-relaxed">
+                        Accessible through both a mobile app and a desktop web portal, it brings academics, administration, and operations together.
+                    </p>
+                </div>
+
+                {/* Part 2: Cards Grid */}
+                <div className="flex justify-center">
+                    <div className="flex flex-nowrap overflow-x-auto gap-4 md:gap-8 p-4 md:p-10 scrollbar-hide no-scrollbar max-w-full snap-x snap-mandatory">
+                        {cards.map((card, idx) => {
+                            const isSelected = selectedCard === idx
+                            return (
+                                <div
+                                    key={idx}
+                                    onClick={() => setSelectedCard(idx)}
+                                    className={`
+                  relative flex-shrink-0 snap-center
+                  flex flex-col items-center text-center 
+                  p-6 md:p-8 rounded-[24px] shadow-lg hover:shadow-2xl transition-all duration-300 cursor-pointer
+                  ${isSelected ? 'scale-105 z-10' : 'scale-100 z-0'}
+                  w-[85vw] sm:w-[320px] md:w-[310px] lg:w-[410.67px]
+                  h-[420px] md:h-[440px] lg:h-[453.35px]
+                `}
+                                    style={{
+                                        background: isSelected
+                                            ? 'linear-gradient(180deg, #F48120 25%, #B95500 100%)'
+                                            : 'linear-gradient(180deg, #D9CBBA 0%, #FFFFFF 100%)'
+                                    }}
+                                >
+                                    {/* Illustration */}
+                                    <div className="w-full h-48 mb-4 flex items-center justify-center">
+                                        <div className="relative w-[138.16px] h-[132.35px]">
+                                            <Image
+                                                src={card.illustration}
+                                                alt={card.title}
+                                                fill
+                                                className="object-contain"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <h3 className={`text-2xl font-bold mb-3 ${isSelected ? 'text-white' : 'text-[#F48120]'}`}>
+                                        <span className={isSelected ? "text-white" : "text-[#F48120]"}>For</span> {card.title.replace("For ", "")}
+                                    </h3>
+
+                                    <p className={`leading-relaxed mb-6 px-4 flex-grow text-sm ${isSelected ? 'text-white/90' : 'text-gray-600'}`}>
+                                        {card.desc}
+                                    </p>
+
+                                    <div className="mt-auto">
+                                        <Link
+                                            href="#"
+                                            className={`flex items-center gap-2 font-semibold transition-all duration-300 ${isSelected
+                                                ? "justify-center text-white bg-white/10 backdrop-blur-md border border-white/30 rounded-xl shadow-lg hover:bg-white/20 w-[176px] h-[56px]"
+                                                : "text-[#F48120] hover:text-[#E67010]"
+                                                }`}
+                                        >
+                                            Learn more
+                                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                            </svg>
+                                        </Link>
+                                    </div>
+                                </div>
+                            )
+                        })}
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    )
+}

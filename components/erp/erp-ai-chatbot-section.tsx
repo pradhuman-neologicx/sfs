@@ -1,0 +1,162 @@
+"use client"
+
+import { motion } from "framer-motion"
+import { Mic, ArrowRight, ChevronsRight, ChevronRight } from "lucide-react"
+import { useState, useEffect } from "react"
+
+export default function ErpAiChatbotSection() {
+  const [heading, setHeading] = useState("ERP AI Chatbot")
+  const [subheading, setSubheading] = useState("The ERP Platform includes a built-in AI chatbot that assists teachers and admins in quickly getting answers like:")
+  const [featuresList, setFeaturesList] = useState([
+    "Student details",
+    "Timetable",
+    "Attendance summary",
+    "Exam marks",
+    "Transport information",
+  ])
+  const [footerText, setFooterText] = useState("They don't need to search or open multiple screens; they simply ask in plain English.")
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch("https://strapi.schoolforschools.ai/api/erp-sec-z10")
+        const data = await response.json()
+
+        if (data?.data) {
+          const item = data.data
+          if (item.head) setHeading(item.head)
+          if (item.Subhead) setSubheading(item.Subhead)
+          if (item.ftext) setFooterText(item.ftext)
+
+          const newFeatures = [
+            item.list1,
+            item.list2,
+            item.list3,
+            item.list4,
+            item.list5,
+          ].filter(Boolean)
+
+          if (newFeatures.length > 0) {
+            setFeaturesList(newFeatures)
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch ErpAiChatbotSection content:", error)
+      }
+    }
+    fetchData()
+  }, [])
+  return (
+    <section className="relative w-full bg-[#231F20] py-8 sm:py-10 md:py-12 lg:py-16 xl:py-20 2xl:py-24 overflow-hidden">
+      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.6 }}
+          className="space-y-6 sm:space-y-8 md:space-y-10 lg:space-y-12 text-center"
+        >
+          {/* Title */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6 }}
+          >
+            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-[#F48120] leading-tight">
+              {heading}
+            </h2>
+          </motion.div>
+
+          {/* Introduction Paragraph */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+          >
+            <p className="text-[18px] sm:text-[20px] md:text-[22px] lg:text-[24px] xl:text-[26px] text-white font-normal leading-relaxed max-w-4xl mx-auto">
+              {subheading}
+            </p>
+          </motion.div>
+
+          {/* Bullet Points */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="w-full flex justify-center"
+          >
+            <ul className="flex flex-wrap justify-center items-center gap-x-6 sm:gap-x-8 md:gap-x-10 lg:gap-x-12 gap-y-3 sm:gap-y-4">
+              {featuresList.map((feature, index) => (
+                <li
+                  key={index}
+                  className="flex items-center gap-3 sm:gap-4 text-[18px] sm:text-[20px] md:text-[26px] lg:text-[28px] xl:text-[35px] font-bold text-white"
+                >
+                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-3 md:h-3 rounded-full bg-white"></span>
+                  <span className="whitespace-nowrap">{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+
+          {/* Chatbot Visual */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex items-center justify-center py-8 sm:py-10 md:py-12 lg:py-16"
+          >
+            <div className="flex items-start gap-2 sm:gap-8 md:gap-10 lg:gap-12 w-full max-w-5xl">
+              {/* Chatbot Character (placeholder image) */}
+              <div className="flex-shrink-0 flex justify-center self-end mt-8 sm:mt-12">
+                <img
+                  src="/images/character.svg"
+                  alt="ERP AI chatbot character"
+                  className="w-20 sm:w-32 md:w-36 lg:w-40 xl:w-44 object-contain"
+                />
+              </div>
+
+              {/* Chat Input Field */}
+              <div className="flex-1 min-w-0">
+                <div className="bg-white rounded-tl-full rounded-bl-[2.5rem] rounded-tr-full rounded-br-full sm:rounded-bl-[3rem] md:rounded-bl-[3.5rem] lg:rounded-bl-[4rem] xl:rounded-bl-[4.5rem] px-2.5 sm:px-4 md:px-6 lg:px-8 xl:px-10 py-4 sm:py-7 md:py-8 lg:py-9 xl:py-8 shadow-lg flex items-center justify-between w-full min-h-[52px] sm:min-h-0 gap-1.5 sm:gap-0">
+                  <span className="text-[14px] sm:text-[24px] md:text-[28px] lg:text-[30px] xl:text-[32px] text-[#353535] font-normal sm:flex-shrink-0 truncate pr-1 sm:pr-0 min-w-0">
+                    Ask me anything
+                  </span>
+                  <div className="flex items-center gap-1.5 sm:gap-5 ml-1 sm:ml-6 flex-shrink-0">
+                    {/* Microphone Icon - outlined circle with orange glyph */}
+                    <div className="w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 rounded-full border border-gray-300 bg-white flex items-center justify-center cursor-pointer flex-shrink-0">
+
+                      <img src="/images/mic.svg" alt="Mic" width={24} height={24} className="w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 xl:w-9 xl:h-9 text-[#F48120]" />
+                      {/* <Mic className="w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 xl:w-9 xl:h-9 text-[#F48120]" /> */}
+                    </div>
+                    {/* Arrow Icon - outlined circle with orange glyph */}
+                    <div className="w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 rounded-full border border-gray-300 bg-white flex items-center justify-center cursor-pointer flex-shrink-0">
+                      <ChevronRight className="w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 xl:w-9 xl:h-9 text-[#F48120]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* End Paragraph */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="pt-4 sm:pt-5 md:pt-6 lg:pt-8"
+          >
+            <p className="text-sm sm:text-base md:text-md lg:text-lg xl:text-xl text-white font-normal leading-relaxed max-w-5xl mx-auto">
+              {footerText}
+            </p>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+

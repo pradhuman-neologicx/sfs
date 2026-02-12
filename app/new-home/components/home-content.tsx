@@ -1,0 +1,31 @@
+import MainHero from "@/components/new-home/main-hero"
+import ErpWorksSection from "@/components/new-home/erp-works-section"
+import LabDesignedSection from "@/components/new-home/lab-designed-section"
+import VouchingSection from "@/components/new-home/vouching-section"
+import TeamShowcaseSection from "@/components/new-home/team-showcase-section"
+import WhyGoForUsSection from "@/components/new-home/why-go-for-us-section"
+import SolutionsForSchoolsSection from "@/components/new-home/solutions-for-schools-section"
+import ErpGetDemoSection from "@/components/new-home/erp-get-demo-section"
+import Footer from "@/components/new-home/footer"
+
+export default function HomeContent() {
+  return (
+    <main className="w-full">
+
+      <MainHero />
+      <WhyGoForUsSection />
+      <SolutionsForSchoolsSection />
+      <ErpWorksSection />
+      <LabDesignedSection />
+      <VouchingSection />
+      <TeamShowcaseSection />
+      <ErpGetDemoSection />
+      <Footer />
+    </main>
+  )
+}
+
+
+
+
+
