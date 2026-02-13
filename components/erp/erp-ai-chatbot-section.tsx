@@ -5,8 +5,8 @@ import { Mic, ArrowRight, ChevronsRight, ChevronRight } from "lucide-react"
 import { useState, useEffect } from "react"
 
 export default function ErpAiChatbotSection() {
-  const [heading, setHeading] = useState("ERP AI Chatbot")
-  const [subheading, setSubheading] = useState("The ERP Platform includes a built-in AI chatbot that assists teachers and admins in quickly getting answers like:")
+  const [heading, setHeading] = useState("Meet SOFISTO, the versatile AI Chatbot")
+  const [subheading, setSubheading] = useState("The ERP Platform includes a built-in AI chatbot that assists teachers and admins in quickly getting answers like")
   const [featuresList, setFeaturesList] = useState([
     "Student details",
     "Timetable",
@@ -63,7 +63,7 @@ export default function ErpAiChatbotSection() {
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6 }}
           >
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-[#F48120] leading-tight">
+            <h2 className="text-3xl sm:text-4xl md:text-[52px] font-semibold text-white leading-tight">
               {heading}
             </h2>
           </motion.div>
@@ -80,7 +80,7 @@ export default function ErpAiChatbotSection() {
             </p>
           </motion.div>
 
-          {/* Bullet Points */}
+          {/* Feature List Pipeline Style */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -88,17 +88,20 @@ export default function ErpAiChatbotSection() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="w-full flex justify-center"
           >
-            <ul className="flex flex-wrap justify-center items-center gap-x-6 sm:gap-x-8 md:gap-x-10 lg:gap-x-12 gap-y-3 sm:gap-y-4">
+            <div className="flex flex-wrap justify-center items-center gap-y-2 max-w-4xl mx-auto">
               {featuresList.map((feature, index) => (
-                <li
-                  key={index}
-                  className="flex items-center gap-3 sm:gap-4 text-[18px] sm:text-[20px] md:text-[26px] lg:text-[28px] xl:text-[35px] font-bold text-white"
-                >
-                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 md:w-3 md:h-3 rounded-full bg-white"></span>
-                  <span className="whitespace-nowrap">{feature}</span>
-                </li>
+                <div key={index} className="flex items-center">
+                  <span
+                    className="text-[24px] font-medium whitespace-nowrap text-white hover:text-[#F48120] transition-colors duration-300 cursor-pointer"
+                  >
+                    {feature}
+                  </span>
+                  {index !== featuresList.length - 1 && (
+                    <span className="text-[#6D6D6D] mx-4 sm:mx-6 text-[24px] font-light">|</span>
+                  )}
+                </div>
               ))}
-            </ul>
+            </div>
           </motion.div>
 
           {/* Chatbot Visual */}

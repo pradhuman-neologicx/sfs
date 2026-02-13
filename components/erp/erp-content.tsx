@@ -1,4 +1,6 @@
 import ErpHeroSection from "./erp-hero-section"
+import UpgradeToSfsSection from "./upgrade-to-sfs-section"
+import ManagesItAllSection from "./manages-it-all-section"
 import ErpHeroImageSection from "./erp-hero-image-section"
 import ErpWhatIsSection from "./erp-what-is-section"
 import ErpWhySection from "./erp-why-section"
@@ -15,21 +17,16 @@ import Testimonials from "../testimonials"
 
 export default function ErpContent() {
   return (
-    <main className="relative w-full pt-20" style={{ fontFamily: "'Inter', sans-serif" }}>
+    <main className="relative w-full" style={{ fontFamily: "'Inter', sans-serif" }}>
       <ErpHeroSection />
-      <ErpHeroImageSection />
-      <ErpWhatIsSection />
-      <ErpWhySection />
-      <ErpWhoSection />
-      <ErpFeaturesSection />
-      <ErpWhyNeedSection />
-      <ErpProblemsSection />
+      <UpgradeToSfsSection />
+      <ManagesItAllSection />
       <ErpPlatformInActionSection />
-      <ErpAiChatbotSection />  
-      <ErpPartnerSchoolsSection />
-      <Testimonials />
+      <ErpAiChatbotSection />
+      <ErpFeaturesSection />
+      <ErpProblemsSection />
       <ErpGetDemoSection />
-    
+
 
       <Footer />
     </main>

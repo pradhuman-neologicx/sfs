@@ -99,7 +99,7 @@ export default function ErpProblemsSection() {
         <AnimatePresence initial={false}>
           <motion.div
             key={currentIndex}
-            initial={{ x: "100%", opacity: 0 }} 
+            initial={{ x: "100%", opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: "-100%", opacity: 0 }}
             transition={{ duration: 0.8, ease: "easeInOut" }}
