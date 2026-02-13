@@ -49,7 +49,7 @@ export default function TeamShowcaseSection() {
                 {/* Heading */}
                 <div className="text-center mb-32">
                     <h2 className="text-[52px] font-semibold text-gray-900 mb-4">
-                        Here <span className="text-[#F48120]">For</span> You
+                        Here <span className="text-[#F48120]">For</span> You Ganesh
                     </h2>
                     <p className="text-gray-600 text-lg max-w-2xl mx-auto">
                         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras tincidunt, turpis ac sodales blandit, arcu ex semper libero.
