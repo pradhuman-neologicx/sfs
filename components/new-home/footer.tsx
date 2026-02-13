@@ -193,11 +193,11 @@ export default function Footer() {
     }, [])
 
     return (
-        <footer className="w-full bg-[#525252] text-white py-8 md:py-10 lg:py-14 px-4 md:px-8">
-            <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-8 lg:gap-10">
+        <footer className="w-full bg-[#525252] text-white py-10 lg:py-14 px-6 md:px-8">
+            <div className="max-w-[1400px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-10">
 
                 {/* Column 1: Logo & Description */}
-                <div className="flex flex-col items-start gap-2 md:gap-3 lg:gap-4">
+                <div className="flex flex-col items-start gap-4">
                     {logoUrl && (
                         <div className="relative w-auto" style={{ minHeight: "32px" }}>
                             <Image
@@ -205,28 +205,28 @@ export default function Footer() {
                                 alt="School For Schools"
                                 width={200}
                                 height={48}
-                                className="h-8 md:h-10 lg:h-12 object-contain"
+                                className="h-10 lg:h-12 object-contain"
                                 style={{ width: "auto", maxWidth: "200px" }}
                             />
                         </div>
                     )}
-                    <p className="text-gray-300 text-xs leading-relaxed max-w-xs">
+                    <p className="text-gray-300 text-sm leading-relaxed max-w-xs">
                         {tagline}
                     </p>
                 </div>
 
                 {/* Column 2: Quick Links */}
                 {quickLinks.length > 0 && (
-                    <div className="flex flex-col gap-2 md:gap-3 lg:gap-4">
+                    <div className="flex flex-col gap-4">
                         <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
                             {quickLinksHeading}
                         </h3>
-                        <ul className="flex flex-col gap-1 md:gap-1.5 lg:gap-2">
+                        <ul className="flex flex-col gap-2">
                             {quickLinks.map((link, index) => (
                                 <li key={`${link.label}-${index}`}>
                                     <Link
                                         href={link.href}
-                                        className="text-gray-300 text-xs md:text-sm hover:text-[#F48120] transition-colors duration-200"
+                                        className="text-gray-300 text-sm hover:text-[#F48120] transition-colors duration-200"
                                     >
                                         {link.label}
                                     </Link>
@@ -238,16 +238,16 @@ export default function Footer() {
 
                 {/* Column 3: Resources */}
                 {resourcesLinks.length > 0 && (
-                    <div className="flex flex-col gap-2 md:gap-3 lg:gap-4">
+                    <div className="flex flex-col gap-4">
                         <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
                             {resourcesHeading}
                         </h3>
-                        <ul className="flex flex-col gap-1 md:gap-1.5 lg:gap-2">
+                        <ul className="flex flex-col gap-2">
                             {resourcesLinks.map((link, index) => (
                                 <li key={`${link.label}-${index}`}>
                                     <Link
                                         href={link.href}
-                                        className="text-gray-300 text-xs md:text-sm hover:text-[#F48120] transition-colors duration-200"
+                                        className="text-gray-300 text-sm hover:text-[#F48120] transition-colors duration-200"
                                     >
                                         {link.label}
                                     </Link>
@@ -259,11 +259,11 @@ export default function Footer() {
 
                 {/* Column 4: Contact */}
                 {contactItems.length > 0 && (
-                    <div className="flex flex-col gap-2 md:gap-3 lg:gap-4">
+                    <div className="flex flex-col gap-4">
                         <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
                             {contactHeading}
                         </h3>
-                        <ul className="flex flex-col gap-2 md:gap-2.5 lg:gap-3">
+                        <ul className="flex flex-col gap-3">
                             {contactItems.map((contact, index) => (
                                 <li key={`contact-${index}`} className="flex items-start gap-3">
                                     <span
@@ -273,12 +273,12 @@ export default function Footer() {
                                     {contact.link ? (
                                         <a
                                             href={contact.link}
-                                            className="text-gray-300 text-xs md:text-sm hover:text-[#F48120] transition-colors duration-200"
+                                            className="text-gray-300 text-sm hover:text-[#F48120] transition-colors duration-200"
                                         >
                                             {contact.text}
                                         </a>
                                     ) : (
-                                        <span className="text-gray-300 text-xs md:text-sm max-w-[200px]">
+                                        <span className="text-gray-300 text-sm max-w-[200px]">
                                             {contact.text}
                                         </span>
                                     )}
@@ -290,10 +290,10 @@ export default function Footer() {
             </div>
 
             {/* Footer Bottom Line */}
-            <div className="max-w-[1400px] mx-auto mt-8 md:mt-10 lg:mt-12 pt-6 md:pt-6 lg:pt-8 border-t border-gray-600/50">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="max-w-[1400px] mx-auto mt-10 lg:mt-12 pt-8 border-t border-gray-600/50">
+                <div className="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-4">
                     {/* Left: Copyright */}
-                    <div className="flex-1 text-left">
+                    <div className="flex-1 text-center lg:text-left order-3 lg:order-1">
                         <p className="text-gray-400 text-xs">
                             {copyright}
                         </p>
@@ -301,7 +301,7 @@ export default function Footer() {
 
                     {/* Center: Social Media Icons */}
                     {socialIcons.length > 0 && (
-                        <div className="flex items-center justify-center gap-4 flex-1">
+                        <div className="flex items-center justify-center gap-6 lg:gap-4 flex-1 order-1 lg:order-2">
                             {socialIcons.map((icon, index) => (
                                 <a
                                     key={`social-${index}`}
@@ -311,7 +311,7 @@ export default function Footer() {
                                 >
                                     <span
                                         dangerouslySetInnerHTML={{ __html: icon.svg }}
-                                        className="w-6 h-6"
+                                        className="w-6 h-6 grayscale hover:grayscale-0 transition-all duration-300"
                                     />
                                 </a>
                             ))}
@@ -320,8 +320,8 @@ export default function Footer() {
 
                     {/* Right: Privacy Policy Links */}
                     {privacyPolicy && (
-                        <div className="flex-1 text-right">
-                            <div className="text-gray-400 text-xs flex flex-wrap gap-x-1 justify-end">
+                        <div className="flex-1 text-center lg:text-right order-2 lg:order-3">
+                            <div className="text-gray-400 text-xs flex flex-wrap gap-x-2 justify-center lg:justify-end">
                                 {privacyPolicy.match(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)/g)?.map((policy, index, array) => {
                                     const trimmed = policy.trim()
                                     if (!trimmed) return null
@@ -333,7 +333,6 @@ export default function Footer() {
                                             >
                                                 {trimmed}
                                             </Link>
-                                            {index < array.length - 1 && " "}
                                         </span>
                                     )
                                 }) || privacyPolicy.split(" ").map((word, index, array) => (
@@ -344,7 +343,6 @@ export default function Footer() {
                                         >
                                             {word}
                                         </Link>
-                                        {index < array.length - 1 && " "}
                                     </span>
                                 ))}
                             </div>

@@ -4,13 +4,14 @@ export async function GET() {
     try {
         const strapiBaseUrl = process.env.NEXT_PUBLIC_STRAPI_BASE_URL || process.env.NEW_STRAPI_URL || "http://160.187.167.213"
         const baseUrl = strapiBaseUrl.replace(/\/+$/, "")
-        
-        const response = await fetch(`${baseUrl}/api/schoolforschools?populate=*`, {
+
+        // Try hero-section endpoint based on user feedback
+        const response = await fetch(`${baseUrl}/api/hero-section?populate=*`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
             },
-            next: { revalidate: 300 } // Cache for 5 minutes
+            next: { revalidate: 0 }
         })
 
         if (!response.ok) {
@@ -18,7 +19,7 @@ export async function GET() {
         }
 
         const json = await response.json()
-        
+
         return NextResponse.json(json, {
             headers: {
                 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
