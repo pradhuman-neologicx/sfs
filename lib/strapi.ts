@@ -33,6 +33,7 @@ export function getStrapiHeaders(): HeadersInit {
 
 /**
  * Fetch data from Strapi with proper error handling
+ * Returns empty data ({ data: null }) for 404s instead of throwing errors
  */
 export async function fetchStrapi<T = any>(
     endpoint: string,
@@ -41,19 +42,32 @@ export async function fetchStrapi<T = any>(
     const url = getStrapiUrl(endpoint)
     const headers = getStrapiHeaders()
 
-    const response = await fetch(url, {
-        ...options,
-        headers: {
-            ...headers,
-            ...options.headers,
-        },
-    })
+    try {
+        const response = await fetch(url, {
+            ...options,
+            headers: {
+                ...headers,
+                ...options.headers,
+            },
+        })
 
-    if (!response.ok) {
-        throw new Error(`Strapi fetch failed: ${response.status} ${response.statusText}`)
+        // Return empty data for 404s instead of throwing error
+        if (response.status === 404) {
+            console.warn(`Strapi endpoint not found (404): ${endpoint}`)
+            return { data: null } as T
+        }
+
+        // Return empty data for other errors too
+        if (!response.ok) {
+            console.error(`Strapi fetch failed: ${response.status} ${response.statusText} for ${endpoint}`)
+            return { data: null } as T
+        }
+
+        return response.json()
+    } catch (error) {
+        console.error(`Strapi fetch error for ${endpoint}:`, error)
+        return { data: null } as T
     }
-
-    return response.json()
 }
 
 /**
