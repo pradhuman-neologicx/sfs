@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
+import { fetchStrapi } from "@/lib/strapi"
 
 export default function ErpWhoSection() {
   const [heading, setHeading] = useState("Who it's for")
@@ -29,8 +30,7 @@ export default function ErpWhoSection() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch("https://strapi.schoolforschools.ai/api/erp-sec5s")
-        const data = await response.json()
+        const data = await fetchStrapi("/api/erp-sec5s")
 
         if (data?.data && data.data.length > 0) {
           const item = data.data[0]

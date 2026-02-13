@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useTransform, useInView, useMotionValue, AnimatePresence } from "framer-motion"
 import { useState, useEffect, useRef } from "react"
+import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 
 interface SidebarItem {
   id: string
@@ -364,12 +365,9 @@ export default function ErpPlatformInActionSection() {
   useEffect(() => {
     const fetchPlatformActionImages = async () => {
       try {
-        const response = await fetch("https://strapi.schoolforschools.ai/api/erp-sec9s?populate=*", { cache: 'no-store' })
-        const json = await response.json()
+        const json = await fetchStrapi("/api/erp-sec9s?populate=*")
 
         if (json?.data && json.data.length > 0) {
-          const strapiBase = "https://strapi.schoolforschools.ai"
-
           setDevices(prev => {
             const newDevices = [...prev]
 
@@ -378,11 +376,11 @@ export default function ErpPlatformInActionSection() {
             sortedData.forEach((item: any, index: number) => {
               if (index < newDevices.length) {
                 const desktopUrl = item.sxdx?.[0]?.url
-                  ? (item.sxdx[0].url.startsWith('http') ? item.sxdx[0].url : `${strapiBase}${item.sxdx[0].url}`)
+                  ? getStrapiMediaUrl(item.sxdx[0].url)
                   : newDevices[index].desktop
 
                 const mobileUrls = item.sxpx && item.sxpx.length > 0
-                  ? item.sxpx.map((img: any) => img.url.startsWith('http') ? img.url : `${strapiBase}${img.url}`)
+                  ? item.sxpx.map((img: any) => getStrapiMediaUrl(img.url))
                   : newDevices[index].mobile
 
                 newDevices[index] = {

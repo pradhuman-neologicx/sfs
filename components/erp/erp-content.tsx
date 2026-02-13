@@ -9,6 +9,7 @@ import ErpWhoSection from "./erp-who-section"
 import ErpFeaturesSection from "./erp-features-section"
 import ErpPlatformInActionSection from "./erp-platform-in-action-section"
 import ErpAiChatbotSection from "./erp-ai-chatbot-section"
+import ErpWhatYouGainSection from "./erp-what-you-gain-section"
 import ErpProblemsSection from "./erp-problems-section"
 import ErpGetDemoSection from "./erp-get-demo-section"
 import ErpPartnerSchoolsSection from "./erp-partner-schools-section"
@@ -23,6 +24,7 @@ export default function ErpContent() {
       <ManagesItAllSection />
       <ErpPlatformInActionSection />
       <ErpAiChatbotSection />
+      <ErpWhatYouGainSection />
       <ErpFeaturesSection />
       <ErpProblemsSection />
       <ErpGetDemoSection />

@@ -1,21 +1,35 @@
 import { NextResponse } from 'next/server'
+import { fetchStrapi, getStrapiHeaders, getStrapiUrl } from '@/lib/strapi'
 
 export async function GET() {
     try {
-        const strapiBaseUrl = process.env.NEXT_PUBLIC_STRAPI_BASE_URL || process.env.NEW_STRAPI_URL || "http://160.187.167.213"
-        const baseUrl = strapiBaseUrl.replace(/\/+$/, "")
+        const url = getStrapiUrl('/api/hero-section?populate=*')
+        const headers = getStrapiHeaders()
 
-        // Try hero-section endpoint based on user feedback
-        const response = await fetch(`${baseUrl}/api/hero-section?populate=*`, {
+        const response = await fetch(url, {
             method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+            headers,
             next: { revalidate: 0 }
         })
 
+        // If endpoint doesn't exist (404), return empty data instead of error
+        if (response.status === 404) {
+            console.warn('Hero section endpoint not found in Strapi, returning empty data')
+            return NextResponse.json({ data: null }, {
+                headers: {
+                    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+                },
+            })
+        }
+
         if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`)
+            console.error(`Strapi API error: ${response.status} ${response.statusText}`)
+            // Return empty data for other errors too
+            return NextResponse.json({ data: null }, {
+                headers: {
+                    'Cache-Control': 'public, s-maxage=60',
+                },
+            })
         }
 
         const json = await response.json()
@@ -27,7 +41,13 @@ export async function GET() {
         })
     } catch (error) {
         console.error('Error fetching main hero content:', error)
-        return NextResponse.json({ error: 'Failed to fetch content' }, { status: 500 })
+        // Return empty data instead of error
+        return NextResponse.json({ data: null }, {
+            headers: {
+                'Cache-Control': 'public, s-maxage=60',
+            },
+        })
     }
 }
+
 

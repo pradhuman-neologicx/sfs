@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring } from "framer-motion"
 import { useRef, useEffect, useState } from "react"
+import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 
 export default function ErpWhatIsSection() {
   const [headerText, setHeaderText] = useState("What is the ERP Platform?")
@@ -15,17 +16,12 @@ export default function ErpWhatIsSection() {
   useEffect(() => {
     const fetchContent = async () => {
       try {
-        const [resHeader, resTagline, resDesc, resImage] = await Promise.all([
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec3-header"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec3-text1"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec3-text2"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec3-image?populate=*")
+        const [dataHeader, dataTagline, dataDesc, dataImage] = await Promise.all([
+          fetchStrapi("/api/erp-sec3-header"),
+          fetchStrapi("/api/erp-sec3-text1"),
+          fetchStrapi("/api/erp-sec3-text2"),
+          fetchStrapi("/api/erp-sec3-image?populate=*")
         ])
-
-        const dataHeader = await resHeader.json()
-        const dataTagline = await resTagline.json()
-        const dataDesc = await resDesc.json()
-        const dataImage = await resImage.json()
 
         if (dataHeader?.data?.text) setHeaderText(dataHeader.data.text)
         if (dataTagline?.data?.text) setTagline(dataTagline.data.text)
@@ -34,10 +30,7 @@ export default function ErpWhatIsSection() {
         // Handle Image
         const imageField = dataImage?.data?.image || dataImage?.data?.Image || dataImage?.data?.img || dataImage?.data?.Img;
         if (imageField?.url) {
-          const url = imageField.url.startsWith("http")
-            ? imageField.url
-            : `https://strapi.schoolforschools.ai${imageField.url}`
-          setImageUrl(url)
+          setImageUrl(getStrapiMediaUrl(imageField.url))
         }
 
       } catch (error) {

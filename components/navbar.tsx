@@ -18,7 +18,7 @@ const navItems = [
 export default function Navbar() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
-  const [logoUrl, setLogoUrl] = useState("")
+  const [logoUrl, setLogoUrl] = useState("/images/logo.png") // Default to local logo
 
   useEffect(() => {
     const loadLogo = async () => {
@@ -28,15 +28,22 @@ export default function Navbar() {
           headers: { Accept: "application/json" },
         })
         if (!res.ok) {
-          throw new Error(`logo status ${res.status}: ${res.statusText}`)
+          console.warn(`Logo API returned ${res.status}, using local logo`)
+          return // Keep default local logo
         }
         const json = await res.json()
+
+        // If no data from Strapi, keep using local logo
+        if (!json?.data) {
+          console.warn("No logo data from Strapi, using local logo")
+          return
+        }
 
         // Handle both Strapi v4 formats: data.logo (direct) or data.attributes.logo.data (nested)
         const logoData = json?.data?.logo || json?.data?.attributes?.logo?.data || json?.data?.attributes?.logo
 
         if (!logoData) {
-          console.warn("No logo data found in response. Full response:", json)
+          console.warn("No logo data found in response, using local logo")
           return
         }
 
@@ -62,7 +69,8 @@ export default function Navbar() {
           }
         }
       } catch (err) {
-        // Silently fail - logo will show loading state
+        console.warn("Error loading logo from Strapi, using local logo:", err)
+        // Keep default local logo
       }
     }
     loadLogo()

@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion"
 import { useRef, useState, useEffect } from "react"
 import { FileText, AlertTriangle, FileStack, Clock, Search } from "lucide-react"
+import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 
 export default function ErpWhySection() {
   const sectionRef = useRef(null)
@@ -44,43 +45,27 @@ export default function ErpWhySection() {
     const fetchContent = async () => {
       try {
         const [
-          resWhy, resSimple, resTeach, resHence, resHeader,
-          resCard1Text, resCard1Svg, resCard2Text, resCard2Svg,
-          resCard3Text, resCard3Svg, resCard4Text, resCard4Svg,
-          resCard5Text, resCard5Svg
+          dataWhy, dataSimple, dataTeach, dataHence, dataHeader,
+          dataCard1Text, dataCard1Svg, dataCard2Text, dataCard2Svg,
+          dataCard3Text, dataCard3Svg, dataCard4Text, dataCard4Svg,
+          dataCard5Text, dataCard5Svg
         ] = await Promise.all([
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-text1"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-text2"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-text3"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-text4"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-header"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-card1-text"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-card1-svg?populate=*"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-card2-text"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-card2-svg?populate=*"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-card3-text"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-card3-svg?populate=*"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-card4-text"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-card4-svg?populate=*"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-card5-text"),
-          fetch("https://strapi.schoolforschools.ai/api/erp-sec4-card5-svg?populate=*")
+          fetchStrapi("/api/erp-sec4-text1"),
+          fetchStrapi("/api/erp-sec4-text2"),
+          fetchStrapi("/api/erp-sec4-text3"),
+          fetchStrapi("/api/erp-sec4-text4"),
+          fetchStrapi("/api/erp-sec4-header"),
+          fetchStrapi("/api/erp-sec4-card1-text"),
+          fetchStrapi("/api/erp-sec4-card1-svg?populate=*"),
+          fetchStrapi("/api/erp-sec4-card2-text"),
+          fetchStrapi("/api/erp-sec4-card2-svg?populate=*"),
+          fetchStrapi("/api/erp-sec4-card3-text"),
+          fetchStrapi("/api/erp-sec4-card3-svg?populate=*"),
+          fetchStrapi("/api/erp-sec4-card4-text"),
+          fetchStrapi("/api/erp-sec4-card4-svg?populate=*"),
+          fetchStrapi("/api/erp-sec4-card5-text"),
+          fetchStrapi("/api/erp-sec4-card5-svg?populate=*")
         ])
-
-        const dataWhy = await resWhy.json()
-        const dataSimple = await resSimple.json()
-        const dataTeach = await resTeach.json()
-        const dataHence = await resHence.json()
-        const dataHeader = await resHeader.json()
-        const dataCard1Text = await resCard1Text.json()
-        const dataCard1Svg = await resCard1Svg.json()
-        const dataCard2Text = await resCard2Text.json()
-        const dataCard2Svg = await resCard2Svg.json()
-        const dataCard3Text = await resCard3Text.json()
-        const dataCard3Svg = await resCard3Svg.json()
-        const dataCard4Text = await resCard4Text.json()
-        const dataCard4Svg = await resCard4Svg.json()
-        const dataCard5Text = await resCard5Text.json()
-        const dataCard5Svg = await resCard5Svg.json()
 
         if (dataWhy?.data?.text) setWhyText(dataWhy.data.text)
         if (dataSimple?.data?.text) setSimpleIdeaText(dataSimple.data.text)
@@ -98,10 +83,7 @@ export default function ErpWhySection() {
           }
           const svg1Field = dataCard1Svg?.data?.svg || dataCard1Svg?.data?.SVG || dataCard1Svg?.data?.icon || dataCard1Svg?.data?.Icon;
           if (svg1Field?.url) {
-            const url = svg1Field.url.startsWith("http")
-              ? svg1Field.url
-              : `https://strapi.schoolforschools.ai${svg1Field.url}`
-            benefit1.icon = url
+            benefit1.icon = getStrapiMediaUrl(svg1Field.url)
           }
           newBenefits[0] = benefit1
 
@@ -112,10 +94,7 @@ export default function ErpWhySection() {
           }
           const svg2Field = dataCard2Svg?.data?.svg || dataCard2Svg?.data?.SVG || dataCard2Svg?.data?.icon || dataCard2Svg?.data?.Icon;
           if (svg2Field?.url) {
-            const url = svg2Field.url.startsWith("http")
-              ? svg2Field.url
-              : `https://strapi.schoolforschools.ai${svg2Field.url}`
-            benefit2.icon = url
+            benefit2.icon = getStrapiMediaUrl(svg2Field.url)
           }
           newBenefits[1] = benefit2
 
@@ -126,10 +105,7 @@ export default function ErpWhySection() {
           }
           const svg3Field = dataCard3Svg?.data?.svg || dataCard3Svg?.data?.SVG || dataCard3Svg?.data?.icon || dataCard3Svg?.data?.Icon;
           if (svg3Field?.url) {
-            const url = svg3Field.url.startsWith("http")
-              ? svg3Field.url
-              : `https://strapi.schoolforschools.ai${svg3Field.url}`
-            benefit3.icon = url
+            benefit3.icon = getStrapiMediaUrl(svg3Field.url)
           }
           newBenefits[2] = benefit3
 
@@ -140,10 +116,7 @@ export default function ErpWhySection() {
           }
           const svg4Field = dataCard4Svg?.data?.svg || dataCard4Svg?.data?.SVG || dataCard4Svg?.data?.icon || dataCard4Svg?.data?.Icon;
           if (svg4Field?.url) {
-            const url = svg4Field.url.startsWith("http")
-              ? svg4Field.url
-              : `https://strapi.schoolforschools.ai${svg4Field.url}`
-            benefit4.icon = url
+            benefit4.icon = getStrapiMediaUrl(svg4Field.url)
           }
           newBenefits[3] = benefit4
 
@@ -154,10 +127,7 @@ export default function ErpWhySection() {
           }
           const svg5Field = dataCard5Svg?.data?.svg || dataCard5Svg?.data?.SVG || dataCard5Svg?.data?.icon || dataCard5Svg?.data?.Icon;
           if (svg5Field?.url) {
-            const url = svg5Field.url.startsWith("http")
-              ? svg5Field.url
-              : `https://strapi.schoolforschools.ai${svg5Field.url}`
-            benefit5.icon = url
+            benefit5.icon = getStrapiMediaUrl(svg5Field.url)
           }
           newBenefits[4] = benefit5
 

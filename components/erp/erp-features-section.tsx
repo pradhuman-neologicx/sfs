@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
+import { fetchStrapi } from "@/lib/strapi"
 
 interface Feature {
   number: string
@@ -71,17 +72,15 @@ export default function ErpFeaturesSection() {
     const fetchData = async () => {
       try {
         setIsLoading(true)
-        
+
         // Fetch Heading
-        const headingRes = await fetch("https://strapi.schoolforschools.ai/api/erp-sec6-heading")
-        const headingData = await headingRes.json()
+        const headingData = await fetchStrapi("/api/erp-sec6-heading")
         if (headingData?.data?.text) {
           setHeading(headingData.data.text)
         }
 
         // Fetch Features
-        const featuresRes = await fetch("https://strapi.schoolforschools.ai/api/erp-sec6s")
-        const featuresData = await featuresRes.json()
+        const featuresData = await fetchStrapi("/api/erp-sec6s")
 
         if (featuresData?.data && Array.isArray(featuresData.data)) {
           const mappedFeatures = featuresData.data

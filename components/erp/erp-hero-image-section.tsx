@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
+import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 
 export default function ErpHeroImageSection() {
     const [heading, setHeading] = useState("The School For Schools")
@@ -13,19 +14,13 @@ export default function ErpHeroImageSection() {
     useEffect(() => {
         const fetchContent = async () => {
             try {
-                const [res1, res2, res3, resImage, resOverlay] = await Promise.all([
-                    fetch("https://strapi.schoolforschools.ai/api/erp-sec1-heading1"),
-                    fetch("https://strapi.schoolforschools.ai/api/erp-sec1-heading2"),
-                    fetch("https://strapi.schoolforschools.ai/api/erp-sec1-text"),
-                    fetch("https://strapi.schoolforschools.ai/api/erp-sec2-image?populate=*"),
-                    fetch("https://strapi.schoolforschools.ai/api/erp-sec2-text")
+                const [data1, data2, data3, dataImage, dataOverlay] = await Promise.all([
+                    fetchStrapi("/api/erp-sec1-heading1"),
+                    fetchStrapi("/api/erp-sec1-heading2"),
+                    fetchStrapi("/api/erp-sec1-text"),
+                    fetchStrapi("/api/erp-sec2-image?populate=*"),
+                    fetchStrapi("/api/erp-sec2-text")
                 ])
-
-                const data1 = await res1.json()
-                const data2 = await res2.json()
-                const data3 = await res3.json()
-                const dataImage = await resImage.json()
-                const dataOverlay = await resOverlay.json()
 
                 if (data1?.data?.heading) setHeading(data1.data.heading)
                 if (data2?.data?.heading) setSubHeading(data2.data.heading)
@@ -35,10 +30,7 @@ export default function ErpHeroImageSection() {
                 // Handle Image
                 const imageField = dataImage?.data?.image || dataImage?.data?.Image || dataImage?.data?.img || dataImage?.data?.Img;
                 if (imageField?.url) {
-                    const url = imageField.url.startsWith("http")
-                        ? imageField.url
-                        : `https://strapi.schoolforschools.ai${imageField.url}`
-                    setImageUrl(url)
+                    setImageUrl(getStrapiMediaUrl(imageField.url))
                 }
 
             } catch (error) {

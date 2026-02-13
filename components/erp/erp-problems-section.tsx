@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion"
 import { useState, useEffect } from "react"
+import { fetchStrapi } from "@/lib/strapi"
 
 interface Card {
   title: string
@@ -25,8 +26,7 @@ export default function ErpProblemsSection() {
     const fetchData = async () => {
       try {
         setIsLoading(true)
-        const response = await fetch("https://strapi.schoolforschools.ai/api/erp-sec8s")
-        const data = await response.json()
+        const data = await fetchStrapi("/api/erp-sec8s")
 
         if (data?.data && Array.isArray(data.data)) {
           const sortedData = data.data.sort((a: StrapiItem, b: StrapiItem) => a.id - b.id);

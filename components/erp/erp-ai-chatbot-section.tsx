@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 import { Mic, ArrowRight, ChevronsRight, ChevronRight } from "lucide-react"
 import { useState, useEffect } from "react"
+import { fetchStrapi } from "@/lib/strapi"
 
 export default function ErpAiChatbotSection() {
   const [heading, setHeading] = useState("Meet SOFISTO, the versatile AI Chatbot")
@@ -19,8 +20,7 @@ export default function ErpAiChatbotSection() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch("https://strapi.schoolforschools.ai/api/erp-sec-z10")
-        const data = await response.json()
+        const data = await fetchStrapi("/api/erp-sec-z10")
 
         if (data?.data) {
           const item = data.data
