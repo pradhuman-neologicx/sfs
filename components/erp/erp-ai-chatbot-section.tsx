@@ -112,9 +112,9 @@ export default function ErpAiChatbotSection() {
             transition={{ duration: 0.6, delay: 0.3 }}
             className="flex items-center justify-center py-8 sm:py-10 md:py-12 lg:py-16"
           >
-            <div className="flex items-start gap-2 sm:gap-8 md:gap-10 lg:gap-12 w-full max-w-5xl">
+            <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10 lg:gap-12 w-full max-w-5xl">
               {/* Chatbot Character (placeholder image) */}
-              <div className="flex-shrink-0 flex justify-center self-end mt-8 sm:mt-12">
+              <div className="flex-shrink-0 flex justify-center md:self-end mt-0 md:mt-12">
                 <img
                   src="/images/character.svg"
                   alt="ERP AI chatbot character"
@@ -123,8 +123,8 @@ export default function ErpAiChatbotSection() {
               </div>
 
               {/* Chat Input Field */}
-              <div className="flex-1 min-w-0">
-                <div className="bg-white rounded-tl-full rounded-bl-[2.5rem] rounded-tr-full rounded-br-full sm:rounded-bl-[3rem] md:rounded-bl-[3.5rem] lg:rounded-bl-[4rem] xl:rounded-bl-[4.5rem] px-2.5 sm:px-4 md:px-6 lg:px-8 xl:px-10 py-4 sm:py-7 md:py-8 lg:py-9 xl:py-8 shadow-lg flex items-center justify-between w-full min-h-[52px] sm:min-h-0 gap-1.5 sm:gap-0">
+              <div className="flex-1 w-full min-w-0">
+                <div className="bg-white rounded-[2rem] sm:rounded-[3rem] md:rounded-tl-full md:rounded-bl-[3.5rem] md:rounded-tr-full md:rounded-br-full lg:rounded-bl-[4rem] xl:rounded-bl-[4.5rem] px-4 sm:px-6 md:px-6 lg:px-8 xl:px-10 py-4 sm:py-6 md:py-8 lg:py-9 xl:py-8 shadow-lg flex items-center justify-between w-full min-h-[60px] sm:min-h-[80px] md:min-h-0 gap-3 sm:gap-0">
                   <span className="text-[14px] sm:text-[24px] md:text-[28px] lg:text-[30px] xl:text-[32px] text-[#353535] font-normal sm:flex-shrink-0 truncate pr-1 sm:pr-0 min-w-0">
                     Ask me anything
                   </span>

@@ -87,7 +87,7 @@ export default function WhyGoForUsSection() {
                         className="absolute left-2 md:left-4 lg:left-8 top-1/2 -translate-y-1/2 w-8 h-8 md:w-12 md:h-12 bg-white rounded-full shadow-lg flex items-center justify-center z-20 hover:scale-110 transition-transform cursor-pointer"
                     >
                         <img
-                            src="/images/Left.svg"
+                            src="/images/left.svg"
                             alt="Previous"
                             className="w-4 h-3 md:w-[29.73px] md:h-[17.47px]"
                         />
@@ -97,7 +97,7 @@ export default function WhyGoForUsSection() {
                         className="absolute right-2 md:right-4 lg:right-8 top-1/2 -translate-y-1/2 w-8 h-8 md:w-12 md:h-12 bg-white rounded-full shadow-lg flex items-center justify-center z-20 hover:scale-110 transition-transform cursor-pointer"
                     >
                         <img
-                            src="/images/Right.svg"
+                            src="/images/Righ.svg"
                             alt="Next"
                             className="w-4 h-3 md:w-[29.73px] md:h-[17.47px]"
                         />

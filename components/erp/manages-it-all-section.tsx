@@ -6,7 +6,7 @@ import { List, Users } from "lucide-react"
 export default function ManagesItAllSection() {
     return (
         <section
-            className="w-full bg-white flex flex-col items-center justify-start pt-20 mt-[380px] pb-20"
+            className="w-full bg-white flex flex-col items-center justify-start pt-16 md:pt-20 mt-16 xl:mt-[380px] pb-16 md:pb-20"
             style={{ minHeight: '941px', fontFamily: "'Inter', sans-serif" }}
         >
             <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -21,9 +21,9 @@ export default function ManagesItAllSection() {
                 </div>
 
                 {/* Part 2: Image and Cards Section */}
-                <div className="w-full flex flex-col lg:flex-row gap-8 items-start">
+                <div className="w-full flex flex-col lg:flex-row gap-4 xl:gap-8 items-center lg:items-start">
                     {/* Left Side Image */}
-                    <div className="w-full lg:w-auto flex-shrink-0">
+                    <div className="w-full lg:w-1/2 flex-shrink-0 flex justify-center lg:justify-start">
                         <img
                             src="/images/Manage it All.svg"
                             alt="Manage it All"
@@ -37,14 +37,13 @@ export default function ManagesItAllSection() {
                         {/* Top Row - Two Cards */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <ManageCard
-                                icon={<List className="w-6 h-6 text-[#F48120]" />}
+                                icon={<List className="w-16 h-16 text-[#F48120]" />}
                                 title="Daily Operations"
                                 items={["Admissions", "Attendance", "Timetables", "Exams"]}
-                                highlightedItem="Admissions"
                             />
 
                             <ManageCard
-                                icon={<Users className="w-6 h-6 text-[#F48120]" />}
+                                icon={<img src="/images/Group_light.svg" alt="Coordination" className="w-16 h-16" />}
                                 title="Coordination"
                                 items={["Communication", "Taranport", "Fees"]}
                                 backgroundColor="#F5F0E8"
@@ -52,13 +51,13 @@ export default function ManagesItAllSection() {
                         </div>
 
                         {/* Bottom Row - Wide Card */}
+                        {/* Bottom Row - Wide Card */}
                         <div
-                            className="bg-[#E8F0FF] p-6 flex items-center gap-6"
-                            style={{ width: '628px', height: '156px', borderRadius: '24px' }}
+                            className="bg-[#E8F0FF] p-4 lg:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 lg:gap-6 w-full lg:w-full xl:max-w-[628px] rounded-[24px]"
                         >
                             {/* Icon Container */}
-                            <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center flex-shrink-0">
-                                <List className="w-6 h-6 text-[#F48120]" />
+                            <div className="bg-white rounded-full flex items-center justify-center flex-shrink-0 w-[72px] h-[72px] lg:w-[92px] lg:h-[92px]">
+                                <img src="/images/Teach.svg" alt="Teaching Workflow" className="w-[40px] h-[40px] lg:w-16 lg:h-16" />
                             </div>
 
                             {/* Content */}
@@ -67,10 +66,10 @@ export default function ManagesItAllSection() {
                                     Teaching Workflow
                                 </h3>
                                 <div className="flex flex-wrap gap-2">
-                                    <span className="px-3 py-1.5 rounded text-sm bg-white text-[#353535]">
+                                    <span className="px-3 py-1.5 rounded text-sm bg-white text-[#353535] cursor-pointer transition-colors duration-300 hover:bg-[#F48120] hover:text-white">
                                         Assignments
                                     </span>
-                                    <span className="px-3 py-1.5 rounded text-sm bg-white text-[#353535]">
+                                    <span className="px-3 py-1.5 rounded text-sm bg-white text-[#353535] cursor-pointer transition-colors duration-300 hover:bg-[#F48120] hover:text-white">
                                         Academic planning
                                     </span>
                                 </div>

@@ -15,88 +15,78 @@ export default function ErpWhatYouGainSection() {
                     What You Gain
                 </h2>
 
-                <div className="flex flex-col items-center gap-6 w-full max-w-5xl">
+                <div className="flex flex-col items-center gap-4 sm:gap-6 w-full max-w-5xl">
                     {/* Row 1: 3 Buttons */}
-                    <div className="flex flex-wrap justify-center gap-4 sm:gap-6 w-full">
+                    <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-3 sm:gap-4 lg:gap-6 w-full">
                         {/* Button 1: Less Paperwork (Transparent -> Orange Hover) */}
                         <div
-                            className="bg-white/20 rounded-xl flex items-center justify-center px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group"
-                            style={{ height: '60px', minWidth: '220px' }}
+                            className="bg-white/20 rounded-xl flex items-center justify-center px-4 sm:px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group w-full sm:w-auto h-[50px] sm:h-[60px] min-w-0 sm:min-w-[220px]"
                         >
                             <img
                                 src="/images/Paper work.svg"
                                 alt="Less Paperwork"
-                                className="w-6 h-6 object-contain"
-                                style={{ filter: 'brightness(0) invert(1)' }}
+                                className="w-5 h-5 sm:w-6 sm:h-6 object-contain filter brightness-0 invert"
                             />
-                            <span className="text-white font-medium text-lg">
+                            <span className="text-white font-medium text-base sm:text-lg">
                                 Less Paperwork
                             </span>
                         </div>
 
                         {/* Button 2: Saves Staff Time (Transparent -> Orange Hover) */}
                         <div
-                            className="bg-white/20 rounded-xl flex items-center justify-center px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group"
-                            style={{ height: '60px', minWidth: '220px' }}
+                            className="bg-white/20 rounded-xl flex items-center justify-center px-4 sm:px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group w-full sm:w-auto h-[50px] sm:h-[60px] min-w-0 sm:min-w-[220px]"
                         >
                             <img
                                 src="/images/Timer.svg"
                                 alt="Saves Staff Time"
-                                className="w-6 h-6 object-contain"
-                                style={{ filter: 'brightness(0) invert(1)' }}
+                                className="w-5 h-5 sm:w-6 sm:h-6 object-contain filter brightness-0 invert"
                             />
-                            <span className="text-white font-medium text-lg">
+                            <span className="text-white font-medium text-base sm:text-lg">
                                 Saves Staff Time
                             </span>
                         </div>
 
                         {/* Button 3: No Repeated Entries (Transparent -> Orange Hover) */}
                         <div
-                            className="bg-white/20 rounded-xl flex items-center justify-center px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group"
-                            style={{ height: '60px', minWidth: '240px' }}
+                            className="bg-white/20 rounded-xl flex items-center justify-center px-4 sm:px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group w-full sm:w-auto h-[50px] sm:h-[60px] min-w-0 sm:min-w-[240px]"
                         >
                             <img
                                 src="/images/No Repeat.svg"
                                 alt="No Repeated Entries"
-                                className="w-6 h-6 object-contain"
-                                style={{ filter: 'brightness(0) invert(1)' }}
+                                className="w-5 h-5 sm:w-6 sm:h-6 object-contain filter brightness-0 invert"
                             />
-                            <span className="text-white font-medium text-lg">
+                            <span className="text-white font-medium text-base sm:text-lg">
                                 No Repeated Entries
                             </span>
                         </div>
                     </div>
 
                     {/* Row 2: 2 Buttons */}
-                    <div className="flex flex-wrap justify-center gap-4 sm:gap-6 w-full">
+                    <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-3 sm:gap-4 lg:gap-6 w-full">
                         {/* Button 4: Fewer Manual Errors (Transparent -> Orange Hover) */}
                         <div
-                            className="bg-white/20 rounded-xl flex items-center justify-center px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group"
-                            style={{ height: '60px', minWidth: '240px' }}
+                            className="bg-white/20 rounded-xl flex items-center justify-center px-4 sm:px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group w-full sm:w-auto h-[50px] sm:h-[60px] min-w-0 sm:min-w-[240px]"
                         >
                             <img
                                 src="/images/Manual Erros.svg"
                                 alt="Fewer Manual Errors"
-                                className="w-6 h-6 object-contain"
-                                style={{ filter: 'brightness(0) invert(1)' }}
+                                className="w-5 h-5 sm:w-6 sm:h-6 object-contain filter brightness-0 invert"
                             />
-                            <span className="text-white font-medium text-lg">
+                            <span className="text-white font-medium text-base sm:text-lg">
                                 Fewer Manual Errors
                             </span>
                         </div>
 
                         {/* Button 5: Shared Information Across The School (Transparent -> Orange Hover) */}
                         <div
-                            className="bg-white/20 rounded-xl flex items-center justify-center px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group"
-                            style={{ height: '60px', minWidth: '280px' }}
+                            className="bg-white/20 rounded-xl flex items-center justify-center px-4 sm:px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group w-full sm:w-auto h-auto min-h-[50px] sm:min-h-[60px] py-2 sm:py-0 min-w-0 sm:min-w-[280px]"
                         >
                             <img
                                 src="/images/Shared.svg"
                                 alt="Shared Information"
-                                className="w-6 h-6 object-contain"
-                                style={{ filter: 'brightness(0) invert(1)' }}
+                                className="w-5 h-5 sm:w-6 sm:h-6 object-contain filter brightness-0 invert"
                             />
-                            <span className="text-white font-medium text-lg text-center leading-tight">
+                            <span className="text-white font-medium text-base sm:text-lg text-center leading-tight">
                                 Shared Information Across The School
                             </span>
                         </div>

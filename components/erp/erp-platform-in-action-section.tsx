@@ -983,14 +983,14 @@ export default function ErpPlatformInActionSection() {
           <div className="flex gap-4 mt-6 lg:mt-0 shrink-0">
             <button
               onClick={handlePrevSidebarItem}
-              className="w-12 h-12 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none"
+              className="w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none hover:bg-gray-50"
               aria-label="Previous item"
             >
               <img src="/images/left.svg" alt="Previous" className="w-[24px] h-[14.1px]" />
             </button>
             <button
               onClick={handleNextSidebarItem}
-              className="w-12 h-12 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none"
+              className="w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none hover:bg-gray-50"
               aria-label="Next item"
             >
               <img src="/images/Righ.svg" alt="Next" className="w-[24px] h-[14.1px]" />
