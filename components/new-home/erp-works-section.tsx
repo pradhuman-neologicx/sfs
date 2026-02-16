@@ -8,7 +8,7 @@ const cards = [
     {
         title: "For Teachers",
         desc: "Automates daily academic tasks so teachers can focus on teaching, not paperwork.",
-        illustration: "/images/Teacher.svg",
+        illustration: "/images/Teacher Vector Image.svg",
     },
     {
         title: "For Admin",
