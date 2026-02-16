@@ -27,8 +27,8 @@ export default function ErpContent() {
       <ErpAiChatbotSection />
       <ErpWhatYouGainSection />
       <ErpWhoItsForSection />
-      <ErpFeaturesSection />
-      <ErpProblemsSection />
+      {/* <ErpFeaturesSection /> */}
+      {/* <ErpProblemsSection /> */}
       <ErpGetDemoSection />
 
 

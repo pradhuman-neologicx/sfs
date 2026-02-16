@@ -2,7 +2,7 @@
 
 export default function ErpWhoItsForSection() {
     return (
-        <section className="w-full py-16 md:py-24 bg-[#FAF9F6]">
+        <section className="w-full pt-16 md:pt-24 pb-8 md:pb-12 bg-[#FAF9F6]">
             <div className="container mx-auto px-4">
                 <div className="flex flex-col lg:flex-row items-start justify-between gap-8 lg:gap-12 w-full">
 
@@ -235,56 +235,56 @@ export default function ErpWhoItsForSection() {
                     {/* Features Grid - 2x3 Layout */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {/* Card 1: Communication & Access */}
-                        <div className="relative w-full h-[462px] rounded-[16px] overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div className="relative w-full h-[462px] flex items-center justify-center">
                             <img
                                 src="/images/Communication.svg"
                                 alt="Communication & Access"
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-contain"
                             />
                         </div>
 
                         {/* Card 2: User Friendly */}
-                        <div className="relative w-full h-[462px] rounded-[16px] overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div className="relative w-full h-[462px] flex items-center justify-center">
                             <img
                                 src="/images/User Friendly.svg"
                                 alt="User Friendly"
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-contain"
                             />
                         </div>
 
                         {/* Card 3: Records & Tracking */}
-                        <div className="relative w-full h-[462px] rounded-[16px] overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div className="relative w-full h-[462px] flex items-center justify-center">
                             <img
                                 src="/images/Record.svg"
                                 alt="Records & Tracking"
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-contain"
                             />
                         </div>
 
                         {/* Card 4: Planning & Scheduling */}
-                        <div className="relative w-full h-[462px] rounded-[16px] overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div className="relative w-full h-[462px] flex items-center justify-center">
                             <img
                                 src="/images/Plannning.svg"
                                 alt="Planning & Scheduling"
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-contain"
                             />
                         </div>
 
                         {/* Card 5: Academic Workflow */}
-                        <div className="relative w-full h-[462px] rounded-[16px] overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div className="relative w-full h-[462px] flex items-center justify-center">
                             <img
                                 src="/images/Academic.svg"
                                 alt="Academic Workflow"
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-contain"
                             />
                         </div>
 
                         {/* Card 6: Safety & Security */}
-                        <div className="relative w-full h-[462px] rounded-[16px] overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div className="relative w-full h-[462px] flex items-center justify-center">
                             <img
                                 src="/images/Security and scan.svg"
                                 alt="Safety & Security"
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-contain"
                             />
                         </div>
                     </div>
