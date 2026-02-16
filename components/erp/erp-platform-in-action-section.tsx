@@ -111,7 +111,9 @@ function SidebarItemComponent({
     >
       <motion.button
         onClick={() => onItemClick(item.id, index)}
-        className={`w-full lg:w-full text-left m-1 sm:m-2 !ml-2 sm:!ml-3 py-2 sm:py-2.5 md:py-3 px-3 lg:px-0 transition-colors duration-200 text-sm sm:text-base md:text-xl lg:text-xl xl:text-2xl font-bold whitespace-normal lg:whitespace-normal overflow-visible ${isActive ? "text-[#F48120]" : "text-gray-800"
+        className={`w-full lg:w-full text-left py-2 sm:py-2.5 md:py-3 px-3 lg:px-4 transition-all duration-300 text-sm sm:text-base md:text-[18px] lg:text-[18px] xl:text-[20px] font-semibold whitespace-normal lg:whitespace-normal overflow-visible ${isActive
+          ? "text-[#F48120] bg-gradient-to-b from-[#F48120]/30 to-transparent rounded-t-2xl"
+          : "text-gray-800 hover:text-[#F48120] hover:bg-gray-50"
           }`}
         whileHover={{ opacity: 0.8 }}
         whileTap={{ scale: 0.98 }}
@@ -121,7 +123,7 @@ function SidebarItemComponent({
       {index < totalItems - 1 && (
         <motion.div
           style={{ opacity: finalOpacity }}
-          className="lg:border-b-2 border-r-2 lg:border-r-0 border-gray-400 lg:h-0"
+          className="lg:border-b-2 border-r-2 lg:border-r-0 border-[#EBE3DD] lg:h-0"
         ></motion.div>
       )}
     </motion.div>
@@ -194,7 +196,7 @@ function DeviceMockupComponent({
     <div className="flex flex-row gap-3 sm:gap-4 md:gap-3 lg:gap-4 xl:gap-3 mt-3 items-center lg:items-end xl:items-center">
       {/* Desktop/Tablet Mockup - Using SVG Frame */}
       <motion.div
-        className="flex justify-center sm:justify-start lg:items-end xl:items-center flex-shrink-0 w-full lg:w-full xl:w-full h-[200px] sm:h-[250px] md:h-[300px] lg:h-[350px] xl:h-[450px] max-w-[200px] sm:max-w-[250px] md:max-w-[300px] lg:max-w-[420px] xl:max-w-[550px]"
+        className="flex justify-center sm:justify-start lg:items-end xl:items-center flex-shrink-0 w-full lg:w-full xl:w-full h-[200px] sm:h-[250px] md:h-[300px] lg:h-[450px] xl:h-[550px] max-w-[200px] sm:max-w-[250px] md:max-w-[300px] lg:max-w-[520px] xl:max-w-[650px]"
         animate={{
           opacity: targetOpacity, // Apply opacity animation on all screen sizes
         }}
@@ -460,81 +462,9 @@ export default function ErpPlatformInActionSection() {
     return () => unsubscribe()
   }, [activeIndex, isInView])
 
-  // Handle sidebar item click - scroll device container to corresponding device
+  // Handle sidebar item click - simply update active item
   const handleSidebarItemClick = (id: string, index: number) => {
     setActiveItem(id)
-
-    // Scroll device container to corresponding device
-    const deviceContainer = deviceScrollableContainerRef.current
-    const deviceElement = deviceItemRefs.current[index]
-
-    if (deviceContainer && deviceElement) {
-      isScrollingDevice.current = true
-      const containerRect = deviceContainer.getBoundingClientRect()
-      const elementRect = deviceElement.getBoundingClientRect()
-
-      if (isMobile) {
-        // Horizontal scroll for mobile - center the active device
-        const scrollLeft = deviceContainer.scrollLeft
-        const elementCenterX = elementRect.left + elementRect.width / 2
-        const containerCenterX = containerRect.left + containerRect.width / 2
-        const targetScroll = scrollLeft + elementCenterX - containerCenterX
-
-        deviceContainer.scrollTo({
-          left: Math.max(0, targetScroll),
-          behavior: 'smooth'
-        })
-      } else {
-        // Vertical scroll for desktop - scroll to top edge
-        const scrollTop = deviceContainer.scrollTop
-        const targetScroll = scrollTop + elementRect.top - containerRect.top
-
-        deviceContainer.scrollTo({
-          top: Math.max(0, targetScroll),
-          behavior: 'smooth'
-        })
-      }
-
-      // Reset flag after scroll animation
-      setTimeout(() => {
-        isScrollingDevice.current = false
-      }, 500)
-    }
-
-    // Also scroll sidebar to center the clicked item
-    const sidebarContainer = scrollableContainerRef.current
-    const sidebarElement = sidebarItemRefs.current[index]
-
-    if (sidebarContainer && sidebarElement) {
-      isScrollingSidebar.current = true
-      const containerRect = sidebarContainer.getBoundingClientRect()
-      const elementRect = sidebarElement.getBoundingClientRect()
-
-      if (isMobile) {
-        // Horizontal scroll for mobile
-        const scrollLeft = sidebarContainer.scrollLeft
-        const targetScroll = scrollLeft + elementRect.left - containerRect.left - (containerRect.width / 2) + (elementRect.width / 2)
-
-        sidebarContainer.scrollTo({
-          left: Math.max(0, targetScroll),
-          behavior: 'smooth'
-        })
-      } else {
-        // Vertical scroll for desktop
-        const scrollTop = sidebarContainer.scrollTop
-        const targetScroll = scrollTop + elementRect.top - containerRect.top - (containerRect.height / 2) + (elementRect.height / 2)
-
-        sidebarContainer.scrollTo({
-          top: Math.max(0, targetScroll),
-          behavior: 'smooth'
-        })
-      }
-
-      // Reset flag after scroll animation
-      setTimeout(() => {
-        isScrollingSidebar.current = false
-      }, 500)
-    }
   }
 
   // Handle next sidebar item (for mobile chevron) - cycles to next item
@@ -542,6 +472,13 @@ export default function ErpPlatformInActionSection() {
     const currentIndex = sidebarItems.findIndex(item => item.id === activeItem)
     const nextIndex = (currentIndex + 1) % sidebarItems.length
     handleSidebarItemClick(sidebarItems[nextIndex].id, nextIndex)
+  }
+
+  // Handle previous sidebar item
+  const handlePrevSidebarItem = () => {
+    const currentIndex = sidebarItems.findIndex(item => item.id === activeItem)
+    const prevIndex = (currentIndex - 1 + sidebarItems.length) % sidebarItems.length
+    handleSidebarItemClick(sidebarItems[prevIndex].id, prevIndex)
   }
 
   // Track scroll position of sidebar container to determine last 2 visible items
@@ -1025,17 +962,41 @@ export default function ErpPlatformInActionSection() {
     >
       <div className="w-full max-w-[1400px] xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
         {/* Title */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-8 sm:mb-10 md:mb-14 lg:mb-20"
-        >
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-800 leading-tight">
-            The ERP Platform in Action
-          </h2>
-        </motion.div>
+        {/* Header Section with Title, Description and Navigation Buttons */}
+        <div className="flex flex-col lg:flex-row justify-between items-end mb-8 sm:mb-10 md:mb-14 lg:mb-20 mx-2 sm:mx-4 md:mx-6 lg:mx-12 xl:mx-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6 }}
+            className="text-left max-w-3xl"
+          >
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-800 leading-tight">
+              SFS <span className="text-[#F48120]">ERP</span> in Action
+            </h2>
+            <p className="mt-4 text-lg sm:text-xl md:text-2xl font-normal text-gray-600">
+              We run all school operations on one platform, so classrooms stay uninterrupted.
+            </p>
+          </motion.div>
+
+          {/* Navigation Buttons */}
+          <div className="flex gap-4 mt-6 lg:mt-0 shrink-0">
+            <button
+              onClick={handlePrevSidebarItem}
+              className="w-12 h-12 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none"
+              aria-label="Previous item"
+            >
+              <img src="/images/left.svg" alt="Previous" className="w-[24px] h-[14.1px]" />
+            </button>
+            <button
+              onClick={handleNextSidebarItem}
+              className="w-12 h-12 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none"
+              aria-label="Next item"
+            >
+              <img src="/images/Righ.svg" alt="Next" className="w-[24px] h-[14.1px]" />
+            </button>
+          </div>
+        </div>
 
         {/* Main Content: Devices on top (mobile), Sidebar at bottom (mobile) */}
         <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 md:gap-6 lg:gap-8 xl:gap-12 items-start mx-2 sm:mx-4 md:mx-6 lg:mx-12 xl:mx-16">
@@ -1063,7 +1024,7 @@ export default function ErpPlatformInActionSection() {
               {/* Sidebar Items - Grid on mobile, vertical list on desktop */}
               <div
                 ref={scrollableContainerRef}
-                className="lg:max-h-[550px] xl:max-h-[800px] overflow-y-auto lg:overflow-y-auto overflow-x-hidden lg:overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                className="lg:max-h-[600px] xl:max-h-[700px] overflow-y-auto lg:overflow-y-auto overflow-x-hidden lg:overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
                 style={{
                   scrollbarWidth: 'none',
                   msOverflowStyle: 'none',
@@ -1092,25 +1053,26 @@ export default function ErpPlatformInActionSection() {
                             sidebarItemRefs.current[index] = el
                           }}
                           data-sidebar-item={index}
-                          className={`${showBottomDivider ? 'border-b border-gray-400' : ''
+                          className={`${showBottomDivider ? 'border-b border-[#EBE3DD]' : ''
                             } relative overflow-hidden min-w-0`}
                           style={{ minWidth: 0 }}
                         >
                           {/* Column divider with vertical padding to not touch row lines */}
                           {showRightDivider && (
                             <div
-                              className="absolute right-0 w-px bg-gray-400 top-3 bottom-3 sm:top-4 sm:bottom-4 z-10"
+                              className="absolute right-0 w-px bg-[#EBE3DD] top-3 bottom-3 sm:top-4 sm:bottom-4 z-10"
                             />
                           )}
                           <motion.button
                             onClick={() => handleSidebarItemClick(item.id, index)}
-                            className={`w-full h-full text-center py-3 sm:py-4 px-2 sm:px-3 transition-colors duration-200 text-xs sm:text-sm font-bold whitespace-normal break-words ${isActive ? "text-[#F48120]" : "text-gray-800"
+                            className={`w-full h-full text-center py-3 sm:py-4 px-2 sm:px-3 transition-all duration-300 text-xs sm:text-sm font-semibold whitespace-normal break-words ${isActive
+                              ? "text-[#F48120] bg-gradient-to-b from-[#F48120]/25 to-transparent rounded-t-2xl"
+                              : "text-gray-800 hover:text-[#F48120] hover:bg-gray-50 border-b border-[#EBE3DD]"
                               }`}
                             style={{
                               wordBreak: 'break-word',
                               overflowWrap: 'anywhere',
                               overflow: 'hidden',
-                              minWidth: 0,
                               maxWidth: '100%',
                             }}
                             whileHover={{ opacity: 0.8 }}
@@ -1156,45 +1118,18 @@ export default function ErpPlatformInActionSection() {
             </div>
           </div>
 
-          {/* Right Side: Device Mockups - Top on mobile, Right on desktop */}
+          {/* Right Side: Device Mockup - Top on mobile, Right on desktop */}
           <div className="flex-1 w-full order-1 lg:order-2">
-            <div
-              ref={deviceScrollableContainerRef}
-              className="lg:max-h-[700px] xl:max-h-[800px] overflow-y-auto lg:overflow-y-auto overflow-x-auto lg:overflow-x-hidden [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-              style={{
-                scrollbarWidth: 'none',
-                msOverflowStyle: 'none',
-              }}
-            >
-              <div className="flex flex-row lg:flex-col gap-6 sm:gap-7 md:gap-8 lg:gap-12 xl:gap-12 items-start justify-start pl-0 sm:pl-0 md:pl-0 pr-2 sm:pr-4 lg:px-0">
-                {devices.map((device, index) => {
-                  const isLastTwoVisible = deviceLastTwoVisibleIndices.includes(index)
-                  const activeIndex = sidebarItems.findIndex(item => item.id === activeItem)
-                  const isActive = index === activeIndex
-                  return (
-                    <div
-                      key={device.id}
-                      ref={(el) => {
-                        deviceItemRefs.current[index] = el
-                      }}
-                      data-device-index={index}
-                      className="flex-shrink-0"
-                    >
-                      <DeviceMockupComponent
-                        device={device}
-                        index={index}
-                        totalDevices={devices.length}
-                        scrollProgress={deviceScrollProgress}
-                        isLastTwoVisible={isLastTwoVisible}
-                        isScrolledToBottom={isDeviceScrolledToBottom}
-                        isActive={isActive}
-                        onNextItem={isActive ? handleNextSidebarItem : undefined}
-                      />
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
+            <DeviceMockupComponent
+              device={devices[sidebarItems.findIndex(item => item.id === activeItem)]}
+              index={sidebarItems.findIndex(item => item.id === activeItem)}
+              totalDevices={devices.length}
+              scrollProgress={deviceScrollProgress}
+              isLastTwoVisible={false}
+              isScrolledToBottom={false}
+              isActive={true}
+              onNextItem={handleNextSidebarItem}
+            />
           </div>
         </div>
       </div>
