@@ -14,7 +14,7 @@ import ErpWhoItsForSection from "./erp-who-its-for-section"
 import ErpProblemsSection from "./erp-problems-section"
 import ErpGetDemoSection from "./erp-get-demo-section"
 import ErpPartnerSchoolsSection from "./erp-partner-schools-section"
-import Footer from "@/components/footer"
+import Footer from "@/components/new-home/footer"
 import Testimonials from "../testimonials"
 
 export default function ErpContent() {

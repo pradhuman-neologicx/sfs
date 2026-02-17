@@ -163,8 +163,8 @@ function BannerContent({ activeTab }: { activeTab: string }) {
 
 function BannerGif({ activeTab }: { activeTab: string }) {
     const GIF_DATA: Record<string, string> = {
-        Ladder: "/images/Ladder to bridge .gif",
-        DNA: "/images/Ladder to DNA.gif",
+        Ladder: "/images/Ladder to DNA.gif",
+        DNA: "/images/Ladder to Core.gif",
         Bridges: "/images/Ladder to bridge .gif",
         Steps: "/images/Ladder to infinite.gif",
         Adventure: "/images/Adventure.gif"
