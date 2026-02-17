@@ -167,7 +167,7 @@ function BannerGif({ activeTab }: { activeTab: string }) {
         DNA: "/images/Ladder to DNA.gif",
         Bridges: "/images/Ladder to bridge .gif",
         Steps: "/images/Ladder to infinite.gif",
-        Adventure: "/images/Ladder to Core.gif"
+        Adventure: "/images/Adventure.gif"
     }
 
     const getBannerKey = (tab: string) => {
