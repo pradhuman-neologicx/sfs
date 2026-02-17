@@ -125,19 +125,17 @@ export default function ErpAiChatbotSection() {
               {/* Chat Input Field */}
               <div className="flex-1 w-full min-w-0">
                 <div className="bg-white rounded-[2rem] sm:rounded-[3rem] md:rounded-tl-full md:rounded-bl-[3.5rem] md:rounded-tr-full md:rounded-br-full lg:rounded-bl-[4rem] xl:rounded-bl-[4.5rem] px-4 sm:px-6 md:px-6 lg:px-8 xl:px-10 py-4 sm:py-6 md:py-8 lg:py-9 xl:py-8 shadow-lg flex items-center justify-between w-full min-h-[60px] sm:min-h-[80px] md:min-h-0 gap-3 sm:gap-0">
-                  <span className="text-[14px] sm:text-[24px] md:text-[28px] lg:text-[30px] xl:text-[32px] text-[#353535] font-normal sm:flex-shrink-0 truncate pr-1 sm:pr-0 min-w-0">
+                  <span className="text-[14px] sm:text-[24px] md:text-[28px] lg:text-[30px] xl:text-[32px] text-[#72716C] font-normal sm:flex-shrink-0 truncate pr-1 sm:pr-0 min-w-0">
                     Ask me anything
                   </span>
                   <div className="flex items-center gap-1.5 sm:gap-5 ml-1 sm:ml-6 flex-shrink-0">
-                    {/* Microphone Icon - outlined circle with orange glyph */}
-                    <div className="w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 rounded-full border border-gray-300 bg-white flex items-center justify-center cursor-pointer flex-shrink-0">
-
-                      <img src="/images/mic.svg" alt="Mic" width={24} height={24} className="w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 xl:w-9 xl:h-9 text-[#F48120]" />
-                      {/* <Mic className="w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 xl:w-9 xl:h-9 text-[#F48120]" /> */}
+                    {/* Microphone Icon - filled circle with white glyph */}
+                    <div className="w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 rounded-full border border-[#F48120] bg-[#F48120] flex items-center justify-center cursor-pointer flex-shrink-0">
+                      <Mic className="w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 xl:w-9 xl:h-9 text-white" />
                     </div>
-                    {/* Arrow Icon - outlined circle with orange glyph */}
-                    <div className="w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 rounded-full border border-gray-300 bg-white flex items-center justify-center cursor-pointer flex-shrink-0">
-                      <ChevronRight className="w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 xl:w-9 xl:h-9 text-[#F48120]" />
+                    {/* Arrow Icon - filled circle with white glyph */}
+                    <div className="w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 rounded-full border border-[#F48120] bg-[#F48120] flex items-center justify-center cursor-pointer flex-shrink-0">
+                      <ChevronRight className="w-3.5 h-3.5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 xl:w-9 xl:h-9 text-white" />
                     </div>
                   </div>
                 </div>

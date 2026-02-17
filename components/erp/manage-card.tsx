@@ -11,7 +11,6 @@ interface ManageCardProps {
 export default function ManageCard({ icon, title, items, highlightedItem, backgroundColor = '#FFF1EE' }: ManageCardProps) {
     return (
         <div
-            className="flex flex-col relative w-full md:w-[302px] lg:w-[240px] xl:w-[302px] h-auto min-h-[302px] lg:min-h-[280px] xl:min-h-[302px]"
             style={{
                 borderRadius: '24px',
                 backgroundColor,
