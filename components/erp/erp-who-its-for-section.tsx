@@ -232,7 +232,7 @@ export default function ErpWhoItsForSection() {
                             Key Features
                         </h2>
                         <p className="text-[#4A4A4A] font-normal text-base sm:text-lg leading-relaxed max-w-4xl">
-                            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque posuere eleifend facilisis.
+                            The SFS ERP goes beyond your current system, delivering everything you have and everything you’re missing.
                         </p>
                     </div>
 
