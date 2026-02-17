@@ -1,10 +1,11 @@
 "use client"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useCallback } from "react"
 // import "@lottiefiles/dotlottie-wc" // Removed static import to fix SSR error
 
 const STOP_DELAY = 700
 const LADDER_OFFSET_BOTTOM = 80
 const LADDER_OFFSET_TOP = 20 // Buffer to keep character from going off-screen at the top
+const CLIMB_ANIMATION_DURATION = 1500 // ms for the climb-to-position animation
 
 export default function LadderClimb() {
   const charRef = useRef<HTMLDivElement>(null)
@@ -18,6 +19,8 @@ export default function LadderClimb() {
   const activeState = useRef<"idle" | "climbing" | "jumping">("idle")
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null)
   const isFalling = useRef(false)
+  const isClimbingToPosition = useRef(false)
+  const hasInitialized = useRef(false)
 
   const switchAnimation = (newState: "idle" | "climbing" | "jumping") => {
     if (activeState.current === newState) return
@@ -33,6 +36,70 @@ export default function LadderClimb() {
     else if (newState === "climbing") climbRef.current.style.display = "block"
     else if (newState === "jumping") jumpRef.current.style.display = "block"
   }
+
+  /** Calculate the current scroll-based target Y */
+  const getScrollTargetY = useCallback(() => {
+    const scrollTop = window.scrollY
+    const docHeight = document.body.scrollHeight - window.innerHeight
+    let progress = docHeight > 0 ? scrollTop / docHeight : 0
+    progress = Math.max(0, Math.min(1, progress))
+    return progress * ladderMaxTravel.current
+  }, [])
+
+  /** Animate the robot from the bottom of the ladder to the target scroll position */
+  const climbToPosition = useCallback(() => {
+    if (!charRef.current) return
+
+    const targetY = getScrollTargetY()
+
+    // If already at the bottom, no need for the animation
+    if (targetY < 5) {
+      switchAnimation("idle")
+      return
+    }
+
+    isClimbingToPosition.current = true
+
+    // Step 1: Remove all transition classes and force to bottom instantly
+    charRef.current.classList.remove("falling", "climb-to-position")
+
+    // Clear any existing transform and force to bottom (translateY(0) = bottom position)
+    charRef.current.style.transition = "none"
+    charRef.current.style.transform = "translateY(0px)"
+
+    // Force a reflow to ensure the browser applies the instant position change
+    void charRef.current.offsetHeight
+
+    // Step 2: Add a small delay to ensure the reset is visible, then start climbing
+    requestAnimationFrame(() => {
+      if (!charRef.current) return
+
+      // Switch to climbing animation and enable smooth transition
+      switchAnimation("climbing")
+      charRef.current.style.transition = "" // Remove inline transition override
+      charRef.current.classList.add("climb-to-position")
+      charRef.current.style.transform = `translateY(-${targetY}px)`
+    })
+
+    // Step 3: When climb-to-position transition ends, clean up
+    const handleClimbEnd = (e: TransitionEvent) => {
+      if (e.propertyName !== "transform") return
+      isClimbingToPosition.current = false
+      charRef.current?.classList.remove("climb-to-position")
+      switchAnimation("idle")
+      charRef.current?.removeEventListener("transitionend", handleClimbEnd)
+    }
+    charRef.current.addEventListener("transitionend", handleClimbEnd)
+
+    // Safety timeout in case transitionend doesn't fire
+    setTimeout(() => {
+      if (isClimbingToPosition.current) {
+        isClimbingToPosition.current = false
+        charRef.current?.classList.remove("climb-to-position")
+        switchAnimation("idle")
+      }
+    }, CLIMB_ANIMATION_DURATION + 200)
+  }, [getScrollTargetY])
 
   const triggerFall = () => {
     if (!charRef.current || isFalling.current) return
@@ -63,6 +130,12 @@ export default function LadderClimb() {
     charRef.current.addEventListener("transitionend", handleLanding)
   }
 
+  /** Handle click on the robot — drop to bottom and climb back up */
+  const handleCharacterClick = useCallback(() => {
+    if (isFalling.current || isClimbingToPosition.current) return
+    climbToPosition()
+  }, [climbToPosition])
+
   const updateDimensions = () => {
     if (ladderRef.current) {
       // Logic: The character can only travel the height of the ladder minus the offsets
@@ -78,15 +151,10 @@ export default function LadderClimb() {
     const handleScroll = () => {
       if (!charRef.current) return
 
-      const scrollTop = window.scrollY
-      const docHeight = document.body.scrollHeight - window.innerHeight
-      let progress = docHeight > 0 ? scrollTop / docHeight : 0
+      // Don't fight the climb-to-position animation
+      if (isClimbingToPosition.current) return
 
-      // Clamp progress between 0 and 1
-      progress = Math.max(0, Math.min(1, progress))
-
-      // Calculate Target Y based on the ladder's actual height constraint
-      const targetY = progress * ladderMaxTravel.current
+      const targetY = getScrollTargetY()
 
       // Interrupt fall if user starts scrolling
       if (isFalling.current) {
@@ -112,14 +180,23 @@ export default function LadderClimb() {
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true })
-    handleScroll()
+
+    // On initial load: animate from bottom to correct scroll position
+    // Use a short delay to ensure DOM is fully ready
+    if (!hasInitialized.current) {
+      hasInitialized.current = true
+      setTimeout(() => {
+        updateDimensions()
+        climbToPosition()
+      }, 300)
+    }
 
     return () => {
       window.removeEventListener("scroll", handleScroll)
       window.removeEventListener("resize", updateDimensions)
       if (scrollTimeout.current) clearTimeout(scrollTimeout.current)
     }
-  }, [])
+  }, [getScrollTargetY, climbToPosition])
 
   return (
     <>
@@ -153,18 +230,24 @@ export default function LadderClimb() {
         {/* The Character Container */}
         <div
           ref={charRef}
+          onClick={handleCharacterClick}
           style={{
             position: "absolute",
             bottom: 0, // Starts at the bottom of the ladderRef
             left: "50%",
             marginLeft: "-90px",
             zIndex: 10,
-            willChange: "transform"
+            willChange: "transform",
+            cursor: "pointer",
+            pointerEvents: "auto"
           }}
         >
           <style>{`
             .falling {
               transition: transform 0.7s cubic-bezier(0.55, 0.055, 0.675, 0.19) !important;
+            }
+            .climb-to-position {
+              transition: transform 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
             }
           `}</style>
 

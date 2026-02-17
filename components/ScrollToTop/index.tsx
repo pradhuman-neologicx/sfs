@@ -67,8 +67,8 @@ export default function ScrollToTop() {
     // State machine transitions
     useEffect(() => {
         if (state === 'sliding-in') {
-            // Set initial robot position immediately
-            setRobotTop(startProgressRef.current);
+            // ALWAYS start robot at the bottom of the ladder (85vh)
+            setRobotTop(1); // 1 = bottom (85vh)
 
             timeoutRef.current = setTimeout(() => {
                 setState('climbing');
@@ -77,9 +77,10 @@ export default function ScrollToTop() {
 
         if (state === 'climbing') {
             const startY = startScrollYRef.current;
-            const startPos = startProgressRef.current;
+            // Robot always starts from bottom (1) and climbs to top (0)
+            const startRobotPos = 1; // Always start at bottom
             // Slow smooth duration: 2.5s–4s based on distance
-            const duration = Math.min(4000, Math.max(2500, startPos * 4000));
+            const duration = Math.min(4000, Math.max(2500, startProgressRef.current * 4000));
             const startTime = performance.now();
 
             const animate = (currentTime: number) => {
@@ -91,9 +92,10 @@ export default function ScrollToTop() {
                     ? 2 * progress * progress
                     : 1 - Math.pow(-2 * progress + 2, 2) / 2;
 
-                // BOTH scroll and robot driven by the SAME eased value
+                // Scroll goes from startY to 0
                 const newScrollY = startY * (1 - eased);
-                const newRobotPos = startPos * (1 - eased);
+                // Robot goes from bottom (1) to top (0)
+                const newRobotPos = startRobotPos * (1 - eased);
 
                 // Direct DOM updates — no React state, no batching delays
                 window.scrollTo(0, newScrollY);
