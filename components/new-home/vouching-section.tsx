@@ -42,121 +42,148 @@ const testimonials = [
     }
 ]
 
+const CARD_HEIGHT = 377
+const ROW_GAP = 24
+const NUM_ROWS = Math.ceil(testimonials.length / 2)
+
 export default function VouchingSection() {
-    const [activeIndex, setActiveIndex] = useState(0)
+    // mobileIndex: individual card (0-5), rowIndex: row (0-2)
+    const [mobileIndex, setMobileIndex] = useState(0)
+    const [rowIndex, setRowIndex] = useState(0)
+
+    const cardStyle = (isActive: boolean) => ({
+        height: `${CARD_HEIGHT}px`,
+        backgroundImage: isActive
+            ? 'linear-gradient(180deg, rgba(244, 129, 32, 0.48) 0%, rgba(35, 31, 32, 0.54) 100%), linear-gradient(180deg, rgba(244, 129, 32, 0.36) 0%, rgba(244, 129, 32, 0.24) 81%)'
+            : 'linear-gradient(180deg, rgba(96, 96, 96, 0.36) 0%, rgba(74, 74, 74, 0.48) 100%)',
+        backgroundOrigin: isActive ? 'border-box' as const : undefined,
+        backgroundClip: isActive ? 'padding-box, border-box' as const : undefined,
+        maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%)',
+        WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%)'
+    })
 
     return (
         <section className="w-full bg-[#4A4A4A] py-16 lg:py-24 overflow-hidden">
             <div className="container mx-auto px-4 lg:px-8">
-                <div className="grid grid-cols-1 lg:grid-cols-[40%_60%] items-center">
 
-                    {/* Part 1: Header (Left Side) */}
+                {/* Stacked layout for tablet/laptop, side-by-side for large desktop */}
+                <div className="flex flex-col xl:grid xl:grid-cols-[40%_60%] xl:items-center gap-10 xl:gap-0">
+
+                    {/* Part 1: Header (Top on tablet/laptop, Left on xl+) */}
                     <div className="text-left z-10">
-                        <h2 className="text-[52px] font-semibold text-white mb-6 leading-tight">
+                        <h2 className="text-3xl sm:text-4xl lg:text-[52px] font-semibold text-white mb-4 lg:mb-6 leading-tight">
                             Vouching <br />
                             <span className="text-[#F48120]">For</span> Us
                         </h2>
-                        <p className="text-[24px] font-normal text-gray-300 max-w-lg leading-relaxed">
+                        <p className="text-base sm:text-lg lg:text-[24px] font-normal text-gray-300 max-w-lg leading-relaxed">
                             At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium.
                         </p>
                     </div>
 
-                    {/* Part 2 & 3: Cards and Navigation (Right Side) */}
-                    <div className="relative flex items-center justify-start gap-4">
+                    {/* Part 2 & 3: Cards and Navigation (Below on tablet/laptop, Right on xl+) */}
+                    <div className="flex flex-col items-start gap-6 w-full">
 
-                        {/* Testimonial Cards */}
-                        <div className="overflow-hidden" style={{ maxWidth: '100%', height: '417px', paddingTop: '20px', paddingBottom: '20px' }}>
-                            <div className="flex flex-col gap-6"
-                                style={{
-                                    transform: `translateY(-${activeIndex * (377 + 24)}px)`, // Scroll based on row index
-                                    transition: 'transform 0.5s ease-in-out'
-                                }}
-                            >
-                                {/* Group testimonials into rows of 2 */}
-                                {Array.from({ length: Math.ceil(testimonials.length / 2) }).map((_, rowIndex) => (
-                                    <div key={rowIndex} className="flex gap-6">
-                                        {testimonials.slice(rowIndex * 2, rowIndex * 2 + 2).map((testimonial, colIndex) => {
-                                            // Determine if this card should be active
-                                            // Since we scroll by rows, activeIndex represents the current visible row
-                                            // We want the left card (colIndex 0) of the current row (activeIndex) to be active
-                                            const isRowActive = rowIndex === activeIndex;
-                                            const isActive = isRowActive && colIndex === 0;
-
-                                            // Calculate actual index for unique keys/logic if needed
-                                            const idx = rowIndex * 2 + colIndex;
-
-                                            return (
-                                                <div
-                                                    key={testimonial.id}
-                                                    className={`flex-shrink-0 rounded-[42px] flex flex-col items-center pt-8 transition-all duration-500 ${isActive
-                                                        ? 'opacity-100 scale-100 border-2 border-transparent z-10'
-                                                        : 'opacity-100 scale-90 border-[0.5px] border-transparent z-0'
-                                                        }`}
-                                                    style={{
-                                                        width: '345.12px',
-                                                        height: '377px',
-                                                        backgroundImage: isActive
-                                                            ? 'linear-gradient(180deg, rgba(244, 129, 32, 0.48) 0%, rgba(35, 31, 32, 0.54) 100%), linear-gradient(180deg, rgba(244, 129, 32, 0.36) 0%, rgba(244, 129, 32, 0.24) 81%)'
-                                                            : 'linear-gradient(180deg, rgba(96, 96, 96, 0.36) 0%, rgba(74, 74, 74, 0.48) 100%)',
-                                                        backgroundOrigin: isActive ? 'border-box' : undefined,
-                                                        backgroundClip: isActive ? 'padding-box, border-box' : undefined,
-                                                        // Add gradient mask to fade border at bottom
-                                                        maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%)',
-                                                        WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%)'
-                                                    }}
-                                                >
-                                                    <Image
-                                                        src={testimonial.image}
-                                                        alt="Profile Placeholder"
-                                                        width={180}
-                                                        height={180}
-                                                        className="object-contain mb-2 -mt-6"
-                                                    />
-
-                                                    {/* Title */}
-                                                    <h3 className="text-[18px] font-bold text-[#F07521] text-center mb-1 px-4 -mt-6">
-                                                        {testimonial.name}
-                                                    </h3>
-
-                                                    {/* Description */}
-                                                    <p className="text-white/80 text-center text-[18px] font-normal leading-relaxed px-6">
-                                                        "{testimonial.quote}"
-                                                    </p>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
+                        {/* ── MOBILE: 1 card at a time, horizontal slide ── */}
+                        <div className="sm:hidden w-full">
+                            <div className="overflow-hidden w-full" style={{ height: `${CARD_HEIGHT + 40}px`, paddingTop: '20px', paddingBottom: '20px' }}>
+                                <div
+                                    className="flex"
+                                    style={{
+                                        transform: `translateX(-${mobileIndex * (100 / testimonials.length)}%)`,
+                                        transition: 'transform 0.5s ease-in-out',
+                                        width: `${testimonials.length * 100}%`
+                                    }}
+                                >
+                                    {testimonials.map((testimonial, idx) => {
+                                        const isActive = idx === mobileIndex
+                                        return (
+                                            <div
+                                                key={testimonial.id}
+                                                className={`flex-shrink-0 rounded-[42px] flex flex-col items-center pt-8 transition-all duration-500 ${isActive ? 'scale-100' : 'scale-90'}`}
+                                                style={{
+                                                    width: `${100 / testimonials.length}%`,
+                                                    ...cardStyle(isActive)
+                                                }}
+                                            >
+                                                <Image src={testimonial.image} alt="Profile Placeholder" width={160} height={160} className="object-contain mb-2 -mt-6" />
+                                                <h3 className="text-[16px] font-bold text-[#F07521] text-center mb-1 px-4 -mt-6">{testimonial.name}</h3>
+                                                <p className="text-white/80 text-center text-[15px] font-normal leading-relaxed px-6">"{testimonial.quote}"</p>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+                            {/* Mobile dots: 1 per card */}
+                            <div className="flex flex-row justify-center gap-4 mt-4">
+                                {testimonials.map((_, idx) => (
+                                    <button
+                                        key={idx}
+                                        onClick={() => setMobileIndex(idx)}
+                                        className="relative flex items-center justify-center w-6 h-6"
+                                        aria-label={`View testimonial ${idx + 1}`}
+                                    >
+                                        {idx === mobileIndex && (
+                                            <div className="absolute rounded-full ring-2 ring-[#F48120] animate-pulse" style={{ width: '19.76px', height: '19.76px' }} />
+                                        )}
+                                        <div
+                                            className={`rounded-full transition-all duration-300 ${idx === mobileIndex ? 'bg-[#F48120]' : 'bg-gray-400 hover:bg-gray-300'}`}
+                                            style={{ width: '4.94px', height: '4.94px' }}
+                                        />
+                                    </button>
                                 ))}
                             </div>
                         </div>
 
-                        {/* Part 3: Scroll-Spy Navigation Dots */}
-                        <div className="flex flex-col gap-4 ml-6 z-20 relative">
-                            {testimonials.map((_, idx) => (
-                                <button
-                                    key={idx}
-                                    onClick={() => setActiveIndex(idx)}
-                                    className="relative flex items-center justify-center"
-                                    aria-label={`View testimonial ${idx + 1}`}
+                        {/* ── SM+: 2 cards per row, vertical scroll ── */}
+                        <div className="hidden sm:flex items-center justify-start gap-4 w-full">
+                            <div className="overflow-hidden" style={{ maxWidth: '100%', height: `${CARD_HEIGHT + 40}px`, paddingTop: '20px', paddingBottom: '20px' }}>
+                                <div
+                                    className="flex flex-col gap-6"
+                                    style={{
+                                        transform: `translateY(-${rowIndex * (CARD_HEIGHT + ROW_GAP)}px)`,
+                                        transition: 'transform 0.5s ease-in-out'
+                                    }}
                                 >
-                                    {/* Orange ring for active state */}
-                                    {idx === activeIndex && (
-                                        <div
-                                            className="absolute rounded-full ring-2 ring-[#F48120] animate-pulse"
-                                            style={{ width: '19.76px', height: '19.76px' }}
-                                        />
-                                    )}
+                                    {Array.from({ length: NUM_ROWS }).map((_, rIdx) => (
+                                        <div key={rIdx} className="flex gap-6">
+                                            {testimonials.slice(rIdx * 2, rIdx * 2 + 2).map((testimonial, colIndex) => {
+                                                const isActive = rIdx === rowIndex && colIndex === 0
+                                                return (
+                                                    <div
+                                                        key={testimonial.id}
+                                                        className={`flex-shrink-0 rounded-[42px] flex flex-col items-center pt-8 transition-all duration-500 ${isActive ? 'scale-100' : 'scale-90'}`}
+                                                        style={{ width: '345.12px', ...cardStyle(isActive) }}
+                                                    >
+                                                        <Image src={testimonial.image} alt="Profile Placeholder" width={180} height={180} className="object-contain mb-2 -mt-6" />
+                                                        <h3 className="text-[18px] font-bold text-[#F07521] text-center mb-1 px-4 -mt-6">{testimonial.name}</h3>
+                                                        <p className="text-white/80 text-center text-[18px] font-normal leading-relaxed px-6">"{testimonial.quote}"</p>
+                                                    </div>
+                                                )
+                                            })}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
 
-                                    {/* Dot */}
-                                    <div
-                                        className={`rounded-full transition-all duration-300 ${idx === activeIndex
-                                            ? 'bg-[#F48120]'
-                                            : 'bg-gray-400 hover:bg-gray-300'
-                                            }`}
-                                        style={{ width: '4.94px', height: '4.94px' }}
-                                    />
-                                </button>
-                            ))}
+                            {/* Side dots: 1 per row */}
+                            <div className="flex flex-col gap-4 ml-2 z-20 relative">
+                                {Array.from({ length: NUM_ROWS }).map((_, idx) => (
+                                    <button
+                                        key={idx}
+                                        onClick={() => setRowIndex(idx)}
+                                        className="relative flex items-center justify-center w-6 h-6"
+                                        aria-label={`View testimonial row ${idx + 1}`}
+                                    >
+                                        {idx === rowIndex && (
+                                            <div className="absolute rounded-full ring-2 ring-[#F48120] animate-pulse" style={{ width: '19.76px', height: '19.76px' }} />
+                                        )}
+                                        <div
+                                            className={`rounded-full transition-all duration-300 ${idx === rowIndex ? 'bg-[#F48120]' : 'bg-gray-400 hover:bg-gray-300'}`}
+                                            style={{ width: '4.94px', height: '4.94px' }}
+                                        />
+                                    </button>
+                                ))}
+                            </div>
                         </div>
 
                     </div>
