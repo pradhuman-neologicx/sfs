@@ -28,13 +28,30 @@ export default function LadderClimb() {
 
     if (!idleRef.current || !climbRef.current || !jumpRef.current) return
 
-    idleRef.current.style.display = "none"
-    climbRef.current.style.display = "none"
-    jumpRef.current.style.display = "none"
+    if (!idleRef.current || !climbRef.current || !jumpRef.current) return
 
-    if (newState === "idle") idleRef.current.style.display = "block"
-    else if (newState === "climbing") climbRef.current.style.display = "block"
-    else if (newState === "jumping") jumpRef.current.style.display = "block"
+    // Use opacity to toggle visibility without unmounting the Lottie component
+    // Using 0.01 instead of 0 ensures some browsers/Lotties don't optimize it away (sleep)
+    idleRef.current.style.opacity = "0.01"
+    climbRef.current.style.opacity = "0.01"
+    jumpRef.current.style.opacity = "0.01"
+
+    idleRef.current.style.pointerEvents = "none"
+    climbRef.current.style.pointerEvents = "none"
+    jumpRef.current.style.pointerEvents = "none"
+
+    if (newState === "idle") {
+      idleRef.current.style.opacity = "1"
+      idleRef.current.style.pointerEvents = "auto"
+    }
+    else if (newState === "climbing") {
+      climbRef.current.style.opacity = "1"
+      climbRef.current.style.pointerEvents = "auto"
+    }
+    else if (newState === "jumping") {
+      jumpRef.current.style.opacity = "1"
+      jumpRef.current.style.pointerEvents = "auto"
+    }
   }
 
   /** Calculate the current scroll-based target Y */
@@ -46,7 +63,7 @@ export default function LadderClimb() {
     return progress * ladderMaxTravel.current
   }, [])
 
-  /** Animate the robot from the bottom of the ladder to the target scroll position */
+  /** Animate the robot from its current position up to the target scroll position */
   const climbToPosition = useCallback(() => {
     if (!charRef.current) return
 
@@ -60,23 +77,14 @@ export default function LadderClimb() {
 
     isClimbingToPosition.current = true
 
-    // Step 1: Remove all transition classes and force to bottom instantly
+    // Remove any existing transition classes cleanly
     charRef.current.classList.remove("falling", "climb-to-position")
+    charRef.current.style.transition = ""
 
-    // Clear any existing transform and force to bottom (translateY(0) = bottom position)
-    charRef.current.style.transition = "none"
-    charRef.current.style.transform = "translateY(0px)"
-
-    // Force a reflow to ensure the browser applies the instant position change
-    void charRef.current.offsetHeight
-
-    // Step 2: Add a small delay to ensure the reset is visible, then start climbing
+    // Animate directly from current position to target — no instant snap
     requestAnimationFrame(() => {
       if (!charRef.current) return
-
-      // Switch to climbing animation and enable smooth transition
       switchAnimation("climbing")
-      charRef.current.style.transition = "" // Remove inline transition override
       charRef.current.classList.add("climb-to-position")
       charRef.current.style.transform = `translateY(-${targetY}px)`
     })
@@ -101,7 +109,7 @@ export default function LadderClimb() {
     }, CLIMB_ANIMATION_DURATION + 200)
   }, [getScrollTargetY])
 
-  const triggerFall = () => {
+  const triggerFall = (onLanded?: () => void) => {
     if (!charRef.current || isFalling.current) return
 
     const style = window.getComputedStyle(charRef.current)
@@ -110,6 +118,7 @@ export default function LadderClimb() {
 
     if (currentVisualY < 5) {
       switchAnimation("idle")
+      onLanded?.()
       return
     }
 
@@ -123,17 +132,30 @@ export default function LadderClimb() {
       if (e.propertyName !== "transform") return
       isFalling.current = false
       charRef.current?.classList.remove("falling")
-      // Force idle animation upon landing
       switchAnimation("idle")
       charRef.current?.removeEventListener("transitionend", handleLanding)
+      onLanded?.()
     }
     charRef.current.addEventListener("transitionend", handleLanding)
+
+    // Safety timeout in case transitionend doesn't fire
+    setTimeout(() => {
+      if (isFalling.current) {
+        isFalling.current = false
+        charRef.current?.classList.remove("falling")
+        switchAnimation("idle")
+        onLanded?.()
+      }
+    }, 1200)
   }
 
-  /** Handle click on the robot — drop to bottom and climb back up */
+  /** Handle click on the robot — fall to bottom naturally, then climb back up */
   const handleCharacterClick = useCallback(() => {
     if (isFalling.current || isClimbingToPosition.current) return
-    climbToPosition()
+    // Fall down first, then climb back to scroll position once landed
+    triggerFall(() => {
+      setTimeout(() => climbToPosition(), 200)
+    })
   }, [climbToPosition])
 
   const updateDimensions = () => {
@@ -244,23 +266,26 @@ export default function LadderClimb() {
         >
           <style>{`
             .falling {
-              transition: transform 0.7s cubic-bezier(0.55, 0.055, 0.675, 0.19) !important;
+              transition: transform 0.8s cubic-bezier(0.55, 0.055, 0.675, 0.19) !important;
             }
             .climb-to-position {
               transition: transform 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
             }
           `}</style>
 
-          <div ref={idleRef} style={{ display: 'block' }}>
-            <dotlottie-wc src="https://lottie.host/13145c5f-8acc-4ea9-8842-58a458ef5553/b1W7KoG3lt.lottie" autoplay loop style={{ width: '180px' }} />
-          </div>
+          {/* Container for animations - using absolute positioning to stack them */}
+          <div style={{ position: 'relative', width: '180px', height: '180px' }}>
+            <div ref={idleRef} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 1 }}>
+              <dotlottie-wc src="https://lottie.host/13145c5f-8acc-4ea9-8842-58a458ef5553/b1W7KoG3lt.lottie" autoplay loop style={{ width: '100%', height: '100%' }} />
+            </div>
 
-          <div ref={climbRef} style={{ display: 'none' }}>
-            <dotlottie-wc src="https://lottie.host/97e44afd-2200-44a5-8d60-8db614c54362/cqzrUWVWdo.lottie" autoplay loop style={{ width: '180px' }} />
-          </div>
+            <div ref={climbRef} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0.01, pointerEvents: 'none' }}>
+              <dotlottie-wc src="https://lottie.host/97e44afd-2200-44a5-8d60-8db614c54362/cqzrUWVWdo.lottie" autoplay loop style={{ width: '100%', height: '100%' }} />
+            </div>
 
-          <div ref={jumpRef} style={{ display: 'none' }}>
-            <dotlottie-wc src="https://lottie.host/5fc8dea4-e109-4c3b-813d-afd4da96973b/fdslVCb92l.lottie" autoplay style={{ width: '180px' }} />
+            <div ref={jumpRef} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0.01, pointerEvents: 'none' }}>
+              <dotlottie-wc src="https://lottie.host/5fc8dea4-e109-4c3b-813d-afd4da96973b/fdslVCb92l.lottie" autoplay loop style={{ width: '100%', height: '100%' }} />
+            </div>
           </div>
         </div>
       </div>

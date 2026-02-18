@@ -182,11 +182,12 @@ export default function ScrollToTop() {
     const getRobotAnimation = () => {
         if (state === 'at-top') return 'jump' as const;
         if (state === 'falling') return 'jump' as const;
+        if (state === 'sliding-out') return 'idle' as const;
         return 'climbing' as const;
     };
 
     const showClimbingRobot =
-        state === 'sliding-in' || state === 'climbing' || state === 'at-top' || state === 'falling';
+        state === 'sliding-in' || state === 'climbing' || state === 'at-top' || state === 'falling' || state === 'sliding-out';
 
     return (
         <>
