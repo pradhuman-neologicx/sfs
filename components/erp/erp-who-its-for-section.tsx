@@ -151,11 +151,11 @@ export default function ErpWhoItsForSection() {
                 <div className="w-full h-[1px] bg-[#EBE3DD] mt-16 mb-12"></div>
 
                 {/* Bottom Buttons */}
-                <div className="flex flex-col md:flex-row md:flex-wrap lg:flex-nowrap justify-between gap-4 sm:gap-6 lg:gap-8 w-full">
+                <div className="flex flex-col md:flex-row md:flex-wrap md:justify-center lg:flex-nowrap lg:justify-between gap-4 sm:gap-6 lg:gap-8 w-full">
                     {/* Button 1: Teachers */}
                     <button
                         onClick={() => setActiveRole('teachers')}
-                        className={`relative group w-full md:w-[48%] lg:w-[32%] h-auto min-h-[88px] sm:min-h-[104px] ${activeRole === 'teachers' ? 'bg-[#F48120]' : 'bg-[#232323]'} hover:bg-[#F48120] rounded-[16px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center px-6 sm:px-8 py-4`}
+                        className={`relative group w-full md:w-[45%] lg:w-[32%] h-auto min-h-[88px] sm:min-h-[104px] md:order-1 lg:order-none ${activeRole === 'teachers' ? 'bg-[#F48120]' : 'bg-[#232323]'} hover:bg-[#F48120] rounded-[16px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center px-6 sm:px-8 py-4`}
                     >
                         <div className="w-12 h-12 flex items-center justify-center mr-4">
                             <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full object-contain">
@@ -177,7 +177,7 @@ export default function ErpWhoItsForSection() {
                     {/* Button 2: Parents & Students */}
                     <button
                         onClick={() => setActiveRole('parents')}
-                        className={`relative group w-full md:w-[48%] lg:w-[32%] h-auto min-h-[88px] sm:min-h-[104px] ${activeRole === 'parents' ? 'bg-[#F48120]' : 'bg-[#232323]'} hover:bg-[#F48120] rounded-[16px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center px-6 sm:px-8 py-4`}
+                        className={`relative group w-full md:w-[45%] lg:w-[32%] h-auto min-h-[88px] sm:min-h-[104px] md:order-2 lg:order-none ${activeRole === 'parents' ? 'bg-[#F48120]' : 'bg-[#232323]'} hover:bg-[#F48120] rounded-[16px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center px-6 sm:px-8 py-4`}
                     >
                         <div className="w-12 h-12 flex items-center justify-center mr-4">
                             <svg width="39" height="56" viewBox="0 0 39 56" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-auto h-full object-contain">
@@ -199,7 +199,7 @@ export default function ErpWhoItsForSection() {
                     {/* Button 3: Admin */}
                     <button
                         onClick={() => setActiveRole('admin')}
-                        className={`relative group w-full md:w-[48%] lg:w-[32%] h-auto min-h-[88px] sm:min-h-[104px] ${activeRole === 'admin' ? 'bg-[#F48120]' : 'bg-[#232323]'} hover:bg-[#F48120] rounded-[16px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center px-6 sm:px-8 py-4`}
+                        className={`relative group w-full md:w-[45%] lg:w-[32%] h-auto min-h-[88px] sm:min-h-[104px] md:order-3 lg:order-none ${activeRole === 'admin' ? 'bg-[#F48120]' : 'bg-[#232323]'} hover:bg-[#F48120] rounded-[16px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center px-6 sm:px-8 py-4`}
                     >
                         <div className="w-12 h-12 flex items-center justify-center mr-4">
                             <svg width="56" height="42" viewBox="0 0 56 42" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-auto h-full object-contain">
