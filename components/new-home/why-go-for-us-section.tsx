@@ -1,28 +1,74 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
-const TABS = [
-    "LEARNING TO EVOLVE",
-    "LEARNING AT OUR CORE",
-    "LEARNING TO BUILD BRIDGES",
-    "LEARNING MUST NEVER STOP",
-    "LEARNING IS AN ADVENTURE"
-]
+interface TabContent {
+    id: number
+    tabTitle: string
+    title: string
+    description: string
+    gifUrl: string
+}
+
+interface SectionData {
+    sectionTitle: string
+    sectionDescription: string
+    tabs: TabContent[]
+}
 
 export default function WhyGoForUsSection() {
-    const [activeTab, setActiveTab] = useState(TABS[0])
+    const [sectionData, setSectionData] = useState<SectionData | null>(null)
+    const [activeTabId, setActiveTabId] = useState<number | null>(null)
+    const [isLoading, setIsLoading] = useState(true)
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const res = await fetch("/api/why-go-for-us")
+                const json = await res.json()
+                if (json?.data) {
+                    setSectionData(json.data)
+                    if (json.data.tabs && json.data.tabs.length > 0) {
+                        setActiveTabId(json.data.tabs[0].id)
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching WhyGoForUs data:", error)
+            } finally {
+                setIsLoading(false)
+            }
+        }
+        fetchData()
+    }, [])
+
+    const tabs = sectionData?.tabs || []
+    const activeIndex = tabs.findIndex(item => item.id === activeTabId)
+    const activeContent = tabs[activeIndex]
 
     const handlePrev = () => {
-        const currentIndex = TABS.indexOf(activeTab)
-        const prevIndex = (currentIndex - 1 + TABS.length) % TABS.length
-        setActiveTab(TABS[prevIndex])
+        if (tabs.length === 0) return
+        const prevIndex = (activeIndex - 1 + tabs.length) % tabs.length
+        setActiveTabId(tabs[prevIndex].id)
     }
 
     const handleNext = () => {
-        const currentIndex = TABS.indexOf(activeTab)
-        const nextIndex = (currentIndex + 1) % TABS.length
-        setActiveTab(TABS[nextIndex])
+        if (tabs.length === 0) return
+        const nextIndex = (activeIndex + 1) % tabs.length
+        setActiveTabId(tabs[nextIndex].id)
+    }
+
+    if (isLoading || !sectionData || tabs.length === 0) {
+        return (
+            <section className="w-full bg-white py-16 lg:py-24">
+                <div className="container mx-auto px-4 lg:px-8 text-center">
+                    <div className="animate-pulse flex flex-col items-center">
+                        <div className="h-12 w-64 bg-gray-200 rounded mb-6"></div>
+                        <div className="h-6 w-96 bg-gray-100 rounded mb-16"></div>
+                        <div className="w-full h-[500px] bg-gray-100 rounded-3xl"></div>
+                    </div>
+                </div>
+            </section>
+        )
     }
 
     return (
@@ -30,24 +76,25 @@ export default function WhyGoForUsSection() {
             <div className="container mx-auto px-4 lg:px-8">
                 {/* Part 1: Header Section */}
                 <div className="text-center mb-16">
-                    <h2 className="text-3xl md:text-4xl lg:text-[52px] font-semibold text-gray-900 mb-6 font-outfit">
-                        Why Go <span className="text-[#F48120]">For</span> Us?
-                    </h2>
-                    <p className="text-gray-600 text-base md:text-lg max-w-3xl mx-auto leading-relaxed">
-                        We combine expertise in education with cutting-edge technology to <br className="hidden md:block" />
-                        deliver solutions that truly make a difference.
-                    </p>
+                    <h2
+                        className="text-3xl md:text-4xl lg:text-[52px] font-semibold text-gray-900 mb-6 font-outfit"
+                        dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(For|for)\b/g, '<span class="text-[#F48120]">$1</span>') }}
+                    />
+                    <p
+                        className="text-gray-600 text-base md:text-lg max-w-3xl mx-auto leading-relaxed"
+                        dangerouslySetInnerHTML={{ __html: sectionData.sectionDescription }}
+                    />
                 </div>
 
                 {/* Part 2: Tab Controller */}
                 <div className="flex justify-center mb-16 relative z-10">
                     <div className="flex flex-nowrap overflow-x-auto gap-4 pb-4 scrollbar-hide no-scrollbar max-w-full">
-                        {TABS.map((tab) => {
-                            const isActive = activeTab === tab
+                        {tabs.map((item) => {
+                            const isActive = activeTabId === item.id
                             return (
                                 <button
-                                    key={tab}
-                                    onClick={() => setActiveTab(tab)}
+                                    key={item.id}
+                                    onClick={() => setActiveTabId(item.id)}
                                     className={`
                                         relative px-6 py-3 text-sm font-semibold uppercase tracking-wide
                                         transition-all duration-300 rounded-lg border whitespace-nowrap
@@ -57,7 +104,7 @@ export default function WhyGoForUsSection() {
                                         }
                                     `}
                                 >
-                                    {tab}
+                                    {item.tabTitle}
                                 </button>
                             )
                         })}
@@ -72,12 +119,27 @@ export default function WhyGoForUsSection() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 h-full px-6 md:px-12 py-12 lg:py-0">
                         {/* Left Column - Dynamic Content */}
                         <div className="flex flex-col justify-center h-full px-6 py-8 md:pl-16 lg:pl-32 lg:py-0">
-                            <BannerContent activeTab={activeTab} />
+                            <div className="max-w-xl animate-fade-in transition-all duration-300">
+                                <h3
+                                    className="text-2xl md:text-3xl lg:text-[40px] font-semibold leading-tight text-black"
+                                    dangerouslySetInnerHTML={{ __html: activeContent.title }}
+                                />
+                                <p className="text-base md:text-xl lg:text-[24px] font-normal text-gray-600 mt-6 leading-relaxed">
+                                    {activeContent.description}
+                                </p>
+                            </div>
                         </div>
 
                         {/* Right Column - Dynamic GIF */}
                         <div className="relative flex items-center justify-center">
-                            <BannerGif activeTab={activeTab} />
+                            <div className="relative w-full h-full flex items-center justify-center p-4">
+                                <img
+                                    src={activeContent.gifUrl}
+                                    alt={`${activeContent.tabTitle} animation`}
+                                    className="w-[80%] h-auto max-h-[90%] object-contain mix-blend-multiply"
+                                    style={{ mixBlendMode: 'multiply' }}
+                                />
+                            </div>
                         </div>
                     </div>
 
@@ -105,93 +167,5 @@ export default function WhyGoForUsSection() {
                 </div>
             </div>
         </section>
-    )
-}
-
-function BannerContent({ activeTab }: { activeTab: string }) {
-    const BANNER_DATA: Record<string, { title: string, description: string }> = {
-        Ladder: {
-            title: "We’re Learning to <br />Evolve",
-            description: "Headed for the cutting edge of EduTech, we’re upskilling every day"
-        },
-        DNA: {
-            title: "We have Learning at our Core",
-            description: "Founded by serial edupreneurs with decades of experience and legacy"
-        },
-        Bridges: {
-            title: "We’re Learning to Build Bridges",
-            description: "Connecting students with opportunities through innovative pathways"
-        },
-        Steps: {
-            title: "Learning Must Never Stop",
-            description: "Empowering lifelong learning for everyone, everywhere"
-        },
-        Adventure: {
-            title: "Learning is an Adventure",
-            description: "Discovering new horizons and embracing the joy of exploration"
-        }
-    }
-
-    const getBannerKey = (tab: string) => {
-        switch (tab) {
-            case "LEARNING TO EVOLVE": return "Ladder"
-            case "LEARNING AT OUR CORE": return "DNA"
-            case "LEARNING TO BUILD BRIDGES": return "Bridges"
-            case "LEARNING MUST NEVER STOP": return "Steps"
-            case "LEARNING IS AN ADVENTURE": return "Adventure"
-            default: return "Ladder"
-        }
-    }
-
-    const currentKey = getBannerKey(activeTab)
-    const content = BANNER_DATA[currentKey]
-
-    if (!content) return null
-
-    return (
-        <div className="max-w-xl animate-fade-in transition-all duration-300">
-            <h3
-                className="text-2xl md:text-3xl lg:text-[40px] font-semibold leading-tight text-black"
-                dangerouslySetInnerHTML={{ __html: content.title }}
-            />
-            <p className="text-base md:text-xl lg:text-[24px] font-normal text-gray-600 mt-6 leading-relaxed">
-                {content.description}
-            </p>
-        </div>
-    )
-}
-
-function BannerGif({ activeTab }: { activeTab: string }) {
-    const GIF_DATA: Record<string, string> = {
-        Ladder: "/images/Ladder to DNA.gif",
-        DNA: "/images/Ladder to Core.gif",
-        Bridges: "/images/Ladder to bridge .gif",
-        Steps: "/images/Ladder to infinite.gif",
-        Adventure: "/images/Adventure.gif"
-    }
-
-    const getBannerKey = (tab: string) => {
-        switch (tab) {
-            case "LEARNING TO EVOLVE": return "Ladder"
-            case "LEARNING AT OUR CORE": return "DNA"
-            case "LEARNING TO BUILD BRIDGES": return "Bridges"
-            case "LEARNING MUST NEVER STOP": return "Steps"
-            case "LEARNING IS AN ADVENTURE": return "Adventure"
-            default: return "Ladder"
-        }
-    }
-
-    const currentKey = getBannerKey(activeTab)
-    const gifSrc = GIF_DATA[currentKey]
-
-    return (
-        <div className="relative w-full h-full flex items-center justify-center p-4">
-            <img
-                src={gifSrc}
-                alt={`${currentKey} animation`}
-                className="w-[80%] h-auto max-h-[90%] object-contain mix-blend-multiply"
-                style={{ mixBlendMode: 'multiply' }}
-            />
-        </div>
     )
 }
