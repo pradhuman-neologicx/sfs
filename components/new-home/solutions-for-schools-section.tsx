@@ -43,35 +43,35 @@ export default function SolutionsForSchoolsSection() {
     const erpContent = {
         leftFeatures: [
             { icon: "/images/L1.svg", title: "Intuitive UI", desc: "Easy to learn, easier to use" },
-            { icon: "/images/L2.svg", title: "Lightning Fast", desc: "Optimized for performance" },
-            { icon: "/images/L3.svg", title: "Secure & Safe", desc: "Enterprise-grade security" },
-            { icon: "/images/L4.svg", title: "Data Insights", desc: "Real-time analytics dashboard" }
+            { icon: "/images/L2.svg", title: "One for all", desc: "One solution for every user" },
+            { icon: "/images/L3.svg", title: "Voice Mode", desc: "Just ask, it responds" },
+            { icon: "/images/L4.svg", title: "AI Powered", desc: "It’s a smart programme, with an AI brain" }
         ],
         leftFloatingImages: ["/images/hand raise 1.svg", "/images/hand raise 3.svg"],
         centerGif: "/images/ERP phone V5.gif",
         rightFloatingImages: ["/images/hand raise 2.svg", "/images/hand raise 4.svg"],
         rightFeatures: [
+            { icon: "/images/robot-one.svg", title: "SOFISTO the Seeker", desc: "An interactive AI assistant to make your user experience easy and fun" },
+            { icon: "/images/Chield_check.svg", title: "Super Secure", desc: "Data stays in, bugs keep out" },
             { icon: "/images/Settings.svg", title: "Easy Migration", desc: "Quick setup, smooth migration" },
-            { icon: "/images/robot-one.svg", title: "Smart Support", desc: "24/7 dedicated assistance" },
-            { icon: "/images/Chield_check.svg", title: "Flexible Tools", desc: "Customized for your needs" },
-            { icon: "/images/support.svg", title: "Global Access", desc: "Available on all devices" }
+            { icon: "/images/support.svg", title: "Support", desc: "With you, all through" }
         ]
     }
 
     // Content data for Labs
     const labsContent = {
         leftFeatures: [
-            { icon: "/images/file-certificate.svg", title: "Certification", desc: "Industry-recognized certificates" },
-            { icon: "/images/Vector.svg", title: "Innovation", desc: "Cutting-edge technology integration" },
-            { icon: "/images/flask-solid.svg", title: "Science Labs", desc: "State-of-the-art laboratory equipment" }
+            { icon: "/images/Book_Open.svg", title: "LMS & Curriculum Design", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" },
+            { icon: "/images/support.svg", title: "Teacher Training", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" },
+            { icon: "/images/Settings.svg", title: "Lab Infrastructure Setup", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" }
         ],
         leftFloatingImages: [],
         centerGif: "/images/Robot Arm.gif",
         rightFloatingImages: [],
         rightFeatures: [
-            { icon: "/images/Ruler.svg", title: "Precision Tools", desc: "Accurate measurement & design" },
-            { icon: "/images/Book_Open.svg", title: "Comprehensive Curriculum", desc: "Structured learning paths" },
-            { icon: "/images/support.svg", title: "Expert Support", desc: "Guidance from industry pros" }
+            { icon: "/images/file-certificate.svg", title: "Learning Resources", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" },
+            { icon: "/images/support.svg", title: "Running Support", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" },
+            { icon: "/images/Vector.svg", title: "Tools & Equipment", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" }
         ]
     }
 
@@ -222,38 +222,43 @@ export default function SolutionsForSchoolsSection() {
                 </div>
 
                 {/* Part 4: More to Come Section with Gradient Overlay */}
-                <div className="w-full relative z-20 -mt-20 pt-20 pb-10 flex flex-col items-center justify-end gap-8"
+                <div className="w-full relative z-20 -mt-20 pt-20 pb-10 flex flex-col items-center justify-end"
                     style={{ background: 'linear-gradient(to bottom, rgba(209, 202, 184, 0) 0%, rgba(209, 202, 184, 0.9) 100%)' }}>
 
-                    {/* Dark Pill Button */}
                     <div
-                        onClick={() => setIsMoreOpen(!isMoreOpen)}
-                        className="w-[252px] text-center bg-black/90 backdrop-blur-md text-[#F48120] px-8 py-3 rounded-xl text-sm font-bold shadow-2xl border border-white/10 transform hover:scale-105 transition-transform cursor-pointer select-none"
+                        className="flex flex-col items-center gap-8 w-full"
+                        onMouseEnter={() => setIsMoreOpen(true)}
+                        onMouseLeave={() => setIsMoreOpen(false)}
                     >
-                        More to Come
+                        {/* Dark Pill Button */}
+                        <div
+                            className="w-[252px] text-center bg-black/90 backdrop-blur-md text-[#F48120] px-8 py-3 rounded-xl text-sm font-bold shadow-2xl border border-white/10 transform hover:scale-105 transition-transform cursor-pointer select-none"
+                        >
+                            More to Come
+                        </div>
+
+                        {isMoreOpen && (
+                            <>
+                                {/* Feature Tags */}
+                                <div className="flex flex-wrap justify-center gap-4 px-4 animate-in fade-in slide-in-from-top-4 duration-300">
+                                    {["Robotics Kits", "Workshops", "E-Learning", "Teachers & Learners Community"].map((tag, i) => (
+                                        <div key={i} className="bg-white/40 backdrop-blur-md px-6 py-3 rounded-xl text-gray-900 text-sm font-semibold shadow-lg border border-white/60 hover:bg-white/60 transition-colors duration-300">
+                                            {tag}
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Second Row of Tags */}
+                                <div className="flex flex-wrap justify-center gap-4 px-4 animate-in fade-in slide-in-from-top-4 duration-300 delay-75">
+                                    {["Projects", "Contests", "Problem-Solving"].map((tag, i) => (
+                                        <div key={i} className="bg-white/40 backdrop-blur-md px-6 py-3 rounded-xl text-gray-900 text-sm font-semibold shadow-lg border border-white/60 hover:bg-white/60 transition-colors duration-300">
+                                            {tag}
+                                        </div>
+                                    ))}
+                                </div>
+                            </>
+                        )}
                     </div>
-
-                    {isMoreOpen && (
-                        <>
-                            {/* Feature Tags */}
-                            <div className="flex flex-wrap justify-center gap-4 px-4 animate-in fade-in slide-in-from-top-4 duration-300">
-                                {["Robotics Kits", "Workshops", "E-Learning", "Teachers & Learners Community"].map((tag, i) => (
-                                    <div key={i} className="bg-white/40 backdrop-blur-md px-6 py-3 rounded-xl text-gray-900 text-sm font-semibold shadow-lg border border-white/60 hover:bg-white/60 transition-colors duration-300">
-                                        {tag}
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Second Row of Tags */}
-                            <div className="flex flex-wrap justify-center gap-4 px-4 animate-in fade-in slide-in-from-top-4 duration-300 delay-75">
-                                {["Projects", "Contests", "Problem-Solving", "Skill-Sharing"].map((tag, i) => (
-                                    <div key={i} className="bg-white/40 backdrop-blur-md px-6 py-3 rounded-xl text-gray-900 text-sm font-semibold shadow-lg border border-white/60 hover:bg-white/60 transition-colors duration-300">
-                                        {tag}
-                                    </div>
-                                ))}
-                            </div>
-                        </>
-                    )}
                 </div>
 
             </div>
