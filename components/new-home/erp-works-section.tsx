@@ -54,7 +54,7 @@ export default function ErpWorksSection() {
                   p-6 md:p-8 rounded-[24px] shadow-lg hover:shadow-2xl transition-all duration-300 cursor-pointer
                   ${isSelected ? 'scale-105 z-10' : 'scale-100 z-0'}
                   w-[85vw] sm:w-[320px] md:w-[310px] lg:w-[410.67px]
-                  h-[420px] md:h-[440px] lg:h-[453.35px]
+                  min-h-[440px] md:min-h-[480px] lg:min-h-[480px] h-auto
                 `}
                                     style={{
                                         background: isSelected
