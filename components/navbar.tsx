@@ -107,7 +107,7 @@ export default function Navbar() {
           )}
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden lg:flex items-center space-x-4 lg:space-x-8">
             {navItems.map((item) => {
               const isActive = pathname === item.href
               return (
@@ -134,7 +134,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile: Search icon and menu button */}
-          <div className="md:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-2">
             {/* Mobile Search Icon */}
             <button
               onClick={() => {
@@ -158,7 +158,7 @@ export default function Navbar() {
 
       {/* Mobile Navigation */}
       {isOpen && (
-        <div className="md:hidden bg-white border-t border-gray-200 animate-in slide-in-from-top duration-200">
+        <div className="lg:hidden bg-white border-t border-gray-200 animate-in slide-in-from-top duration-200">
           <div className="px-2 pt-2 pb-3 space-y-1">
             {navItems.map((item) => {
               const isActive = pathname === item.href

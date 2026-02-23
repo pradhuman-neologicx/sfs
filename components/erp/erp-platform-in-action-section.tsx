@@ -193,10 +193,10 @@ function DeviceMockupComponent({
   const currentMobileImage = mobileImages[currentMobileImageIndex]
 
   return (
-    <div className="flex flex-row gap-3 sm:gap-4 md:gap-3 lg:gap-4 xl:gap-3 mt-3 items-center lg:items-end xl:items-center">
+    <div className="flex flex-row gap-3 sm:gap-4 md:gap-3 lg:gap-4 xl:gap-3 mt-3 items-center lg:items-end xl:items-center justify-center">
       {/* Desktop/Tablet Mockup - Using SVG Frame */}
       <motion.div
-        className="flex justify-center sm:justify-start lg:items-end xl:items-center flex-shrink-0 w-full lg:w-full xl:w-full h-[200px] sm:h-[250px] md:h-[300px] lg:h-[450px] xl:h-[550px] max-w-[200px] sm:max-w-[250px] md:max-w-[300px] lg:max-w-[520px] xl:max-w-[650px]"
+        className="flex justify-center lg:items-end xl:items-center flex-shrink-0 w-full lg:w-full xl:w-full h-[200px] sm:h-[250px] md:h-[300px] lg:h-[450px] xl:h-[550px] max-w-[200px] sm:max-w-[250px] md:max-w-[300px] lg:max-w-[520px] xl:max-w-[650px]"
         animate={{
           opacity: targetOpacity, // Apply opacity animation on all screen sizes
         }}
@@ -319,41 +319,6 @@ function DeviceMockupComponent({
           </div>
         </motion.div>
 
-        {/* Mobile Chevron Icon - Only visible on mobile, cycles through sidebar items */}
-        {onNextItem && (
-          <motion.button
-            onClick={onNextItem}
-            className="lg:hidden flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#F48120] text-white shadow-lg hover:shadow-xl transition-shadow duration-200 flex-shrink-0 ml-1 sm:ml-1.5"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            animate={{
-              y: [0, -5, 0],
-            }}
-            transition={{
-              y: {
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              },
-            }}
-            aria-label="Next sidebar item"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-2.5 h-2.5 sm:w-3 sm:h-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </motion.button>
-        )}
       </div>
     </div>
   )
