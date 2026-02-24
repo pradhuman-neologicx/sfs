@@ -1,85 +1,113 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
+
+// --- Interfaces for Strapi Data ---
+interface FeatureItem {
+    icon: string
+    title: string
+    desc: string
+}
+
+interface TabData {
+    id: string
+    tabId: string // e.g. "erp", "labs"
+    tabTitle: string
+    centerMedia: string
+    leftFeatures: FeatureItem[]
+    rightFeatures: FeatureItem[]
+    leftFloatingImages: string[]
+    rightFloatingImages: string[]
+}
+
+interface SectionData {
+    sectionTitle: string
+    sectionDescription: string
+    buttonText: string
+    tags: string[]
+    tabs: TabData[]
+}
 
 // Segmented Button Toggle Component
 interface SegmentedToggleProps {
-    activeTab: 'erp' | 'labs'
-    onTabChange: (tab: 'erp' | 'labs') => void
+    tabs: TabData[]
+    activeTabId: string
+    onTabChange: (tabId: string) => void
 }
 
-function SegmentedToggle({ activeTab, onTabChange }: SegmentedToggleProps) {
+function SegmentedToggle({ tabs, activeTabId, onTabChange }: SegmentedToggleProps) {
+    if (!tabs || tabs.length === 0) return null
+
     return (
         <div className="inline-flex items-center rounded-t-2xl border border-gray-300 bg-white overflow-hidden">
-            <button
-                onClick={() => onTabChange('erp')}
-                className={`px-8 py-4 text-base font-semibold transition-colors duration-300 ${activeTab === 'erp'
-                    ? 'bg-[#F48120] text-black rounded-tl-2xl'
-                    : 'bg-white text-black hover:bg-gray-50'
-                    }`}
-            >
-                AI-Powered ERP
-            </button>
-            <div className="w-[1px] h-full bg-gray-300" />
-            <button
-                onClick={() => onTabChange('labs')}
-                className={`px-8 py-4 text-base font-semibold transition-colors duration-300 ${activeTab === 'labs'
-                    ? 'bg-[#F48120] text-black rounded-tr-2xl'
-                    : 'bg-white text-black hover:bg-gray-50'
-                    }`}
-            >
-                AI-Robotics-STEM Labs
-            </button>
+            {tabs.map((tab, idx) => (
+                <div key={tab.id} className="flex">
+                    <button
+                        onClick={() => onTabChange(tab.tabId)}
+                        className={`px-8 py-4 text-base font-semibold transition-colors duration-300 ${activeTabId === tab.tabId
+                            ? `bg-[#F48120] text-black ${idx === 0 ? 'rounded-tl-2xl' : ''} ${idx === tabs.length - 1 ? 'rounded-tr-2xl' : ''}`
+                            : 'bg-white text-black hover:bg-gray-50'
+                            }`}
+                    >
+                        {tab.tabTitle}
+                    </button>
+                    {idx < tabs.length - 1 && <div className="w-[1px] h-full bg-gray-300" />}
+                </div>
+            ))}
         </div>
     )
 }
 
 export default function SolutionsForSchoolsSection() {
-    // Tab state management
-    const [activeTab, setActiveTab] = useState<'erp' | 'labs'>('erp')
 
-    // Content data for ERP
-    const erpContent = {
-        leftFeatures: [
-            { icon: "/images/L1.svg", title: "Intuitive UI", desc: "Easy to learn, easier to use" },
-            { icon: "/images/L2.svg", title: "One for all", desc: "One solution for every user" },
-            { icon: "/images/L3.svg", title: "Voice Mode", desc: "Just ask, it responds" },
-            { icon: "/images/L4.svg", title: "AI Powered", desc: "It’s a smart programme, with an AI brain" }
-        ],
-        leftFloatingImages: ["/images/hand raise 1.svg", "/images/hand raise 3.svg"],
-        centerGif: "/images/ERP phone V5.gif",
-        rightFloatingImages: ["/images/hand raise 2.svg", "/images/hand raise 4.svg"],
-        rightFeatures: [
-            { icon: "/images/robot-one.svg", title: "SOFISTO the Seeker", desc: "An interactive AI assistant to make your user experience easy and fun" },
-            { icon: "/images/Chield_check.svg", title: "Super Secure", desc: "Data stays in, bugs keep out" },
-            { icon: "/images/Settings.svg", title: "Easy Migration", desc: "Quick setup, smooth migration" },
-            { icon: "/images/support.svg", title: "Support", desc: "With you, all through" }
-        ]
-    }
+    const [sectionData, setSectionData] = useState<SectionData | null>(null)
+    const [activeTabId, setActiveTabId] = useState<string>('')
+    const [isLoading, setIsLoading] = useState(true)
+    const [isMoreOpen, setIsMoreOpen] = useState(false)
 
-    // Content data for Labs
-    const labsContent = {
-        leftFeatures: [
-            { icon: "/images/Book_Open.svg", title: "LMS & Curriculum Design", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" },
-            { icon: "/images/support.svg", title: "Teacher Training", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" },
-            { icon: "/images/Settings.svg", title: "Lab Infrastructure Setup", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" }
-        ],
-        leftFloatingImages: [],
-        centerGif: "/images/Robot Arm.gif",
-        rightFloatingImages: [],
-        rightFeatures: [
-            { icon: "/images/file-certificate.svg", title: "Learning Resources", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" },
-            { icon: "/images/support.svg", title: "Running Support", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" },
-            { icon: "/images/Vector.svg", title: "Tools & Equipment", desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod" }
-        ]
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const res = await fetch("/api/solutions-for-schools")
+                const json = await res.json()
+                if (json?.data) {
+                    setSectionData(json.data)
+                    if (json.data.tabs && json.data.tabs.length > 0) {
+                        setActiveTabId(json.data.tabs[0].tabId)
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching Solutions For Schools data:", error)
+            } finally {
+                setIsLoading(false)
+            }
+        }
+        fetchData()
+    }, [])
+
+    if (isLoading || !sectionData) {
+        return (
+            <section className="w-full bg-white py-16 lg:py-24">
+                <div className="max-w-[1280px] mx-auto px-6 text-center">
+                    <div className="animate-pulse space-y-8">
+                        <div className="h-12 w-64 bg-gray-200 mx-auto rounded"></div>
+                        <div className="h-6 w-96 bg-gray-100 mx-auto rounded"></div>
+                        <div className="h-[500px] w-full bg-gray-50 rounded-2xl"></div>
+                    </div>
+                </div>
+            </section>
+        )
     }
 
     // Select content based on active tab
-    const currentContent = activeTab === 'erp' ? erpContent : labsContent
+    const tabs = sectionData.tabs || []
+    const currentContent = tabs.find(tab => tab.tabId === activeTabId) || tabs[0]
 
-    // State for "More to Come" toggle
-    const [isMoreOpen, setIsMoreOpen] = useState(false)
+    // Safety check in case there are no tabs connected
+    if (!currentContent) {
+        return null;
+    }
 
     return (
         <section className="w-full bg-white py-16 lg:py-24">
@@ -87,37 +115,42 @@ export default function SolutionsForSchoolsSection() {
 
                 {/* Part 1: Content (Title/Desc) */}
                 <div className="flex flex-col space-y-6 max-w-3xl">
-                    <h2 className="text-4xl lg:text-5xl font-bold leading-tight text-black">
-                        Solutions <span className="text-[#F48120]">for</span> Schools
-                    </h2>
+                    <h2
+                        className="text-4xl lg:text-5xl font-bold leading-tight text-black"
+                        dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>') }}
+                    />
                     <p className="text-[#4A4A4A] text-xl leading-relaxed font-medium">
-                        We combine expertise in education with cutting-edge technology to deliver solutions that truly make a difference.
+                        {sectionData.sectionDescription}
                     </p>
                 </div>
 
                 {/* Part 2: Navigation - Segmented Toggle */}
                 <div className="flex justify-center pt-2">
-                    <SegmentedToggle activeTab={activeTab} onTabChange={setActiveTab} />
+                    <SegmentedToggle tabs={tabs} activeTabId={activeTabId} onTabChange={setActiveTabId} />
                 </div>
 
                 {/* Part 3: Feature Complex Layout - 5 Columns */}
                 <div className="w-full mt-12 grid grid-cols-1 lg:grid-cols-5 gap-4 items-start relative min-h-[500px]">
 
                     {/* Col 1: Left Features */}
-                    <div className={`flex flex-col ${activeTab === 'labs' ? 'space-y-12' : 'space-y-6'} text-left z-10 self-start pt-10 transition-transform duration-500 ${activeTab === 'labs' ? 'lg:translate-x-12' : ''} order-1 lg:order-none`}>
-                        {currentContent.leftFeatures.map((feature, i) => (
+                    <div className={`flex flex-col ${activeTabId !== tabs[0]?.tabId ? 'space-y-12' : 'space-y-6'} text-left z-10 self-start pt-10 transition-transform duration-500 ${activeTabId !== tabs[0]?.tabId ? 'lg:translate-x-12' : ''} order-1 lg:order-none`}>
+                        {currentContent.leftFeatures && currentContent.leftFeatures.map((feature, i) => (
                             <div
                                 key={`left-${i}`}
                                 className="flex items-start gap-4 group"
                             >
                                 <div className="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0 mt-1">
-                                    <Image
-                                        src={feature.icon}
-                                        alt={feature.title}
-                                        width={20}
-                                        height={20}
-                                        className="w-5 h-5"
-                                    />
+                                    {(feature.icon && feature.icon !== '') ? (
+                                        <Image
+                                            src={feature.icon}
+                                            alt={feature.title}
+                                            width={20}
+                                            height={20}
+                                            className="w-5 h-5"
+                                        />
+                                    ) : (
+                                        <div className="w-5 h-5 bg-gray-200 rounded-full" />
+                                    )}
                                 </div>
                                 <div className="flex-1">
                                     <h4 className="font-bold text-gray-900 text-base mb-1">{feature.title}</h4>
@@ -128,7 +161,7 @@ export default function SolutionsForSchoolsSection() {
                     </div>
 
                     {/* Col 2: Decorative Floating Card 1 */}
-                    {currentContent.leftFloatingImages.length > 0 && (
+                    {currentContent.leftFloatingImages && currentContent.leftFloatingImages.length > 0 && (
                         <div className="block relative h-full order-3 lg:order-none w-full lg:w-auto">
                             <div className="lg:absolute top-0 left-0 flex lg:flex-col flex-row justify-center items-center gap-4 lg:gap-8 w-full pt-0 lg:pt-10 z-0">
                                 {/* Image 1: Hand Raise 1 */}
@@ -156,22 +189,26 @@ export default function SolutionsForSchoolsSection() {
                     )}
 
                     {/* Col 3: Center Media (Mobile Mockup / Robot Arm) */}
-                    <div className={`${activeTab === 'labs' ? 'col-span-1 lg:col-span-3' : 'col-span-1 lg:col-span-1'} flex justify-center items-start pt-0 lg:pt-10 z-20 self-start transition-all duration-500 order-2 lg:order-none w-full`}>
-                        <div className={`relative ${activeTab === 'labs' ? 'w-full max-w-[900px] h-[300px] sm:h-[400px] lg:h-[600px] mt-0 lg:-mt-20' : 'w-[280px] h-[560px] lg:w-[320px] lg:h-[640px] mt-0 lg:-mt-32'} transition-all duration-500`}>
-                            <Image
-                                src={currentContent.centerGif}
-                                alt="Mobile App Demo"
-                                fill
-                                className="object-contain"
-                                style={{ mixBlendMode: 'multiply' }}
-                                priority
-                                unoptimized
-                            />
+                    <div className={`${activeTabId !== tabs[0]?.tabId ? 'col-span-1 lg:col-span-3' : 'col-span-1 lg:col-span-1'} flex justify-center items-start pt-0 lg:pt-10 z-20 self-start transition-all duration-500 order-2 lg:order-none w-full`}>
+                        <div className={`relative ${activeTabId !== tabs[0]?.tabId ? 'w-full max-w-[900px] h-[300px] sm:h-[400px] lg:h-[600px] mt-0 lg:-mt-20' : 'w-[280px] h-[560px] lg:w-[320px] lg:h-[640px] mt-0 lg:-mt-32'} transition-all duration-500`}>
+                            {currentContent.centerMedia && currentContent.centerMedia !== '' ? (
+                                <Image
+                                    src={currentContent.centerMedia}
+                                    alt="Demo"
+                                    fill
+                                    className="object-contain"
+                                    style={{ mixBlendMode: 'multiply' }}
+                                    priority
+                                    unoptimized
+                                />
+                            ) : (
+                                <div className="w-full h-full bg-gray-100 rounded-3xl" />
+                            )}
                         </div>
                     </div>
 
                     {/* Col 4: Decorative Floating Card 2 */}
-                    {currentContent.rightFloatingImages.length > 0 && (
+                    {currentContent.rightFloatingImages && currentContent.rightFloatingImages.length > 0 && (
                         <div className="block relative h-full order-4 lg:order-none w-full lg:w-auto">
                             <div className="lg:absolute top-0 right-0 flex lg:flex-col flex-row justify-center items-center gap-4 lg:gap-8 w-full pt-0 lg:pt-10 z-0">
                                 {/* Image 1: Hand Raise 2 */}
@@ -199,17 +236,21 @@ export default function SolutionsForSchoolsSection() {
                     )}
 
                     {/* Col 5: Right Features */}
-                    <div className={`flex flex-col ${activeTab === 'labs' ? 'space-y-12' : 'space-y-6'} lg:text-right text-left z-10 lg:items-end items-start self-start pt-10 transition-transform duration-500 ${activeTab === 'labs' ? 'lg:-translate-x-12' : ''} order-5 lg:order-none`}>
-                        {currentContent.rightFeatures.map((feature, i) => (
+                    <div className={`flex flex-col ${activeTabId !== tabs[0]?.tabId ? 'space-y-12' : 'space-y-6'} lg:text-right text-left z-10 lg:items-end items-start self-start pt-10 transition-transform duration-500 ${activeTabId !== tabs[0]?.tabId ? 'lg:-translate-x-12' : ''} order-5 lg:order-none`}>
+                        {currentContent.rightFeatures && currentContent.rightFeatures.map((feature, i) => (
                             <div key={`right-${i}`} className="flex items-start gap-4 lg:flex-row-reverse flex-row group">
                                 <div className="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0 mt-1">
-                                    <Image
-                                        src={feature.icon}
-                                        alt={feature.title}
-                                        width={20}
-                                        height={20}
-                                        className="w-5 h-5"
-                                    />
+                                    {(feature.icon && feature.icon !== '') ? (
+                                        <Image
+                                            src={feature.icon}
+                                            alt={feature.title}
+                                            width={20}
+                                            height={20}
+                                            className="w-5 h-5"
+                                        />
+                                    ) : (
+                                        <div className="w-5 h-5 bg-gray-200 rounded-full" />
+                                    )}
                                 </div>
                                 <div className="flex-1 lg:text-right text-left">
                                     <h4 className="font-bold text-gray-900 text-base mb-1">{feature.title}</h4>
@@ -234,15 +275,15 @@ export default function SolutionsForSchoolsSection() {
                         <div
                             className="w-[252px] text-center bg-black/90 backdrop-blur-md text-[#F48120] px-8 py-3 rounded-xl text-sm font-bold shadow-2xl border border-white/10 transform hover:scale-105 transition-transform cursor-pointer select-none"
                         >
-                            More to Come
+                            {sectionData.buttonText}
                         </div>
 
-                        {isMoreOpen && (
+                        {isMoreOpen && sectionData.tags && sectionData.tags.length > 0 && (
                             <>
                                 {/* Feature Tags */}
                                 <div className="flex flex-wrap justify-center gap-4 px-4 animate-in fade-in slide-in-from-top-4 duration-300">
-                                    {["Robotics Kits", "Workshops", "E-Learning", "Teachers & Learners Community"].map((tag, i) => (
-                                        <div key={i} className="bg-white/40 backdrop-blur-md px-6 py-3 rounded-xl text-gray-900 text-sm font-semibold shadow-lg border border-white/60 hover:bg-white/60 transition-colors duration-300">
+                                    {sectionData.tags.slice(0, Math.ceil(sectionData.tags.length / 2)).map((tag, i) => (
+                                        <div key={`tag1-${i}`} className="bg-white/40 backdrop-blur-md px-6 py-3 rounded-xl text-gray-900 text-sm font-semibold shadow-lg border border-white/60 hover:bg-white/60 transition-colors duration-300">
                                             {tag}
                                         </div>
                                     ))}
@@ -250,8 +291,8 @@ export default function SolutionsForSchoolsSection() {
 
                                 {/* Second Row of Tags */}
                                 <div className="flex flex-wrap justify-center gap-4 px-4 animate-in fade-in slide-in-from-top-4 duration-300 delay-75">
-                                    {["Projects", "Contests", "Problem-Solving"].map((tag, i) => (
-                                        <div key={i} className="bg-white/40 backdrop-blur-md px-6 py-3 rounded-xl text-gray-900 text-sm font-semibold shadow-lg border border-white/60 hover:bg-white/60 transition-colors duration-300">
+                                    {sectionData.tags.slice(Math.ceil(sectionData.tags.length / 2)).map((tag, i) => (
+                                        <div key={`tag2-${i}`} className="bg-white/40 backdrop-blur-md px-6 py-3 rounded-xl text-gray-900 text-sm font-semibold shadow-lg border border-white/60 hover:bg-white/60 transition-colors duration-300">
                                             {tag}
                                         </div>
                                     ))}
