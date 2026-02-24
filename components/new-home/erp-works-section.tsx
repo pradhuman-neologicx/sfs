@@ -2,28 +2,60 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
-const cards = [
-    {
-        title: "For Teachers",
-        desc: "Automates daily academic tasks so teachers can focus on teaching, not paperwork.",
-        illustration: "/images/Teacher Vector Image.svg",
-    },
-    {
-        title: "For Admin",
-        desc: "Automates core operations so school leadership can focus on governance, growth, and quality education.",
-        illustration: "/images/Adnim.svg",
-    },
-    {
-        title: "For Students & Parents",
-        desc: "Gives parents and students clear access to academics, transport, and online classes, so they can focus on learning, not logistics.",
-        illustration: "/images/Student.svg",
-    },
-]
+interface ErpCard {
+    title: string
+    desc: string
+    button_text: string
+    illustration: string
+}
+
+interface SectionData {
+    sectionTitle: string
+    sectionDescription: string
+    cards: ErpCard[]
+}
 
 export default function ErpWorksSection() {
     const [selectedCard, setSelectedCard] = useState(0)
+    const [sectionData, setSectionData] = useState<SectionData | null>(null)
+    const [isLoading, setIsLoading] = useState(true)
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const res = await fetch('/api/sfs-erp-works-for-everyone')
+                const json = await res.json()
+                if (json?.data) {
+                    setSectionData(json.data)
+                }
+            } catch (error) {
+                console.error("Error fetching ERP Works data:", error)
+            } finally {
+                setIsLoading(false)
+            }
+        }
+        fetchData()
+    }, [])
+
+    if (isLoading || !sectionData) {
+        return (
+            <section className="w-full bg-white py-16 lg:py-24 h-full">
+                <div className="container mx-auto px-4 lg:px-8 text-center animate-pulse">
+                    <div className="h-12 w-64 bg-gray-200 mx-auto rounded mb-6"></div>
+                    <div className="h-6 w-96 bg-gray-100 mx-auto rounded mb-16"></div>
+                    <div className="flex justify-center gap-4 hidden lg:flex">
+                        <div className="w-full max-w-[410px] h-[480px] bg-gray-100 rounded-[24px]"></div>
+                        <div className="w-full max-w-[410px] h-[480px] bg-gray-100 rounded-[24px]"></div>
+                        <div className="w-full max-w-[410px] h-[480px] bg-gray-100 rounded-[24px]"></div>
+                    </div>
+                </div>
+            </section>
+        )
+    }
+
+    const cards = sectionData.cards || []
 
     return (
         <section className="w-full bg-white py-16 lg:py-24">
@@ -31,11 +63,12 @@ export default function ErpWorksSection() {
 
                 {/* Part 1: Header */}
                 <div className="text-center max-w-4xl mx-auto mb-16">
-                    <h2 className="text-3xl lg:text-5xl font-bold mb-6 text-gray-900">
-                        SFS ERP Works <span className="text-[#F48120]">For</span> Everyone
-                    </h2>
+                    <h2
+                        className="text-3xl lg:text-5xl font-bold mb-6 text-gray-900"
+                        dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>') }}
+                    />
                     <p className="text-lg lg:text-xl text-gray-600 leading-relaxed">
-                        Accessible through both a mobile app and a desktop web portal, it brings academics, administration, and operations together.
+                        {sectionData.sectionDescription}
                     </p>
                 </div>
 
@@ -65,12 +98,16 @@ export default function ErpWorksSection() {
                                     {/* Illustration */}
                                     <div className="w-full h-48 mb-4 flex items-center justify-center">
                                         <div className="relative w-[138.16px] h-[132.35px]">
-                                            <Image
-                                                src={card.illustration}
-                                                alt={card.title}
-                                                fill
-                                                className="object-contain"
-                                            />
+                                            {(card.illustration && card.illustration !== '') ? (
+                                                <Image
+                                                    src={card.illustration}
+                                                    alt={card.title}
+                                                    fill
+                                                    className="object-contain"
+                                                />
+                                            ) : (
+                                                <div className="w-full h-full bg-gray-200 rounded-lg"></div>
+                                            )}
                                         </div>
                                     </div>
 
@@ -90,7 +127,7 @@ export default function ErpWorksSection() {
                                                 : "text-[#F48120] hover:text-[#E67010]"
                                                 }`}
                                         >
-                                            Learn more
+                                            {card.button_text}
                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                 <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                             </svg>
