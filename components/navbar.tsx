@@ -7,7 +7,7 @@ import { Menu, X, Search } from "lucide-react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 
 const navItems = [
-  { label: "Home", href: "/" },
+  { label: "Home -", href: "/" },
   { label: "About", href: "/about" },
   { label: "AI Enabled ERP", href: "/erp" },
   { label: "Robotics-AI-STEM", href: "/tech-lab-setup" },
