@@ -1,55 +1,60 @@
 "use client"
 
 import Image from "next/image"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
-const testimonials = [
-    {
-        id: 1,
-        name: "Irene Strong",
-        image: "/images/V1.svg",
-        quote: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-    },
-    {
-        id: 2,
-        name: "Jonas Kakaroto",
-        image: "/images/V2.svg",
-        quote: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-    },
-    {
-        id: 3,
-        name: "Sarah Johnson",
-        image: "/images/V1.svg",
-        quote: "Exceptional service and outstanding results. The team went above and beyond to deliver exactly what we needed."
-    },
-    {
-        id: 4,
-        name: "Michael Chen",
-        image: "/images/V2.svg",
-        quote: "Working with this team has been a game-changer for our business. Highly professional and results-driven."
-    },
-    {
-        id: 5,
-        name: "Emily Rodriguez",
-        image: "/images/V1.svg",
-        quote: "The attention to detail and commitment to excellence is truly remarkable. I couldn't be happier with the outcome."
-    },
-    {
-        id: 6,
-        name: "David Thompson",
-        image: "/images/V2.svg",
-        quote: "Innovative solutions and exceptional customer service. They truly understand what clients need and deliver."
-    }
-]
+interface Testimonial {
+    id: string | number
+    name: string
+    quote: string
+    image: string
+}
+
+interface SectionData {
+    sectionTitle: string
+    sectionDescription: string
+    testimonials: Testimonial[]
+}
 
 const CARD_HEIGHT = 377
 const ROW_GAP = 24
-const NUM_ROWS = Math.ceil(testimonials.length / 2)
 
 export default function VouchingSection() {
-    // mobileIndex: individual card (0-5), rowIndex: row (0-2)
     const [mobileIndex, setMobileIndex] = useState(0)
     const [rowIndex, setRowIndex] = useState(0)
+    const [sectionData, setSectionData] = useState<SectionData | null>(null)
+    const [isLoading, setIsLoading] = useState(true)
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const res = await fetch('/api/vouching-for-us')
+                const json = await res.json()
+                if (json?.data) {
+                    setSectionData(json.data)
+                }
+            } catch (error) {
+                console.error("Error fetching Vouching data:", error)
+            } finally {
+                setIsLoading(false)
+            }
+        }
+        fetchData()
+    }, [])
+
+    if (isLoading || !sectionData) {
+        return (
+            <section className="w-full bg-[#4A4A4A] py-16 lg:py-24 overflow-hidden min-h-[600px] flex items-center justify-center">
+                <div className="container mx-auto px-4 lg:px-8 text-center animate-pulse">
+                    <div className="h-10 w-64 bg-gray-600/50 mx-auto lg:mx-0 lg:mb-4 rounded"></div>
+                    <div className="h-6 w-96 bg-gray-600/30 mx-auto lg:mx-0 mt-4 rounded"></div>
+                </div>
+            </section>
+        )
+    }
+
+    const testimonials = sectionData.testimonials || []
+    const NUM_ROWS = Math.ceil(testimonials.length / 2)
 
     const cardStyle = (isActive: boolean) => ({
         height: `${CARD_HEIGHT}px`,
@@ -71,12 +76,14 @@ export default function VouchingSection() {
 
                     {/* Part 1: Header (Top on tablet/laptop, Left on xl+) */}
                     <div className="text-left z-10">
-                        <h2 className="text-3xl sm:text-4xl lg:text-[52px] font-semibold text-white mb-4 lg:mb-6 leading-tight">
-                            Vouching <br />
-                            <span className="text-[#F48120]">For</span> Us
-                        </h2>
+                        <h2
+                            className="text-3xl sm:text-4xl lg:text-[52px] font-semibold text-white mb-4 lg:mb-6 leading-tight"
+                            dangerouslySetInnerHTML={{
+                                __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
+                            }}
+                        />
                         <p className="text-base sm:text-lg lg:text-[24px] font-normal text-gray-300 max-w-lg leading-relaxed">
-                            At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium.
+                            {sectionData.sectionDescription}
                         </p>
                     </div>
 
@@ -105,9 +112,13 @@ export default function VouchingSection() {
                                                     ...cardStyle(isActive)
                                                 }}
                                             >
-                                                <Image src={testimonial.image} alt="Profile Placeholder" width={160} height={160} className="object-contain mb-2 -mt-6" />
+                                                {(testimonial.image && testimonial.image !== "") ? (
+                                                    <Image src={testimonial.image} alt={testimonial.name || "Profile Placeholder"} width={160} height={160} className="object-contain mb-2 -mt-6 rounded-full" />
+                                                ) : (
+                                                    <div className="w-[160px] h-[160px] bg-gray-200 rounded-full mb-2 -mt-6 flex items-center justify-center"></div>
+                                                )}
                                                 <h3 className="text-[16px] font-bold text-[#F07521] text-center mb-1 px-4 -mt-6">{testimonial.name}</h3>
-                                                <p className="text-white/80 text-center text-[15px] font-normal leading-relaxed px-6">"{testimonial.quote}"</p>
+                                                <p className="text-white/80 text-center text-[15px] font-normal leading-relaxed px-6">&quot;{testimonial.quote}&quot;</p>
                                             </div>
                                         )
                                     })}
@@ -154,9 +165,13 @@ export default function VouchingSection() {
                                                         className={`flex-shrink-0 rounded-[42px] flex flex-col items-center pt-8 transition-all duration-500 ${isActive ? 'scale-100' : 'scale-90'}`}
                                                         style={{ width: '345.12px', ...cardStyle(isActive) }}
                                                     >
-                                                        <Image src={testimonial.image} alt="Profile Placeholder" width={180} height={180} className="object-contain mb-2 -mt-6" />
+                                                        {(testimonial.image && testimonial.image !== "") ? (
+                                                            <Image src={testimonial.image} alt={testimonial.name || "Profile Placeholder"} width={180} height={180} className="object-contain mb-2 -mt-6 rounded-full" />
+                                                        ) : (
+                                                            <div className="w-[180px] h-[180px] bg-gray-200 rounded-full mb-2 -mt-6 flex items-center justify-center"></div>
+                                                        )}
                                                         <h3 className="text-[18px] font-bold text-[#F07521] text-center mb-1 px-4 -mt-6">{testimonial.name}</h3>
-                                                        <p className="text-white/80 text-center text-[18px] font-normal leading-relaxed px-6">"{testimonial.quote}"</p>
+                                                        <p className="text-white/80 text-center text-[18px] font-normal leading-relaxed px-6">&quot;{testimonial.quote}&quot;</p>
                                                     </div>
                                                 )
                                             })}
