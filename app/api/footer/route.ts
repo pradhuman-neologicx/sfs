@@ -1,68 +1,58 @@
 import { NextResponse } from 'next/server'
+import { fetchStrapi, getStrapiMediaUrl } from '@/lib/strapi'
 
 export async function GET() {
     try {
-        const strapiBaseUrl = process.env.NEXT_PUBLIC_STRAPI_BASE_URL || process.env.NEW_STRAPI_URL || "http://160.187.167.213"
-        const baseUrl = strapiBaseUrl.replace(/\/+$/, "")
-        
-        // Fetch all footer data in parallel
-        const [
-            quickLinksRes,
-            resourcesRes,
-            contactRes,
-            logoTagRes,
-            privacyRes,
-            socialIconsRes,
-            logoRes
-        ] = await Promise.all([
-            fetch(`${baseUrl}/api/footer-quick-links`, {
-                headers: { Accept: "application/json" },
-                next: { revalidate: 300 }
-            }),
-            fetch(`${baseUrl}/api/footer-resources-links`, {
-                headers: { Accept: "application/json" },
-                next: { revalidate: 300 }
-            }),
-            fetch(`${baseUrl}/api/footer-contact-links`, {
-                headers: { Accept: "application/json" },
-                next: { revalidate: 300 }
-            }),
-            fetch(`${baseUrl}/api/footer-logo-tag`, {
-                headers: { Accept: "application/json" },
-                next: { revalidate: 300 }
-            }),
-            fetch(`${baseUrl}/api/footer-privacy-policy`, {
-                headers: { Accept: "application/json" },
-                next: { revalidate: 300 }
-            }),
-            fetch(`${baseUrl}/api/footer-company-svgs`, {
-                headers: { Accept: "application/json" },
-                next: { revalidate: 300 }
-            }),
-            fetch(`${baseUrl}/api/logo?populate=*`, {
-                headers: { Accept: "application/json" },
-                next: { revalidate: 300 }
-            })
-        ])
+        const query = 'populate[footer][populate]=*&populate[logo][populate]=*&populate[social_icons][populate]=*'
+        const endpoint = `/api/footers?${query}`
+        const json = await fetchStrapi(endpoint)
 
-        const data = {
-            quickLinks: quickLinksRes.ok ? await quickLinksRes.json() : null,
-            resources: resourcesRes.ok ? await resourcesRes.json() : null,
-            contact: contactRes.ok ? await contactRes.json() : null,
-            logoTag: logoTagRes.ok ? await logoTagRes.json() : null,
-            privacy: privacyRes.ok ? await privacyRes.json() : null,
-            socialIcons: socialIconsRes.ok ? await socialIconsRes.json() : null,
-            logo: logoRes.ok ? await logoRes.json() : null,
+        if (!json?.data || (Array.isArray(json.data) && json.data.length === 0)) {
+            return NextResponse.json({ data: null })
         }
 
-        return NextResponse.json(data, {
-            headers: {
-                'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-            },
+        const itemData = Array.isArray(json.data)
+            ? (json.data[0]?.attributes || json.data[0])
+            : (json.data?.attributes || json.data)
+
+        if (!itemData) {
+            return NextResponse.json({ data: null })
+        }
+
+        const mapColumns = (footerList: any[]) => {
+            if (!Array.isArray(footerList)) return []
+            return footerList.map((col: any) => {
+                const links = Array.isArray(col.Footerlink) ? col.Footerlink : []
+                return {
+                    title: col.title || "",
+                    links: links.map((lnk: any) => ({
+                        label: lnk.footerlink || "",
+                        href: lnk.footerlink?.includes('@') ? `mailto:${lnk.footerlink}`
+                            : (lnk.footerlink?.match(/^[\d\s()+-]+$/) ? `tel:${lnk.footerlink.replace(/\D/g, '')}` : "#")
+                    }))
+                }
+            })
+        }
+
+        const socialIconsList = Array.isArray(itemData.social_icons?.data)
+            ? itemData.social_icons.data
+            : Array.isArray(itemData.social_icons)
+                ? itemData.social_icons
+                : []
+
+        return NextResponse.json({
+            data: {
+                description: itemData.description || "",
+                copyrightText: itemData.copyright_text || "",
+                logoUrl: getStrapiMediaUrl(itemData.logo?.data?.attributes?.url || itemData.logo?.url) || "",
+                columns: mapColumns(itemData.footer),
+                socialIcons: socialIconsList
+                    .map((icon: any) => getStrapiMediaUrl(icon?.attributes?.url || icon?.url) || "")
+                    .filter(Boolean)
+            }
         })
     } catch (error) {
-        console.error('Error fetching footer data:', error)
-        return NextResponse.json({ error: 'Failed to fetch footer data' }, { status: 500 })
+        console.error('Error fetching Footer data:', error)
+        return NextResponse.json({ error: 'Failed to fetch data' }, { status: 500 })
     }
 }
-

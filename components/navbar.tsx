@@ -10,7 +10,7 @@ const navItems = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "AI Enabled ERP", href: "/erp" },
-  { label: "Tech Lab Setup", href: "/tech-lab-setup" },
+  { label: "Robotics-AI-STEM", href: "/tech-lab-setup" },
   { label: "Resources", href: "/resources" },
   { label: "Contact", href: "/contact" },
 ]
