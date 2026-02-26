@@ -59,11 +59,13 @@ export default function UpgradeToSfsSection() {
 
                 <div className="absolute left-0 right-0 w-full flex justify-center top-[99%] z-10">
                     <div className="relative w-full max-w-[90%] md:max-w-[1280px]">
-                        <img
-                            src={data.section_image}
-                            alt={data.title}
-                            className="w-full h-auto drop-shadow-xl relative z-10"
-                        />
+                        {data.section_image ? (
+                            <img
+                                src={data.section_image}
+                                alt={data.title}
+                                className="w-full h-auto drop-shadow-xl relative z-10"
+                            />
+                        ) : null}
                     </div>
                 </div>
             </div>
