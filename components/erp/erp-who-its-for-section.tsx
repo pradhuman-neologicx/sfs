@@ -1,6 +1,17 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { ensureHttpsImageUrl } from "@/lib/utils"
+
+interface PointItem {
+    name: string
+    icon: string
+}
+
+interface WhoItsForData {
+    title: string
+    points: PointItem[]
+}
 
 const ROLE_CONTENT = {
     teachers: {
@@ -76,43 +87,90 @@ const ROLE_CONTENT = {
 }
 
 export default function ErpWhoItsForSection() {
+    const [data, setData] = useState<WhoItsForData | null>(null)
+    const [isLoading, setIsLoading] = useState(true)
     const [activeRole, setActiveRole] = useState<keyof typeof ROLE_CONTENT>('teachers')
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const response = await fetch("/api/who-its-for")
+                const json = await response.json()
+
+                if (json?.data) {
+                    setData({
+                        title: json.data.title,
+                        points: json.data.points.map((p: any) => ({
+                            name: p.name,
+                            icon: ensureHttpsImageUrl(p.icon)
+                        }))
+                    })
+                }
+            } catch (error) {
+                console.error("Failed to fetch Who Its For section data:", error)
+            } finally {
+                setIsLoading(false)
+            }
+        }
+
+        fetchData()
+    }, [])
+
+    if (isLoading) {
+        return (
+            <section className="w-full pt-16 md:pt-24 pb-8 md:pb-12 bg-[#FAF9F6] animate-pulse">
+                <div className="container mx-auto px-4 h-[300px] bg-gray-200/50 rounded-2xl"></div>
+            </section>
+        )
+    }
+
+    if (!data) return null
+
+    // Split points into two columns for the header layout
+    const midIndex = Math.ceil(data.points.length / 2)
+    const list1 = data.points.slice(0, midIndex)
+    const list2 = data.points.slice(midIndex)
+
     return (
         <section className="w-full pt-16 md:pt-24 pb-8 md:pb-12 bg-[#FAF9F6]">
             <div className="container mx-auto px-4">
-                <div className="flex flex-col lg:flex-row items-start justify-between gap-6 lg:gap-10 w-full">
+                <div className="flex flex-col lg:flex-row items-start justify-between gap-6 lg:gap-10 w-full text-left">
 
                     {/* Column 1: Title */}
                     <div className="w-full lg:w-1/3 mb-8 lg:mb-0">
                         <h2 className="text-[#333333] font-bold text-3xl sm:text-4xl lg:text-[44px] leading-tight">
-                            Who It’s <span className="text-[#F48120]">For</span>
+                            {data.title.includes("For") ? (
+                                <>
+                                    {data.title.split("For")[0]} <span className="text-[#F48120]">For</span>
+                                </>
+                            ) : (
+                                data.title
+                            )}
                         </h2>
                     </div>
 
                     {/* Divider 1 (Desktop) */}
                     <div className="hidden lg:block w-[1px] bg-[#EBE3DD] self-stretch min-h-[200px]"></div>
 
-                    {/* Column 2 & 3 Container for Mobile/Tablet - merging lists effectively visually */}
-                    <div className="w-full lg:w-2/3 flex flex-col sm:flex-row md:flex-row gap-8 lg:gap-12">
-
+                    {/* Column 2 & 3 Container */}
+                    <div className="w-full lg:w-2/3 flex flex-col sm:flex-row md:flex-row gap-8 lg:gap-12 text-left">
                         {/* List 1 */}
                         <div className="w-full lg:w-1/2">
                             <ul className="grid grid-cols-2 lg:flex lg:flex-col gap-x-4 gap-y-4 lg:gap-4">
-                                {[
-                                    "Administrators & Management",
-                                    "Teachers",
-                                    "Office",
-                                    "Parents"
-                                ].map((item, index) => (
+                                {list1.map((item, index) => (
                                     <li key={index} className="flex items-start gap-3 sm:gap-4">
                                         <div className="flex-shrink-0 w-[14.22px] h-[14.22px] flex items-center justify-center mt-1">
-                                            <img
-                                                src="/images/point.svg"
-                                                alt="check"
-                                                className="w-full h-full object-contain"
-                                            />
+                                            {item.icon ? (
+                                                <img
+                                                    src={item.icon}
+                                                    alt="check"
+                                                    className="w-full h-full object-contain"
+                                                />
+                                            ) : (
+                                                <div className="w-2 h-2 rounded-full bg-[#F48120]" />
+                                            )}
                                         </div>
-                                        <span className="text-[#4A4A4A] text-sm sm:text-base lg:text-[18px] font-normal">{item}</span>
+                                        <span className="text-[#4A4A4A] text-sm sm:text-base lg:text-[18px] font-normal">{item.name}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -124,29 +182,28 @@ export default function ErpWhoItsForSection() {
                         {/* List 2 */}
                         <div className="w-full lg:w-1/2">
                             <ul className="grid grid-cols-2 lg:flex lg:flex-col gap-x-4 gap-y-4 lg:gap-4">
-                                {[
-                                    "Library & Operations Teams",
-                                    "Students",
-                                    "Transport",
-                                    "Accounts & Finance"
-                                ].map((item, index) => (
+                                {list2.map((item, index) => (
                                     <li key={index} className="flex items-start gap-3 sm:gap-4">
                                         <div className="flex-shrink-0 w-[14.22px] h-[14.22px] flex items-center justify-center mt-1">
-                                            <img
-                                                src="/images/point.svg"
-                                                alt="check"
-                                                className="w-full h-full object-contain"
-                                            />
+                                            {item.icon ? (
+                                                <img
+                                                    src={item.icon}
+                                                    alt="check"
+                                                    className="w-full h-full object-contain"
+                                                />
+                                            ) : (
+                                                <div className="w-2 h-2 rounded-full bg-[#F48120]" />
+                                            )}
                                         </div>
-                                        <span className="text-[#4A4A4A] text-base sm:text-lg lg:text-[20px] font-normal">{item}</span>
+                                        <span className="text-[#4A4A4A] text-sm sm:text-base lg:text-[18px] font-normal">{item.name}</span>
                                     </li>
                                 ))}
                             </ul>
                         </div>
                     </div>
-
                 </div>
 
+                
                 {/* Separator Line */}
                 <div className="w-full h-[1px] bg-[#EBE3DD] mt-16 mb-12"></div>
 
@@ -341,6 +398,7 @@ export default function ErpWhoItsForSection() {
                         </div>
                     </div>
                 </div>
+            
             </div>
         </section>
     )
