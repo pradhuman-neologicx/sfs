@@ -2,27 +2,27 @@ import React from 'react';
 
 const WhatToExpect = () => {
     return (
-        <section className="w-full py-24 px-6 sm:px-10 lg:px-20 bg-white">
-            <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center overflow-hidden p-0">
+        <section className="w-full py-12 md:py-20 lg:py-24 px-6 sm:px-10 lg:px-16 xl:px-20 bg-white">
+            <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 lg:gap-16 xl:gap-24 items-center">
 
                 {/* Left side: Image */}
-                <div className="w-full h-full flex justify-center lg:justify-start">
-                    <div className="relative w-[605px] h-[612px]">
+                <div className="w-full flex justify-center md:justify-start">
+                    <div className="relative w-full max-w-[400px] md:max-w-full lg:max-w-[600px]">
                         <img
                             src="/images/wht we expect section.svg"
                             alt="Students during Pilot Phase in lab"
-                            className="w-full h-full object-contain"
+                            className="w-full h-auto object-contain"
                         />
                     </div>
                 </div>
 
                 {/* Right side: Content */}
-                <div className="w-full flex flex-col justify-center p-8 lg:p-16">
-                    <h2 className="text-[40px] md:text-[48px] font-bold text-[#353535] mb-6 leading-[1.2] tracking-tight">
+                <div className="w-full flex flex-col justify-center py-6 md:py-16">
+                    <h2 className="text-[30px] md:text-[34px] lg:text-[42px] xl:text-[52px] font-bold xl:font-semibold text-[#111827] mb-6 leading-[1.2] tracking-tight text-center md:text-left">
                         What To Expect<br />During The Pilot
                     </h2>
 
-                    <p className="text-[#646464] text-[18px] leading-[30px] mb-8 max-w-[500px]">
+                    <p className="text-[#353535] text-[15px] md:text-[16px] lg:text-[18px] xl:text-[20px] font-normal leading-relaxed mb-8 max-w-[550px] text-center md:text-left mx-auto md:mx-0 px-2 md:px-0">
                         The pilot phase introduces the program in your school with ongoing guidance and monitoring as follows:
                     </p>
 
@@ -39,7 +39,7 @@ const WhatToExpect = () => {
                                 <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-[#f48120] text-white">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                 </div>
-                                <span className="text-[#4a4a4a] font-semibold text-[16px]">{item}</span>
+                                <span className="text-[#353535] font-medium text-[14px] md:text-[15px] lg:text-[16px] xl:text-[18px]">{item}</span>
                             </li>
                         ))}
                     </ul>

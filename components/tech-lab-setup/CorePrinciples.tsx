@@ -29,31 +29,31 @@ const CorePrinciples = () => {
     ];
 
     return (
-        <section className="w-full py-24 px-6 sm:px-10 lg:px-20 bg-[#fffcf7]">
-            <div className="max-w-[1280px] mx-auto">
-                <h2 className="text-[40px] md:text-[48px] font-bold text-center text-[#353535] mb-16 tracking-tight">
+        <section className="w-full py-12 md:py-20 lg:py-24 px-4 sm:px-10 lg:px-20 bg-[#fffcf7]">
+            <div className="max-w-[1440px] mx-auto">
+                <h2 className="text-[30px] md:text-[34px] lg:text-[46px] xl:text-[52px] font-bold xl:font-semibold text-center text-[#111827] mb-8 md:mb-16 tracking-tight">
                     Core Principles
                 </h2>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8 xl:gap-10">
                     {principles.map((principle, index) => (
                         <div
                             key={index}
-                            className="bg-white rounded-[24px] p-8 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#f0f0f0] transition-colors duration-300 group hover:bg-[#F48120] cursor-pointer"
+                            className="bg-white rounded-[24px] p-6 md:p-7 lg:p-8 xl:p-10 shadow-[0_4px_30px_rgba(0,0,0,0.03)] border border-[#f5f5f5] transition-all duration-300 group hover:bg-[#F48120] cursor-pointer hover:-translate-y-1"
                         >
-                            <div className="flex items-start gap-4 mb-6">
-                                <div className="w-[60px] h-[60px] rounded-[16px] bg-[#fff6ee] flex items-center justify-center flex-shrink-0 transition-colors duration-300 group-hover:bg-white/20">
+                            <div className="flex items-start gap-4 mb-4 md:mb-6">
+                                <div className="w-[50px] h-[50px] md:w-[60px] md:h-[60px] rounded-[16px] bg-[#fff6ee] flex items-center justify-center flex-shrink-0 transition-colors duration-300 group-hover:bg-white/20">
                                     <img
                                         src="/images/Core Principles.svg"
                                         alt="Core Principle Icon"
-                                        className="w-8 h-8 object-contain transition-all duration-300 group-hover:brightness-0 group-hover:invert"
+                                        className="w-6 h-6 md:w-8 md:h-8 object-contain transition-all duration-300 group-hover:brightness-0 group-hover:invert"
                                     />
                                 </div>
-                                <h3 className="text-[20px] font-bold text-[#353535] leading-snug whitespace-pre-line transition-colors duration-300 group-hover:text-white mt-2">
+                                <h3 className="text-[18px] lg:text-[20px] xl:text-[24px] font-bold text-[#111827] leading-snug whitespace-pre-line transition-colors duration-300 group-hover:text-white mt-1">
                                     {principle.title}
                                 </h3>
                             </div>
-                            <p className="text-[#646464] text-[16px] leading-[26px] transition-colors duration-300 group-hover:text-white">
+                            <p className="text-[#646464] text-[14px] md:text-[15px] lg:text-[16px] xl:text-[18px] leading-relaxed transition-colors duration-300 group-hover:text-white/90">
                                 {principle.description}
                             </p>
                         </div>
