@@ -1,0 +1,268 @@
+{
+  "BG_Contact Us": "rgba(255, 255, 255, 1)",
+  "BG_Frame 32": "rgba(255, 255, 255, 1)",
+  "Home": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "About": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(0, 0, 0, 1)"
+  },
+  "ERP": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "Tech Lab Setup": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "Resources": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(0, 0, 0, 1)"
+  },
+  "Contact": {
+    "fontFamily": "Poppins",
+    "fontWeight": 500,
+    "fontSize": 20,
+    "color": "rgba(221, 194, 139, 1)"
+  },
+  "BG_Section 8": "rgba(255, 255, 255, 1)",
+  "BG_Contact Information": "rgba(255, 252, 245, 1)",
+  "Reach Out To Us": {
+    "fontFamily": "Poppins",
+    "fontWeight": 600,
+    "fontSize": 52,
+    "color": "rgba(0, 0, 0, 1)"
+  },
+  "Submit and enquiry and our team will get": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 24,
+    "color": "rgba(0, 0, 0, 1)"
+  },
+  "Name": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 14,
+    "color": "rgba(162, 158, 149, 1)"
+  },
+  "BG_Input": "rgba(255, 253, 247, 1)",
+  "Institution Name": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(0, 0, 0, 1)"
+  },
+  "Institution name": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 14,
+    "color": "rgba(162, 158, 149, 1)"
+  },
+  "Designation": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(0, 0, 0, 1)"
+  },
+  "Type": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 14,
+    "color": "rgba(162, 158, 149, 1)"
+  },
+  "I’m interested in": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(0, 0, 0, 1)"
+  },
+  "Select": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 14,
+    "color": "rgba(162, 158, 149, 1)"
+  },
+  "BG_Drop": "rgba(162, 158, 149, 1)",
+  "Official Email": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(0, 0, 0, 1)"
+  },
+  "Email": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 14,
+    "color": "rgba(162, 158, 149, 1)"
+  },
+  "Phone No": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(0, 0, 0, 1)"
+  },
+  "+91": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 14,
+    "color": "rgba(162, 158, 149, 1)"
+  },
+  "Message": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(0, 0, 0, 1)"
+  },
+  "Write your message here...": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 14,
+    "color": "rgba(162, 158, 149, 1)"
+  },
+  "BG_Btn": "rgba(244, 129, 32, 1)",
+  "Submit": {
+    "fontFamily": "Poppins",
+    "fontWeight": 600,
+    "fontSize": 20,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "BG_Frame 34": "rgba(255, 255, 255, 1)",
+  "Unit No. SH/3F/03 III Floor, Pacific Out": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "BG_Section 10": "rgba(255, 255, 255, 1)",
+  "We’d love to hear from you": {
+    "fontFamily": "Poppins",
+    "fontWeight": 600,
+    "fontSize": 36,
+    "color": "rgba(53, 53, 53, 1)"
+  },
+  "Chat to our friendly team.": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 24,
+    "color": "rgba(74, 74, 74, 1)"
+  },
+  "BG_Frame 25": "rgba(255, 253, 247, 1)",
+  "BG_Frame 1984078306": "rgba(255, 255, 255, 1)",
+  "Chat to Support": {
+    "fontFamily": "Poppins",
+    "fontWeight": 600,
+    "fontSize": 20,
+    "color": "rgba(53, 53, 53, 1)"
+  },
+  "Email:\ninfo@schoolforschools.ai": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(74, 74, 74, 1)"
+  },
+  "BG_Frame 35": "rgba(255, 253, 247, 1)",
+  "Visit Us": {
+    "fontFamily": "Poppins",
+    "fontWeight": 600,
+    "fontSize": 20,
+    "color": "rgba(53, 53, 53, 1)"
+  },
+  "Unit No. SH/3F/03\nIII Floor, Pacific Out": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(74, 74, 74, 1)"
+  },
+  "BG_Frame 1984078305": "rgba(255, 255, 255, 1)",
+  "Call us": {
+    "fontFamily": "Poppins",
+    "fontWeight": 600,
+    "fontSize": 20,
+    "color": "rgba(53, 53, 53, 1)"
+  },
+  "Mon-Fri fro 8am to 6pm.": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(74, 74, 74, 1)"
+  },
+  "+1 (123) 567-890": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "BG_Footer": "rgba(35, 31, 32, 1)",
+  "Transforming education through innovativ": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "Quick Links": {
+    "fontFamily": "Poppins",
+    "fontWeight": 500,
+    "fontSize": 20,
+    "color": "rgba(221, 194, 139, 1)"
+  },
+  "About Us": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "Resoures": {
+    "fontFamily": "Poppins",
+    "fontWeight": 500,
+    "fontSize": 20,
+    "color": "rgba(221, 194, 139, 1)"
+  },
+  "Blog & Articles": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "Case Studies": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "Careers": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "Services": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "info@schoolforschools.ai": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  },
+  "© 2026 School For Schools Private Limite": {
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 16,
+    "color": "rgba(255, 255, 255, 1)"
+  }
+}
