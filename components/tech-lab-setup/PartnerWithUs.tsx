@@ -5,11 +5,11 @@ import Image from 'next/image';
 
 const PartnerWithUs = () => {
     return (
-        <section className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-20 py-16 mb-20">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <section className="w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-20 py-8 md:py-16 lg:py-20 mb-8 md:mb-20">
+            <div className="flex flex-col lg:grid lg:grid-cols-[60%_40%] gap-8 md:gap-16 lg:gap-12 items-center">
                 {/* Left side: Image */}
-                <div className="w-full flex justify-center lg:justify-start">
-                    <div className="relative w-[634px] h-[628px] overflow-hidden">
+                <div className="w-full flex justify-center lg:justify-start overflow-hidden order-1">
+                    <div className="relative w-full max-w-[500px] lg:max-w-[720px] aspect-[634/628] rounded-2xl overflow-hidden shadow-lg">
                         <img
                             src="/images/Robot Image.svg"
                             alt="Child looking at AI Robot"
@@ -19,15 +19,15 @@ const PartnerWithUs = () => {
                 </div>
 
                 {/* Right side: Content */}
-                <div className="w-full flex flex-col justify-center">
-                    <h2 className="text-[40px] md:text-[48px] font-bold text-black mb-8 leading-tight tracking-tight">
+                <div className="w-full flex flex-col justify-center text-center lg:text-left order-2">
+                    <h2 className="text-[28px] xs:text-[32px] md:text-[42px] lg:text-[42px] xl:text-[52px] font-semibold text-black mb-4 md:mb-8 leading-tight tracking-tight">
                         Partner With Us
                     </h2>
 
-                    <div className="space-y-6 text-[#353535] text-[18px] leading-[30px]">
+                    <div className="space-y-4 md:space-y-6 text-[#353535] text-sm xs:text-base md:text-[18px] lg:text-[17px] xl:text-[18px] font-normal leading-relaxed md:leading-[30px]">
                         <p>
                             A "full one-stop solution" is a promise that many offer, but few truly take ownership of.
-                            <br />
+                            <br className="hidden md:block" />
                             Our goal is not to hand you a program and walk away. We don't want to give you a solution and make you responsible for sustaining it alone.
                         </p>
 

@@ -89,63 +89,62 @@ const HowWeDoIt = () => {
     const activeData = stepsData[activeTab];
 
     return (
-        <section className="w-full py-20 px-6 sm:px-10 lg:px-20">
+        <section className="w-full py-10 md:py-16 lg:py-20 px-4 xs:px-6 sm:px-10 lg:px-20">
             <div className="max-w-[1280px] mx-auto">
 
                 {/* Part 1: Header and Navigation Buttons */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
+                <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-8 md:mb-12 gap-6 text-center md:text-left">
                     <div>
-                        <h2 className="text-[40px] md:text-[48px] font-bold text-[#353535] leading-tight mb-2">
+                        <h2 className="text-[28px] xs:text-[32px] md:text-[40px] lg:text-[48px] font-bold text-[#353535] leading-tight mb-2">
                             How We Do It
                         </h2>
-                        <p className="text-[20px] text-[#646464]">
+                        <p className="text-[16px] md:text-[20px] text-[#646464]">
                             Our Collaborative Journey
                         </p>
                     </div>
 
                     {/* Navigation Buttons */}
-                    <div className="flex gap-4 pb-2">
+                    <div className="flex gap-4 pb-0 md:pb-2">
                         <button
                             onClick={handlePrev}
                             disabled={activeTab === 0}
-                            className={`w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm transition-all duration-300 ${activeTab === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:scale-105 cursor-pointer'}`}
+                            className={`w-12 h-12 md:w-14 md:h-14 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-100 transition-all duration-300 ${activeTab === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:scale-105 cursor-pointer'}`}
                         >
-                            <img src="/images/left.svg" alt="Previous" className="w-6 h-6" />
+                            <img src="/images/left.svg" alt="Previous" className="w-5 h-5 md:w-6 md:h-6" />
                         </button>
                         <button
                             onClick={handleNext}
                             disabled={activeTab === stepsData.length - 1}
-                            className={`w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm transition-all duration-300 ${activeTab === stepsData.length - 1 ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:scale-105 cursor-pointer'}`}
+                            className={`w-12 h-12 md:w-14 md:h-14 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-100 transition-all duration-300 ${activeTab === stepsData.length - 1 ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:scale-105 cursor-pointer'}`}
                         >
-                            <img src="/images/Righ.svg" alt="Next" className="w-6 h-6" />
+                            <img src="/images/Righ.svg" alt="Next" className="w-5 h-5 md:w-6 md:h-6" />
                         </button>
                     </div>
                 </div>
 
                 {/* Part 2: Navigation Cards */}
-                <div className="flex flex-nowrap w-full bg-white shadow-sm rounded-lg overflow-x-auto overflow-y-hidden mb-6 border border-gray-100 hide-scrollbar">
+                <div className="flex flex-nowrap w-full bg-white shadow-sm rounded-lg overflow-x-auto overflow-y-hidden mb-8 border border-gray-100 hide-scrollbar scroll-smooth">
                     {stepsData.map((step, index) => {
                         const isActive = activeTab === index;
                         return (
                             <button
                                 key={index}
                                 onClick={() => setActiveTab(index)}
-                                className={`min-w-[150px] flex-1 py-8 px-4 flex flex-col items-center justify-center border-r last:border-r-0 border-gray-100 transition-all duration-300 ${isActive
-                                    ? 'bg-[#F48120] text-white shadow-[0_10px_30px_rgba(244,129,32,0.3)] z-10 scale-[1.02]'
+                                className={`min-w-[110px] xs:min-w-[130px] md:min-w-0 flex-1 py-4 md:py-6 lg:py-8 px-2 md:px-3 lg:px-4 flex flex-col items-center justify-center border-r last:border-r-0 border-gray-100 transition-all duration-300 ${isActive
+                                    ? 'bg-[#F48120] text-white shadow-[0_10px_30px_rgba(244,129,32,0.3)] z-10 md:scale-[1.02]'
                                     : 'bg-white text-[#353535] hover:bg-gray-50'
                                     }`}
                             >
                                 {/* Step Icon */}
-                                <div className="mb-4 flex items-center justify-center">
+                                <div className="mb-2 lg:mb-4 flex items-center justify-center">
                                     <img
                                         src={step.icon}
                                         alt={step.title}
-                                        className={`w-14 h-14 object-contain transition-all duration-300 ${isActive ? 'brightness-0 invert' : ''}`}
-                                        style={{ width: '64px', height: '64px' }}
+                                        className="w-8 h-8 md:w-10 md:h-10 lg:w-14 lg:h-14 object-contain transition-all duration-300"
                                     />
                                 </div>
 
-                                <span className={`text-[16px] font-medium text-center px-2 ${isActive ? 'text-white' : 'text-[#353535]'}`}>
+                                <span className={`text-[11px] xs:text-[12px] md:text-[14px] lg:text-[16px] font-medium text-center px-1 lg:px-2 ${isActive ? 'text-white' : 'text-[#353535]'}`}>
                                     {step.title}
                                 </span>
                             </button>
@@ -154,27 +153,27 @@ const HowWeDoIt = () => {
                 </div>
 
                 {/* Part 3: Navigation Results */}
-                <div className="flex flex-col md:flex-row items-center justify-between gap-12 w-full pt-4 min-h-[400px]">
+                <div className="flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16 w-full pt-4 md:pt-6 lg:pt-10 min-h-[350px] lg:min-h-[400px]">
 
                     {/* Content Left */}
-                    <div className="w-full md:w-1/2 flex flex-col animate-fade-in">
-                        <div className="mb-6">
-                            <span className="text-[#e27620] text-[16px] font-bold tracking-[0.1em] uppercase border-b-2 border-[#e27620] pb-1">
+                    <div className="w-full lg:w-[45%] flex flex-col items-center md:items-start text-center md:text-left animate-fade-in">
+                        <div className="mb-4 lg:mb-6">
+                            <span className="text-[#e27620] text-[14px] lg:text-[16px] font-bold tracking-[0.1em] uppercase border-b-2 border-[#e27620] pb-1">
                                 {activeData.content.stepLabel}
                             </span>
                         </div>
 
-                        <h3 className="text-[32px] md:text-[40px] font-bold text-[#353535] mb-6 leading-tight">
+                        <h3 className="text-[24px] xs:text-[28px] md:text-[36px] lg:text-[40px] font-bold text-[#353535] mb-4 lg:mb-6 leading-tight">
                             {activeData.content.heading}
                         </h3>
 
                         {activeData.content.subheading && (
-                            <p className="text-[18px] text-[#353535] mb-6 font-medium">
+                            <p className="text-[16px] md:text-[17px] lg:text-[18px] text-[#353535] mb-4 lg:mb-6 font-medium">
                                 {activeData.content.subheading}
                             </p>
                         )}
 
-                        <div className="space-y-6 text-[#646464] text-[16px] leading-[28px]">
+                        <div className="space-y-4 lg:space-y-6 text-[#646464] text-[14px] xs:text-[15px] md:text-[16px] leading-relaxed lg:leading-[28px]">
                             {activeData.content.description.map((p, i) => (
                                 <p key={i}>{p}</p>
                             ))}
@@ -182,9 +181,9 @@ const HowWeDoIt = () => {
                     </div>
 
                     {/* Graphic Right */}
-                    <div className="w-full md:w-1/2 flex justify-center md:justify-end relative min-h-[300px]">
+                    <div className="w-full lg:w-[55%] flex justify-center lg:justify-end relative mt-8 lg:mt-0">
                         {/* Image Container with Transparent Background Effect */}
-                        <div className="relative z-10 w-[569px] h-[383px] flex items-center justify-center bg-transparent">
+                        <div className="relative z-10 w-full max-w-[569px] aspect-[569/383] flex items-center justify-center bg-transparent">
                             <img
                                 src={activeData.content.image}
                                 alt={activeData.content.heading}
@@ -193,7 +192,7 @@ const HowWeDoIt = () => {
                                     // Fallback if image doesn't exist
                                     const target = e.target as HTMLImageElement;
                                     target.style.display = 'none';
-                                    target.parentElement!.className = "relative z-10 w-full max-w-[450px] h-[300px] border-2 border-dashed border-gray-300 rounded-2xl flex items-center justify-center text-gray-400 bg-white/50 backdrop-blur-sm";
+                                    target.parentElement!.className = "relative z-10 w-full max-w-[450px] aspect-[450/300] border-2 border-dashed border-gray-300 rounded-2xl flex items-center justify-center text-gray-400 bg-white/50 backdrop-blur-sm";
                                     target.parentElement!.innerHTML = "Image Area";
                                 }}
                             />
