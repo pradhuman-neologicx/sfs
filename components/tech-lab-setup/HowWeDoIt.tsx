@@ -82,7 +82,7 @@ const stepsData = [
             description: [
                 "In-depth onboarding. Continuous development. We train at least 3 teachers per school, ensuring they meet our teaching standards, pass assessments, and receive certification. We then continue to support them with bi-yearly upskilling."
             ],
-            image: "/images/Teacher Training certificate .svg"
+            image: "/images/Step 1.svg"
         }
     },
     {
@@ -95,7 +95,7 @@ const stepsData = [
             description: [
                 "1–2 Year Pilot Implementation Together, we implement the full program, working closely with your team to ensure quality and resolve challenges as they arise."
             ],
-            image: "/images/launch pilot and program.svg"
+            image: "/images/Step 1.svg"
         }
     },
     {
@@ -108,7 +108,7 @@ const stepsData = [
             description: [
                 "Transparent Reporting & Continuous Improvement"
             ],
-            image: "/images/report support.svg"
+            image: "/images/Step 1.svg"
         }
     }
 ];
