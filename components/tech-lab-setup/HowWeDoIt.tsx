@@ -18,14 +18,14 @@ const stepsData = [
         }
     },
     {
-        title: "Tailored Proposal",
+        title: "Custom Implementation Plan",
         icon: "/images/Proposal.svg",
         content: {
             stepLabel: "STEP 02",
-            heading: "Tailored Proposal",
-            subheading: "Customized Strategy & Planning",
+            heading: "Custom Implementation Plan",
+            subheading: "Every school is different. So is every solution. Custom Implementation Plan",
             description: [
-                "Based on the consultation, we craft a detailed proposal tailored to your school's specific needs, ensuring all requirements and goals are met."
+                "We send a comprehensive proposal based on your reality, suggesting the right tools, curriculum entry point, teacher support, and lab design."
             ],
             image: "/images/Step 1.svg"
         }
