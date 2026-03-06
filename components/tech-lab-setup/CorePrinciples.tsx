@@ -42,35 +42,35 @@ const CorePrinciples = () => {
                         <div
                             key={index}
                             onClick={() => setSelectedIdx(index)}
-                            className={`rounded-[24px] p-6 md:p-7 lg:p-8 xl:p-10 shadow-[0_4px_30px_rgba(0,0,0,0.03)] border border-[#fdf9f0] transition-all duration-300 cursor-pointer active:scale-95 ${selectedIdx === index
-                                    ? "bg-[#F48120] text-white"
-                                    : "bg-white"
+                            className={`rounded-[24px] p-6 md:p-7 lg:p-8 xl:p-10 border transition-all duration-500 cursor-pointer active:scale-[0.98] ${selectedIdx === index
+                                ? "bg-[#F48120] text-white border-[#F48120] shadow-[0_25px_50px_-12px_rgba(244,129,32,0.45)] scale-[1.02]"
+                                : "bg-white/40 backdrop-blur-xl border-white/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.15)] hover:bg-white/60 hover:border-white/80"
                                 }`}
                         >
                             <div className="flex items-start gap-4 mb-4 md:mb-6">
-                                <div className={`w-[50px] h-[50px] md:w-[60px] md:h-[60px] rounded-[16px] flex items-center justify-center flex-shrink-0 transition-colors duration-300 ${selectedIdx === index
-                                        ? "bg-white/20"
-                                        : "bg-[#fff6ee]"
+                                <div className={`w-[50px] h-[50px] md:w-[60px] md:h-[60px] rounded-[16px] flex items-center justify-center flex-shrink-0 transition-all duration-300 ${selectedIdx === index
+                                    ? "bg-white/20"
+                                    : "bg-white border border-[#F4F0E5]"
                                     }`}>
                                     <img
                                         src="/images/Core Principles.svg"
                                         alt="Core Principle Icon"
                                         className={`w-6 h-6 md:w-8 md:h-8 object-contain transition-all duration-300 ${selectedIdx === index
-                                                ? "brightness-0 invert"
-                                                : ""
+                                            ? "brightness-0 invert"
+                                            : "[filter:invert(56%)_sepia(90%)_saturate(1511%)_hue-rotate(344deg)_brightness(97%)_contrast(97%)]"
                                             }`}
                                     />
                                 </div>
                                 <h3 className={`text-[18px] lg:text-[20px] xl:text-[24px] font-bold leading-snug whitespace-pre-line transition-colors duration-300 mt-1 ${selectedIdx === index
-                                        ? "text-white"
-                                        : "text-[#111827]"
+                                    ? "text-white"
+                                    : "text-[#111827]"
                                     }`}>
                                     {principle.title}
                                 </h3>
                             </div>
                             <p className={`text-[14px] md:text-[15px] lg:text-[16px] xl:text-[18px] leading-relaxed transition-colors duration-300 ${selectedIdx === index
-                                    ? "text-white/90"
-                                    : "text-[#646464]"
+                                ? "text-white/90"
+                                : "text-[#646464]"
                                 }`}>
                                 {principle.description}
                             </p>

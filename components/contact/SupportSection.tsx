@@ -37,7 +37,7 @@ export default function SupportSection() {
                 {/* Visit Card */}
                 <div
                     style={{ minHeight: '224px' }}
-                    className="w-full max-w-[410.67px] bg-[#FFFCF9] border border-[#F1F1F1] rounded-[12px] p-6 sm:p-8 flex flex-col items-start shadow-[0px_4px_20px_rgba(0,0,0,0.05)] transition-all hover:shadow-[0px_8px_30px_rgba(244,129,32,0.1)]"
+                    className="w-full max-w-[410.67px] bg-[#FFFCF9] border border-[#F1F1F1] rounded-[12px] p-6 sm:p-8 flex flex-col items-start shadow-[0px_10px_30px_rgba(0,0,0,0.04)] transition-all hover:shadow-[0px_15px_35px_rgba(244,129,32,0.1)]"
                 >
                     <div className="flex items-center gap-4 mb-5 sm:mb-6">
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[12px] bg-white border border-[#F1F1F1] flex items-center justify-center shrink-0">

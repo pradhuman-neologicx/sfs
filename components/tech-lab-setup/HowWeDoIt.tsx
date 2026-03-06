@@ -74,7 +74,7 @@ const stepsData = [
     },
     {
         title: "Teacher Training & Certification",
-        icon: "/images/Talk.svg",
+        icon: "/images/Teacher Training certificate .svg",
         content: {
             stepLabel: "STEP 06",
             heading: "Teacher Training & Certification",
@@ -82,12 +82,12 @@ const stepsData = [
             description: [
                 "In-depth onboarding. Continuous development. We train at least 3 teachers per school, ensuring they meet our teaching standards, pass assessments, and receive certification. We then continue to support them with bi-yearly upskilling."
             ],
-            image: "/images/Step 1.svg"
+            image: "/images/Teacher Training certificate .svg"
         }
     },
     {
         title: "Launch & Pilot Program",
-        icon: "/images/Proposal.svg",
+        icon: "/images/launch pilot and program.svg",
         content: {
             stepLabel: "STEP 07",
             heading: "Launch & Pilot Program",
@@ -95,12 +95,12 @@ const stepsData = [
             description: [
                 "1–2 Year Pilot Implementation Together, we implement the full program, working closely with your team to ensure quality and resolve challenges as they arise."
             ],
-            image: "/images/Step 1.svg"
+            image: "/images/launch pilot and program.svg"
         }
     },
     {
         title: "Reports, Support, & Program Evolution",
-        icon: "/images/Lab SetUp.svg",
+        icon: "/images/report support.svg",
         content: {
             stepLabel: "STEP 08",
             heading: "Reports, Support, & Program Evolution",
@@ -108,7 +108,7 @@ const stepsData = [
             description: [
                 "Transparent Reporting & Continuous Improvement"
             ],
-            image: "/images/Step 1.svg"
+            image: "/images/report support.svg"
         }
     }
 ];
