@@ -9,7 +9,7 @@ const stepsData = [
         content: {
             stepLabel: "STEP 01",
             heading: "Let's Talk",
-            subheading: "Needs Discovery & Consultation",
+            subheading: "We begin with you. Needs Discovery & Consultation",
             description: [
                 "We start with a direct conversation to understand your school's goals, students, space, teacher capabilities, and current curriculum alignment.",
                 "We listen, assess, and learn before we recommend."
@@ -18,11 +18,11 @@ const stepsData = [
         }
     },
     {
-        title: "Custom Implementation Plan",
+        title: "Tailored Proposal",
         icon: "/images/Proposal.svg",
         content: {
             stepLabel: "STEP 02",
-            heading: "Custom Implementation Plan",
+            heading: "Tailored Proposal",
             subheading: "Every school is different. So is every solution. Custom Implementation Plan",
             description: [
                 "We send a comprehensive proposal based on your reality, suggesting the right tools, curriculum entry point, teacher support, and lab design."
@@ -36,9 +36,9 @@ const stepsData = [
         content: {
             stepLabel: "STEP 03",
             heading: "Lab Setup & Tool Delivery",
-            subheading: "Equipment & Environment Preparation",
+            subheading: "We help you build the space where innovation lives.",
             description: [
-                "We deliver all the necessary robotics and STEM equipment and help set up the interactive lab environment at your school."
+                "Lab Infrastructure & Tools We assist with everything, from furniture and layout to selecting the right robotics kits, 3D printers, and hardware tools."
             ],
             image: "/images/Step 1.svg"
         }
@@ -49,9 +49,9 @@ const stepsData = [
         content: {
             stepLabel: "STEP 04",
             heading: "LMS Setup & Platform Access",
-            subheading: "Digital Infrastructure Integration",
+            subheading: "One platform to manage it all.",
             description: [
-                "We configure the Learning Management System (LMS) and provide full platform access to teachers and administrators for seamless management."
+                "LMS Deployment Our proprietary LMS gives teachers access to lesson plans and assessments, students access to curriculum and challenges, and school management access to dashboards and progress tracking."
             ],
             image: "/images/Step 1.svg"
         }
@@ -62,9 +62,51 @@ const stepsData = [
         content: {
             stepLabel: "STEP 05",
             heading: "Curriculum Integration",
-            subheading: "Implementation & Training",
+            subheading: "A structured path for every learner.",
             description: [
-                "We assist in integrating the new STEM programs into your existing curriculum and provide comprehensive training for your educators."
+                "Our 6-year curriculum is divided into 3 progressive stages:",
+                "• Discover: Students build confidence through guided exploration across technology domains.",
+                "• Design: Students gain hands-on mastery by building, experimenting, and learning how complex systems come together.",
+                "• Develop: Students transform ideas into real-world solutions through innovation, entrepreneurship, and applied technology."
+            ],
+            image: "/images/Step 1.svg"
+        }
+    },
+    {
+        title: "Teacher Training & Certification",
+        icon: "/images/Talk.svg",
+        content: {
+            stepLabel: "STEP 06",
+            heading: "Teacher Training & Certification",
+            subheading: "We don't just train teachers, we empower them.",
+            description: [
+                "In-depth onboarding. Continuous development. We train at least 3 teachers per school, ensuring they meet our teaching standards, pass assessments, and receive certification. We then continue to support them with bi-yearly upskilling."
+            ],
+            image: "/images/Step 1.svg"
+        }
+    },
+    {
+        title: "Launch & Pilot Program",
+        icon: "/images/Proposal.svg",
+        content: {
+            stepLabel: "STEP 07",
+            heading: "Launch & Pilot Program",
+            subheading: "We walk with you every step.",
+            description: [
+                "1–2 Year Pilot Implementation Together, we implement the full program, working closely with your team to ensure quality and resolve challenges as they arise."
+            ],
+            image: "/images/Step 1.svg"
+        }
+    },
+    {
+        title: "Reports, Support, & Program Evolution",
+        icon: "/images/Lab SetUp.svg",
+        content: {
+            stepLabel: "STEP 08",
+            heading: "Reports, Support, & Program Evolution",
+            subheading: "What gets measured gets improved.",
+            description: [
+                "Transparent Reporting & Continuous Improvement"
             ],
             image: "/images/Step 1.svg"
         }

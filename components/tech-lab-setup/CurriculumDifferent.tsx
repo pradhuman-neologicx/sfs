@@ -18,6 +18,9 @@ const CurriculumDifferent = () => {
                         The curriculum supports both learners and teachers. It is outcome-driven and adaptable.
                     </p>
 
+                    <h3 className="text-[#111827] text-[16px] md:text-[18px] lg:text-[20px] xl:text-[22px] font-bold mb-4 text-center md:text-left">
+                        Key differentiators
+                    </h3>
                     <ul className="space-y-6">
                         {[
                             "Assessments measure understanding",

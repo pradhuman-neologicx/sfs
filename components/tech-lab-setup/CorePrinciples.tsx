@@ -1,6 +1,8 @@
+"use client";
 import React from 'react';
 
 const CorePrinciples = () => {
+    const [selectedIdx, setSelectedIdx] = React.useState<number | null>(null);
     const principles = [
         {
             title: "Clarity &\nMeasurability",
@@ -39,21 +41,37 @@ const CorePrinciples = () => {
                     {principles.map((principle, index) => (
                         <div
                             key={index}
-                            className="bg-white rounded-[24px] p-6 md:p-7 lg:p-8 xl:p-10 shadow-[0_4px_30px_rgba(0,0,0,0.03)] border border-[#f5f5f5] transition-all duration-300 group hover:bg-[#F48120] active:bg-[#F48120] cursor-pointer hover:-translate-y-1 active:scale-95"
+                            onClick={() => setSelectedIdx(index)}
+                            className={`rounded-[24px] p-6 md:p-7 lg:p-8 xl:p-10 shadow-[0_4px_30px_rgba(0,0,0,0.03)] border border-[#fdf9f0] transition-all duration-300 cursor-pointer active:scale-95 ${selectedIdx === index
+                                    ? "bg-[#F48120] text-white"
+                                    : "bg-white"
+                                }`}
                         >
                             <div className="flex items-start gap-4 mb-4 md:mb-6">
-                                <div className="w-[50px] h-[50px] md:w-[60px] md:h-[60px] rounded-[16px] bg-[#fff6ee] flex items-center justify-center flex-shrink-0 transition-colors duration-300 group-hover:bg-white/20 group-active:bg-white/20">
+                                <div className={`w-[50px] h-[50px] md:w-[60px] md:h-[60px] rounded-[16px] flex items-center justify-center flex-shrink-0 transition-colors duration-300 ${selectedIdx === index
+                                        ? "bg-white/20"
+                                        : "bg-[#fff6ee]"
+                                    }`}>
                                     <img
                                         src="/images/Core Principles.svg"
                                         alt="Core Principle Icon"
-                                        className="w-6 h-6 md:w-8 md:h-8 object-contain transition-all duration-300 group-hover:brightness-0 group-hover:invert group-active:brightness-0 group-active:invert"
+                                        className={`w-6 h-6 md:w-8 md:h-8 object-contain transition-all duration-300 ${selectedIdx === index
+                                                ? "brightness-0 invert"
+                                                : ""
+                                            }`}
                                     />
                                 </div>
-                                <h3 className="text-[18px] lg:text-[20px] xl:text-[24px] font-bold text-[#111827] leading-snug whitespace-pre-line transition-colors duration-300 group-hover:text-white group-active:text-white mt-1">
+                                <h3 className={`text-[18px] lg:text-[20px] xl:text-[24px] font-bold leading-snug whitespace-pre-line transition-colors duration-300 mt-1 ${selectedIdx === index
+                                        ? "text-white"
+                                        : "text-[#111827]"
+                                    }`}>
                                     {principle.title}
                                 </h3>
                             </div>
-                            <p className="text-[#646464] text-[14px] md:text-[15px] lg:text-[16px] xl:text-[18px] leading-relaxed transition-colors duration-300 group-hover:text-white/90 group-active:text-white/90">
+                            <p className={`text-[14px] md:text-[15px] lg:text-[16px] xl:text-[18px] leading-relaxed transition-colors duration-300 ${selectedIdx === index
+                                    ? "text-white/90"
+                                    : "text-[#646464]"
+                                }`}>
                                 {principle.description}
                             </p>
                         </div>
