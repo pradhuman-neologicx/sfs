@@ -53,7 +53,7 @@ const stepsData = [
             description: [
                 "LMS Deployment Our proprietary LMS gives teachers access to lesson plans and assessments, students access to curriculum and challenges, and school management access to dashboards and progress tracking."
             ],
-            image: "/images/Steps-04.svg"
+            image: ""
         }
     },
     {
