@@ -22,7 +22,7 @@ interface SectionData {
     testimonials: Testimonial[]
 }
 
-const CARD_HEIGHT = 340
+const CARD_HEIGHT = 350
 const ROW_GAP = 24
 
 export default function VouchingSection() {
@@ -64,7 +64,7 @@ export default function VouchingSection() {
     const NUM_ROWS = Math.ceil(testimonials.length / 2)
 
     const cardStyle = (isActive: boolean, isMobile: boolean = false) => ({
-        height: isMobile ? '320px' : `${CARD_HEIGHT}px`,
+        height: isMobile ? '300px' : `${CARD_HEIGHT}px`,
         backgroundImage: isActive
             ? 'linear-gradient(180deg, rgba(244, 129, 32, 0.48) 0%, rgba(35, 31, 32, 0.54) 100%), linear-gradient(180deg, rgba(244, 129, 32, 0.36) 0%, rgba(244, 129, 32, 0.24) 81%)'
             : 'linear-gradient(180deg, rgba(96, 96, 96, 0.36) 0%, rgba(74, 74, 74, 0.48) 100%)',
@@ -87,7 +87,7 @@ export default function VouchingSection() {
                                 __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
                             }}
                         />
-                        <p className="text-base sm:text-lg lg:text-[20px] xl:text-[24px] font-normal text-gray-300 max-w-lg leading-relaxed mx-auto lg:mx-0">
+                        <p className="text-base sm:text-lg lg:text-[20px] xl:text-[24px] font-normal text-gray-300 max-w-xl leading-relaxed mx-auto lg:mx-0">
                             {sectionData.sectionDescription}
                         </p>
                     </div>
@@ -123,10 +123,18 @@ export default function VouchingSection() {
                                                     <div className="w-[65px] h-[65px] bg-gray-200 rounded-full mb-2 -mt-6 flex items-center justify-center"></div>
                                                 )}
                                                 <h3 className="text-[14px] font-bold text-[#F07521] text-center mb-1 px-4">{testimonial.name}</h3>
-                                                <p className="text-white/80 text-center text-[12px] font-normal leading-relaxed px-4 line-clamp-4">&quot;{testimonial.quote}&quot;</p>
+                                                <p
+                                                    className="text-white/80 text-center text-[12px] font-normal leading-relaxed px-4"
+                                                    style={{
+                                                        display: '-webkit-box',
+                                                        WebkitLineClamp: 5,
+                                                        WebkitBoxOrient: 'vertical',
+                                                        overflow: 'hidden'
+                                                    }}
+                                                >&quot;{testimonial.quote}&quot;</p>
                                                 <button
                                                     onClick={() => setSelectedTestimonial(testimonial)}
-                                                    className="text-[#F48120] text-xs font-semibold hover:underline mt-auto mb-4"
+                                                    className="text-[#F48120] text-xs font-semibold hover:underline mt-auto mb-14"
                                                 >
                                                     Read More
                                                 </button>
@@ -182,13 +190,21 @@ export default function VouchingSection() {
                                                             <div className="w-[70px] h-[70px] bg-gray-200 rounded-full mb-2 -mt-6 flex items-center justify-center"></div>
                                                         )}
                                                         <h3 className="text-[16px] font-bold text-[#F07521] text-center mb-1 px-4">{testimonial.name}</h3>
-                                                        <p className="text-white/80 text-center text-[15px] font-normal leading-relaxed px-6 mb-2 line-clamp-4">&quot;{testimonial.quote}&quot;</p>
+                                                        <p
+                                                            className="text-white/80 text-center text-[15px] font-normal leading-relaxed px-6 mb-2"
+                                                            style={{
+                                                                display: '-webkit-box',
+                                                                WebkitLineClamp: 5,
+                                                                WebkitBoxOrient: 'vertical',
+                                                                overflow: 'hidden'
+                                                            }}
+                                                        >&quot;{testimonial.quote}&quot;</p>
                                                         <button
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 setSelectedTestimonial(testimonial);
                                                             }}
-                                                            className="text-[#F48120] text-[13px] font-semibold hover:underline mt-auto mb-6 z-30"
+                                                            className="text-[#F48120] text-[13px] font-semibold hover:underline mt-auto mb-20 z-30"
                                                         >
                                                             Read More
                                                         </button>

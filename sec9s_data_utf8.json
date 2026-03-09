@@ -1,0 +1,290 @@
+{
+    "data":  [
+                 {
+                     "id":  4,
+                     "documentId":  "ppp47bu9jkhgr63q2ic1962p",
+                     "createdAt":  "2026-01-19T07:25:49.701Z",
+                     "updatedAt":  "2026-01-19T07:50:49.278Z",
+                     "publishedAt":  "2026-01-19T07:50:49.293Z",
+                     "sxdx":  [
+                                  {
+                                      "id":  29,
+                                      "documentId":  "f4gglzvdxue6zac730ejj5vm",
+                                      "name":  "s1d1.png",
+                                      "alternativeText":  null,
+                                      "caption":  null,
+                                      "width":  1274,
+                                      "height":  697,
+                                      "formats":  {
+                                                      "thumbnail":  {
+                                                                        "name":  "thumbnail_s1d1.png",
+                                                                        "hash":  "thumbnail_s1d1_13a4d11463",
+                                                                        "ext":  ".png",
+                                                                        "mime":  "image/png",
+                                                                        "path":  null,
+                                                                        "width":  245,
+                                                                        "height":  134,
+                                                                        "size":  18.15,
+                                                                        "sizeInBytes":  18148,
+                                                                        "url":  "/uploads/thumbnail_s1d1_13a4d11463.png"
+                                                                    },
+                                                      "small":  {
+                                                                    "name":  "small_s1d1.png",
+                                                                    "hash":  "small_s1d1_13a4d11463",
+                                                                    "ext":  ".png",
+                                                                    "mime":  "image/png",
+                                                                    "path":  null,
+                                                                    "width":  500,
+                                                                    "height":  274,
+                                                                    "size":  53.33,
+                                                                    "sizeInBytes":  53326,
+                                                                    "url":  "/uploads/small_s1d1_13a4d11463.png"
+                                                                },
+                                                      "medium":  {
+                                                                     "name":  "medium_s1d1.png",
+                                                                     "hash":  "medium_s1d1_13a4d11463",
+                                                                     "ext":  ".png",
+                                                                     "mime":  "image/png",
+                                                                     "path":  null,
+                                                                     "width":  750,
+                                                                     "height":  410,
+                                                                     "size":  99.69,
+                                                                     "sizeInBytes":  99687,
+                                                                     "url":  "/uploads/medium_s1d1_13a4d11463.png"
+                                                                 },
+                                                      "large":  {
+                                                                    "name":  "large_s1d1.png",
+                                                                    "hash":  "large_s1d1_13a4d11463",
+                                                                    "ext":  ".png",
+                                                                    "mime":  "image/png",
+                                                                    "path":  null,
+                                                                    "width":  1000,
+                                                                    "height":  547,
+                                                                    "size":  155.31,
+                                                                    "sizeInBytes":  155309,
+                                                                    "url":  "/uploads/large_s1d1_13a4d11463.png"
+                                                                }
+                                                  },
+                                      "hash":  "s1d1_13a4d11463",
+                                      "ext":  ".png",
+                                      "mime":  "image/png",
+                                      "size":  53.25,
+                                      "url":  "/uploads/s1d1_13a4d11463.png",
+                                      "previewUrl":  null,
+                                      "provider":  "local",
+                                      "provider_metadata":  null,
+                                      "createdAt":  "2026-01-19T07:41:24.765Z",
+                                      "updatedAt":  "2026-01-19T07:41:24.765Z",
+                                      "publishedAt":  "2026-01-19T07:41:24.765Z"
+                                  }
+                              ],
+                     "sxpx":  [
+                                  {
+                                      "id":  32,
+                                      "documentId":  "y7vh184nsrf04ejjhl2luovy",
+                                      "name":  "s1p_1@4x.png",
+                                      "alternativeText":  null,
+                                      "caption":  null,
+                                      "width":  459,
+                                      "height":  976,
+                                      "formats":  {
+                                                      "thumbnail":  {
+                                                                        "name":  "thumbnail_s1p_1@4x.png",
+                                                                        "hash":  "thumbnail_s1p_1_4x_04f7d10aae",
+                                                                        "ext":  ".png",
+                                                                        "mime":  "image/png",
+                                                                        "path":  null,
+                                                                        "width":  73,
+                                                                        "height":  156,
+                                                                        "size":  14.05,
+                                                                        "sizeInBytes":  14045,
+                                                                        "url":  "/uploads/thumbnail_s1p_1_4x_04f7d10aae.png"
+                                                                    },
+                                                      "small":  {
+                                                                    "name":  "small_s1p_1@4x.png",
+                                                                    "hash":  "small_s1p_1_4x_04f7d10aae",
+                                                                    "ext":  ".png",
+                                                                    "mime":  "image/png",
+                                                                    "path":  null,
+                                                                    "width":  235,
+                                                                    "height":  500,
+                                                                    "size":  95,
+                                                                    "sizeInBytes":  95001,
+                                                                    "url":  "/uploads/small_s1p_1_4x_04f7d10aae.png"
+                                                                },
+                                                      "medium":  {
+                                                                     "name":  "medium_s1p_1@4x.png",
+                                                                     "hash":  "medium_s1p_1_4x_04f7d10aae",
+                                                                     "ext":  ".png",
+                                                                     "mime":  "image/png",
+                                                                     "path":  null,
+                                                                     "width":  353,
+                                                                     "height":  750,
+                                                                     "size":  191.31,
+                                                                     "sizeInBytes":  191312,
+                                                                     "url":  "/uploads/medium_s1p_1_4x_04f7d10aae.png"
+                                                                 }
+                                                  },
+                                      "hash":  "s1p_1_4x_04f7d10aae",
+                                      "ext":  ".png",
+                                      "mime":  "image/png",
+                                      "size":  76.18,
+                                      "url":  "/uploads/s1p_1_4x_04f7d10aae.png",
+                                      "previewUrl":  null,
+                                      "provider":  "local",
+                                      "provider_metadata":  null,
+                                      "createdAt":  "2026-01-19T07:50:45.538Z",
+                                      "updatedAt":  "2026-01-19T07:50:45.538Z",
+                                      "publishedAt":  "2026-01-19T07:50:45.538Z"
+                                  }
+                              ]
+                 },
+                 {
+                     "id":  6,
+                     "documentId":  "tttm6vzhqsozc7f7bjry3xp5",
+                     "createdAt":  "2026-01-19T08:02:27.836Z",
+                     "updatedAt":  "2026-01-19T08:02:27.836Z",
+                     "publishedAt":  "2026-01-19T08:02:27.853Z",
+                     "sxdx":  [
+                                  {
+                                      "id":  33,
+                                      "documentId":  "x7ghrgufyvafr359wsnuhs89",
+                                      "name":  "s2d_1@4x.png",
+                                      "alternativeText":  null,
+                                      "caption":  null,
+                                      "width":  1285,
+                                      "height":  706,
+                                      "formats":  {
+                                                      "thumbnail":  {
+                                                                        "name":  "thumbnail_s2d_1@4x.png",
+                                                                        "hash":  "thumbnail_s2d_1_4x_df2a438f5e",
+                                                                        "ext":  ".png",
+                                                                        "mime":  "image/png",
+                                                                        "path":  null,
+                                                                        "width":  245,
+                                                                        "height":  135,
+                                                                        "size":  22.35,
+                                                                        "sizeInBytes":  22345,
+                                                                        "url":  "/uploads/thumbnail_s2d_1_4x_df2a438f5e.png"
+                                                                    },
+                                                      "small":  {
+                                                                    "name":  "small_s2d_1@4x.png",
+                                                                    "hash":  "small_s2d_1_4x_df2a438f5e",
+                                                                    "ext":  ".png",
+                                                                    "mime":  "image/png",
+                                                                    "path":  null,
+                                                                    "width":  500,
+                                                                    "height":  275,
+                                                                    "size":  52.64,
+                                                                    "sizeInBytes":  52643,
+                                                                    "url":  "/uploads/small_s2d_1_4x_df2a438f5e.png"
+                                                                },
+                                                      "medium":  {
+                                                                     "name":  "medium_s2d_1@4x.png",
+                                                                     "hash":  "medium_s2d_1_4x_df2a438f5e",
+                                                                     "ext":  ".png",
+                                                                     "mime":  "image/png",
+                                                                     "path":  null,
+                                                                     "width":  750,
+                                                                     "height":  412,
+                                                                     "size":  91.54,
+                                                                     "sizeInBytes":  91544,
+                                                                     "url":  "/uploads/medium_s2d_1_4x_df2a438f5e.png"
+                                                                 },
+                                                      "large":  {
+                                                                    "name":  "large_s2d_1@4x.png",
+                                                                    "hash":  "large_s2d_1_4x_df2a438f5e",
+                                                                    "ext":  ".png",
+                                                                    "mime":  "image/png",
+                                                                    "path":  null,
+                                                                    "width":  1000,
+                                                                    "height":  549,
+                                                                    "size":  135.01,
+                                                                    "sizeInBytes":  135008,
+                                                                    "url":  "/uploads/large_s2d_1_4x_df2a438f5e.png"
+                                                                }
+                                                  },
+                                      "hash":  "s2d_1_4x_df2a438f5e",
+                                      "ext":  ".png",
+                                      "mime":  "image/png",
+                                      "size":  36.65,
+                                      "url":  "/uploads/s2d_1_4x_df2a438f5e.png",
+                                      "previewUrl":  null,
+                                      "provider":  "local",
+                                      "provider_metadata":  null,
+                                      "createdAt":  "2026-01-19T08:02:00.678Z",
+                                      "updatedAt":  "2026-01-19T08:02:00.678Z",
+                                      "publishedAt":  "2026-01-19T08:02:00.679Z"
+                                  }
+                              ],
+                     "sxpx":  [
+                                  {
+                                      "id":  34,
+                                      "documentId":  "sjsherb2xecymw3yij8r80vn",
+                                      "name":  "s2p_1@4x.png",
+                                      "alternativeText":  null,
+                                      "caption":  null,
+                                      "width":  459,
+                                      "height":  952,
+                                      "formats":  {
+                                                      "thumbnail":  {
+                                                                        "name":  "thumbnail_s2p_1@4x.png",
+                                                                        "hash":  "thumbnail_s2p_1_4x_5fe94c5f83",
+                                                                        "ext":  ".png",
+                                                                        "mime":  "image/png",
+                                                                        "path":  null,
+                                                                        "width":  75,
+                                                                        "height":  156,
+                                                                        "size":  7.84,
+                                                                        "sizeInBytes":  7838,
+                                                                        "url":  "/uploads/thumbnail_s2p_1_4x_5fe94c5f83.png"
+                                                                    },
+                                                      "small":  {
+                                                                    "name":  "small_s2p_1@4x.png",
+                                                                    "hash":  "small_s2p_1_4x_5fe94c5f83",
+                                                                    "ext":  ".png",
+                                                                    "mime":  "image/png",
+                                                                    "path":  null,
+                                                                    "width":  241,
+                                                                    "height":  500,
+                                                                    "size":  44.34,
+                                                                    "sizeInBytes":  44344,
+                                                                    "url":  "/uploads/small_s2p_1_4x_5fe94c5f83.png"
+                                                                },
+                                                      "medium":  {
+                                                                     "name":  "medium_s2p_1@4x.png",
+                                                                     "hash":  "medium_s2p_1_4x_5fe94c5f83",
+                                                                     "ext":  ".png",
+                                                                     "mime":  "image/png",
+                                                                     "path":  null,
+                                                                     "width":  362,
+                                                                     "height":  750,
+                                                                     "size":  84.93,
+                                                                     "sizeInBytes":  84934,
+                                                                     "url":  "/uploads/medium_s2p_1_4x_5fe94c5f83.png"
+                                                                 }
+                                                  },
+                                      "hash":  "s2p_1_4x_5fe94c5f83",
+                                      "ext":  ".png",
+                                      "mime":  "image/png",
+                                      "size":  32.08,
+                                      "url":  "/uploads/s2p_1_4x_5fe94c5f83.png",
+                                      "previewUrl":  null,
+                                      "provider":  "local",
+                                      "provider_metadata":  null,
+                                      "createdAt":  "2026-01-19T08:02:19.903Z",
+                                      "updatedAt":  "2026-01-19T08:02:19.903Z",
+                                      "publishedAt":  "2026-01-19T08:02:19.903Z"
+                                  }
+                              ]
+                 }
+             ],
+    "meta":  {
+                 "pagination":  {
+                                    "page":  1,
+                                    "pageSize":  25,
+                                    "pageCount":  1,
+                                    "total":  2
+                                }
+             }
+}
