@@ -80,8 +80,8 @@ export default function SupportSection() {
                         <h3 className="text-lg sm:text-xl font-bold text-[#353535]">Call us</h3>
                     </div>
                     <div className="space-y-4">
-                        <p className="text-sm text-[#525252]">Mon-Fri fro 8am to 6pm.</p>
-                        <p className="text-sm font-semibold text-[#353535]">+1 (123) 567-890</p>
+                        <p className="text-sm text-[#525252]">Mon-Fri fro 9am to 6pm.</p>
+                        <p className="text-sm font-semibold text-[#353535]">+91 9311898971</p>
                     </div>
                 </div>
             </div>
