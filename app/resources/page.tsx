@@ -10,12 +10,9 @@ export default function ResourcesPage() {
     return (
         <main className="w-full pt-16 md:pt-20 bg-white">
             {/* Standard Game Container */}
-            <div className={`mx-auto transition-all duration-700 ease-in-out w-full max-w-[1400px] px-4 md:px-12 py-8 md:py-12 relative`}>
+            <div className={`mx-auto transition-all duration-700 ease-in-out w-full max-w-[1600px] px-0 sm:px-4 md:px-12 py-2 lg:pb-0 relative`}>
                 <div
-                    // onClick={() => {
-                    //     if (typeof window !== 'undefined' && window.innerWidth < 768) setIsRotated(!isRotated)
-                    // }}
-                    className="relative w-full overflow-hidden aspect-[16/7]"
+                    className="relative w-full overflow-hidden aspect-[16/9] sm:aspect-[16/7] lg:aspect-[16/4]"
                 >
                     {/* Inner wrapper (Rotation Disabled) */}
                     <div className="absolute inset-0 w-full h-full">
@@ -44,7 +41,7 @@ export default function ResourcesPage() {
                 </div>
             </div>
 
-            <div className={`mt-8 md:mt-10 lg:mt-12 text-center pb-12 px-6 sm:px-8 transition-transform duration-700 ${isRotated ? 'translate-y-4 opacity-70' : ''}`}>
+            <div className={`mt-2 md:mt-3 lg:mt-0 text-center pb-12 px-6 sm:px-8 transition-transform duration-700 ${isRotated ? 'translate-y-4 opacity-70' : ''}`}>
                 <h1 className="text-[28px] sm:text-4xl lg:text-[40px] font-semibold text-[#353535] mb-4 leading-tight">
                     Coming Soon!
                 </h1>
