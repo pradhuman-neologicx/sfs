@@ -2,7 +2,7 @@ import React from 'react';
 
 const TechLabHero = () => {
     return (
-        <section className="relative w-full h-[400px] md:h-[500px] lg:h-[588.58px] flex justify-center mb-[450px] md:mb-[350px] lg:mb-[350px]">
+        <section className="relative w-full h-[400px] md:h-[500px] lg:h-[588.58px] flex justify-center mb-64 sm:mb-80 md:mb-[400px] lg:mb-[350px]">
             {/* Background Hero Image */}
             <img
                 src="/images/Robotic Hero Page.svg"
@@ -13,7 +13,7 @@ const TechLabHero = () => {
 
             {/* Robotic Rectangle Overlay */}
             <div
-                className="absolute top-[300px] md:top-[380px] lg:top-[450px] z-10 w-[95%] lg:w-[1286px] h-auto lg:h-[486px] rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.1)] transition-all duration-500 hover:shadow-[0_30px_60px_rgba(0,0,0,0.15)] flex items-center justify-center p-4 md:p-8"
+                className="absolute top-[280px] sm:top-[320px] md:top-[380px] lg:top-[450px] z-10 w-[95%] lg:w-[1286px] h-auto lg:h-[486px] rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.1)] transition-all duration-500 hover:shadow-[0_30px_60px_rgba(0,0,0,0.15)] flex items-center justify-center p-4 md:p-8"
             >
                 <img
                     src="/images/Robotic Rectangle.svg"
@@ -22,7 +22,7 @@ const TechLabHero = () => {
                 />
 
                 {/* Glassmorphism Card */}
-                <div className="relative z-20 w-full max-w-[938px] min-h-[300px] lg:h-[373px] backdrop-blur-[12px] bg-black/15 rounded-[24px] border border-white/10 p-6 md:p-8 flex flex-col items-center justify-center text-center shadow-2xl">
+                <div className="relative z-20 w-full max-w-[938px] min-h-[400px] sm:min-h-[350px] lg:h-[373px] backdrop-blur-[12px] bg-black/15 rounded-[24px] border border-white/10 p-6 md:p-8 flex flex-col items-center justify-center text-center shadow-2xl">
 
                     {/* Categories Grid */}
                     <div className="w-full flex flex-wrap justify-center gap-x-4 gap-y-3 md:gap-x-8 md:gap-y-6 mb-6 md:mb-8">

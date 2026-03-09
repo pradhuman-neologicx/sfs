@@ -8,7 +8,7 @@ import { ensureHttpsImageUrl } from "@/lib/utils"
 
 const navItems = [
   { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
+  { label: "About Us", href: "/resources" },
   { label: "AI Enabled ERP", href: "/erp" },
   { label: "Robotics-AI-STEM", href: "/tech-lab-setup" },
   { label: "Resources", href: "/resources" },

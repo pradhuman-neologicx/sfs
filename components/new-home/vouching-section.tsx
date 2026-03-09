@@ -22,7 +22,7 @@ interface SectionData {
     testimonials: Testimonial[]
 }
 
-const CARD_HEIGHT = 377
+const CARD_HEIGHT = 340
 const ROW_GAP = 24
 
 export default function VouchingSection() {
@@ -63,8 +63,8 @@ export default function VouchingSection() {
     const testimonials = sectionData.testimonials || []
     const NUM_ROWS = Math.ceil(testimonials.length / 2)
 
-    const cardStyle = (isActive: boolean) => ({
-        height: `${CARD_HEIGHT}px`,
+    const cardStyle = (isActive: boolean, isMobile: boolean = false) => ({
+        height: isMobile ? '320px' : `${CARD_HEIGHT}px`,
         backgroundImage: isActive
             ? 'linear-gradient(180deg, rgba(244, 129, 32, 0.48) 0%, rgba(35, 31, 32, 0.54) 100%), linear-gradient(180deg, rgba(244, 129, 32, 0.36) 0%, rgba(244, 129, 32, 0.24) 81%)'
             : 'linear-gradient(180deg, rgba(96, 96, 96, 0.36) 0%, rgba(74, 74, 74, 0.48) 100%)',
@@ -73,27 +73,27 @@ export default function VouchingSection() {
     })
 
     return (
-        <section className="w-full bg-[#4A4A4A] py-16 lg:py-24 overflow-hidden">
+        <section className="w-full bg-[#4A4A4A] py-10 lg:py-24 overflow-hidden">
             <div className="container mx-auto px-4 lg:px-8">
 
-                {/* Stacked layout for tablet/laptop, side-by-side for large desktop */}
-                <div className="flex flex-col xl:grid xl:grid-cols-[40%_60%] xl:items-center gap-10 xl:gap-0">
+                {/* Stacked layout for tablet, side-by-side for laptop/desktop */}
+                <div className="flex flex-col lg:grid lg:grid-cols-[30%_70%] xl:grid-cols-[35%_65%] lg:items-center gap-6 lg:gap-0">
 
-                    {/* Part 1: Header (Top on tablet/laptop, Left on xl+) */}
-                    <div className="text-left z-10">
+                    {/* Part 1: Header (Top on tablet/laptop, Left on lg+) */}
+                    <div className="text-center lg:text-left z-10 w-full lg:w-auto">
                         <h2
-                            className="text-3xl sm:text-4xl lg:text-[52px] font-semibold text-white mb-4 lg:mb-6 leading-tight"
+                            className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[52px] font-semibold text-white mb-4 lg:mb-6 leading-tight"
                             dangerouslySetInnerHTML={{
                                 __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
                             }}
                         />
-                        <p className="text-base sm:text-lg lg:text-[24px] font-normal text-gray-300 max-w-lg leading-relaxed">
+                        <p className="text-base sm:text-lg lg:text-[20px] xl:text-[24px] font-normal text-gray-300 max-w-lg leading-relaxed mx-auto lg:mx-0">
                             {sectionData.sectionDescription}
                         </p>
                     </div>
 
-                    {/* Part 2 & 3: Cards and Navigation (Below on tablet/laptop, Right on xl+) */}
-                    <div className="flex flex-col items-start gap-6 w-full">
+                    {/* Part 2 & 3: Cards and Navigation (Below on tablet/laptop, Right on lg+) */}
+                    <div className="flex flex-col items-center lg:items-start gap-6 w-full">
 
                         {/* ── MOBILE: 1 card at a time, horizontal slide ── */}
                         <div className="sm:hidden w-full">
@@ -111,22 +111,22 @@ export default function VouchingSection() {
                                         return (
                                             <div
                                                 key={testimonial.id}
-                                                className={`flex-shrink-0 rounded-[42px] flex flex-col items-center pt-8 transition-all duration-500 ${isActive ? 'scale-100' : 'scale-90'}`}
+                                                className={`flex-shrink-0 rounded-[32px] flex flex-col items-center pt-6 transition-all duration-500 ${isActive ? 'scale-100' : 'scale-90'}`}
                                                 style={{
                                                     width: `${100 / testimonials.length}%`,
-                                                    ...cardStyle(isActive)
+                                                    ...cardStyle(isActive, true)
                                                 }}
                                             >
                                                 {(testimonial.image && testimonial.image !== "") ? (
-                                                    <Image src={testimonial.image} alt={testimonial.name || "Profile Placeholder"} width={70} height={70} className="object-contain mb-2 -mt-6 rounded-full" />
+                                                    <Image src={testimonial.image} alt={testimonial.name || "Profile Placeholder"} width={65} height={65} className="object-contain mb-2 -mt-6 rounded-full" />
                                                 ) : (
-                                                    <div className="w-[70px] h-[70px] bg-gray-200 rounded-full mb-2 -mt-6 flex items-center justify-center"></div>
+                                                    <div className="w-[65px] h-[65px] bg-gray-200 rounded-full mb-2 -mt-6 flex items-center justify-center"></div>
                                                 )}
                                                 <h3 className="text-[14px] font-bold text-[#F07521] text-center mb-1 px-4">{testimonial.name}</h3>
-                                                <p className="text-white/80 text-center text-[13px] font-normal leading-relaxed px-6 line-clamp-7">&quot;{testimonial.quote}&quot;</p>
+                                                <p className="text-white/80 text-center text-[12px] font-normal leading-relaxed px-4 line-clamp-4">&quot;{testimonial.quote}&quot;</p>
                                                 <button
                                                     onClick={() => setSelectedTestimonial(testimonial)}
-                                                    className="text-[#F48120] text-xs font-semibold hover:underline mt-auto mb-10"
+                                                    className="text-[#F48120] text-xs font-semibold hover:underline mt-auto mb-4"
                                                 >
                                                     Read More
                                                 </button>
@@ -157,7 +157,7 @@ export default function VouchingSection() {
                         </div>
 
                         {/* ── SM+: 2 cards per row, vertical scroll ── */}
-                        <div className="hidden sm:flex items-center justify-start gap-4 w-full">
+                        <div className="hidden sm:flex items-center justify-center lg:justify-start gap-4 w-full">
                             <div className="overflow-hidden" style={{ maxWidth: '100%', height: `${CARD_HEIGHT + 40}px`, paddingTop: '20px', paddingBottom: '20px' }}>
                                 <div
                                     className="flex flex-col gap-6"
@@ -173,22 +173,22 @@ export default function VouchingSection() {
                                                 return (
                                                     <div
                                                         key={testimonial.id}
-                                                        className={`flex-shrink-0 rounded-[42px] flex flex-col items-center pt-8 transition-all duration-500 ${isActive ? 'scale-100' : 'scale-90'}`}
-                                                        style={{ width: '345.12px', ...cardStyle(isActive) }}
+                                                        className={`flex-shrink-0 rounded-[42px] flex flex-col items-center pt-8 transition-all duration-500 ${isActive ? 'scale-100' : 'scale-95'} w-[300px] xl:w-[345.12px]`}
+                                                        style={{ ...cardStyle(isActive) }}
                                                     >
                                                         {(testimonial.image && testimonial.image !== "") ? (
-                                                            <Image src={testimonial.image} alt={testimonial.name || "Profile Placeholder"} width={80} height={80} className="object-contain mb-2 -mt-6 rounded-full" />
+                                                            <Image src={testimonial.image} alt={testimonial.name || "Profile Placeholder"} width={70} height={70} className="object-contain mb-2 -mt-6 rounded-full" />
                                                         ) : (
-                                                            <div className="w-[80px] h-[80px] bg-gray-200 rounded-full mb-2 -mt-6 flex items-center justify-center"></div>
+                                                            <div className="w-[70px] h-[70px] bg-gray-200 rounded-full mb-2 -mt-6 flex items-center justify-center"></div>
                                                         )}
                                                         <h3 className="text-[16px] font-bold text-[#F07521] text-center mb-1 px-4">{testimonial.name}</h3>
-                                                        <p className="text-white/80 text-center text-[15px] font-normal leading-relaxed px-6 mb-2 line-clamp-7">&quot;{testimonial.quote}&quot;</p>
+                                                        <p className="text-white/80 text-center text-[15px] font-normal leading-relaxed px-6 mb-2 line-clamp-4">&quot;{testimonial.quote}&quot;</p>
                                                         <button
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 setSelectedTestimonial(testimonial);
                                                             }}
-                                                            className="text-[#F48120] text-[13px] font-semibold hover:underline mt-auto mb-10 z-30"
+                                                            className="text-[#F48120] text-[13px] font-semibold hover:underline mt-auto mb-6 z-30"
                                                         >
                                                             Read More
                                                         </button>
@@ -227,23 +227,23 @@ export default function VouchingSection() {
 
             {/* Modal for Full Testimonial */}
             <Dialog open={!!selectedTestimonial} onOpenChange={(open) => !open && setSelectedTestimonial(null)}>
-                <DialogContent className="bg-[#4A4A4A] border-gray-600 text-white max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle className="text-[#F07521] text-2xl font-bold flex items-center gap-4">
+                <DialogContent className="bg-[#4A4A4A] border-gray-600 text-white w-[95vw] sm:max-w-[600px] md:max-w-[700px] lg:max-w-2xl p-4 sm:p-6 overflow-hidden flex flex-col max-h-[90vh]">
+                    <DialogHeader className="flex-shrink-0">
+                        <DialogTitle className="text-[#F07521] text-xl sm:text-2xl font-bold flex items-center gap-3 sm:gap-4">
                             {selectedTestimonial?.image && (
                                 <Image
                                     src={selectedTestimonial.image}
                                     alt={selectedTestimonial.name || "Testimonial"}
-                                    width={60}
-                                    height={60}
-                                    className="rounded-full"
+                                    width={50}
+                                    height={50}
+                                    className="rounded-full w-[40px] h-[40px] sm:w-[60px] sm:h-[60px] object-cover"
                                 />
                             )}
-                            {selectedTestimonial?.name}
+                            <span className="truncate">{selectedTestimonial?.name}</span>
                         </DialogTitle>
                     </DialogHeader>
-                    <div className="mt-4">
-                        <p className="text-gray-200 text-lg leading-relaxed italic">
+                    <div className="mt-4 overflow-y-auto pr-2 custom-scrollbar">
+                        <p className="text-gray-200 text-base sm:text-lg leading-relaxed italic">
                             &quot;{selectedTestimonial?.quote}&quot;
                         </p>
                     </div>

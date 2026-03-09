@@ -37,20 +37,17 @@ export default function ErpHeroSection() {
           {/* Main Cover Image - Edge to Edge */}
           {isLoading ? (
             <div
-              style={{ height: '706.31px' }}
-              className="w-full bg-gray-200 animate-pulse"
+              className="w-full bg-gray-200 animate-pulse h-[300px] sm:h-[450px] md:h-[600px] lg:h-[706px]"
             />
           ) : heroImage ? (
             <img
               src={heroImage}
               alt="ERP Cover"
-              style={{ height: '706.31px' }}
-              className="w-full object-cover"
+              className="w-full object-cover h-[300px] sm:h-[450px] md:h-[600px] lg:h-[706px]"
             />
           ) : (
             <div
-              style={{ height: '706.31px' }}
-              className="w-full bg-gray-100 flex items-center justify-center text-gray-400"
+              className="w-full bg-gray-100 flex items-center justify-center text-gray-400 h-[300px] sm:h-[450px] md:h-[600px] lg:h-[706px]"
             >
               No Hero Image found in Strapi
             </div>

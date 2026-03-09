@@ -88,16 +88,16 @@ export default function ErpAiChatbotSection() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="w-full flex justify-center"
           >
-            <div className="flex flex-wrap justify-center items-center gap-y-2 max-w-4xl mx-auto">
+            <div className="flex flex-wrap justify-center items-center gap-y-3 sm:gap-y-2 max-w-4xl mx-auto px-2">
               {featuresList.map((feature, index) => (
                 <div key={index} className="flex items-center">
                   <span
-                    className="text-[24px] font-medium whitespace-nowrap text-white hover:text-[#F48120] transition-colors duration-300 cursor-pointer"
+                    className="text-base sm:text-lg md:text-xl lg:text-[24px] font-medium whitespace-nowrap text-white hover:text-[#F48120] transition-colors duration-300 cursor-pointer"
                   >
                     {feature}
                   </span>
                   {index !== featuresList.length - 1 && (
-                    <span className="text-[#6D6D6D] mx-4 sm:mx-6 text-[24px] font-light">|</span>
+                    <span className="text-[#6D6D6D] mx-2.5 sm:mx-4 md:mx-6 text-xl sm:text-[24px] font-light">|</span>
                   )}
                 </div>
               ))}

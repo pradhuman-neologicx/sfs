@@ -6,8 +6,8 @@ import { List, Users } from "lucide-react"
 export default function ManagesItAllSection() {
     return (
         <section
-            className="w-full bg-white flex flex-col items-center justify-start pt-16 md:pt-20 mt-16 xl:mt-[380px] pb-16 md:pb-20"
-            style={{ minHeight: '941px', fontFamily: "'Inter', sans-serif" }}
+            className="w-full bg-white flex flex-col items-center justify-start pt-16 md:pt-20 mt-10 sm:mt-16 lg:mt-24 xl:mt-[380px] pb-16 md:pb-20"
+            style={{ fontFamily: "'Inter', sans-serif" }}
         >
             <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Part 1: Title and Description */}

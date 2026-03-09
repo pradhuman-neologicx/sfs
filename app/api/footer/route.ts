@@ -25,11 +25,24 @@ export async function GET() {
                 const links = Array.isArray(col.Footerlink) ? col.Footerlink : []
                 return {
                     title: col.title || "",
-                    links: links.map((lnk: any) => ({
-                        label: lnk.footerlink || "",
-                        href: lnk.footerlink?.includes('@') ? `mailto:${lnk.footerlink}`
-                            : (lnk.footerlink?.match(/^[\d\s()+-]+$/) ? `tel:${lnk.footerlink.replace(/\D/g, '')}` : "#")
-                    }))
+                    links: links.map((lnk: any) => {
+                        const label = lnk.footerlink || ""
+                        let href = "#"
+
+                        const resourceLabels = ["Resources", "Services", "Blog & Articles", "Case Studies", "Careers", "About Us"]
+                        if (resourceLabels.some(r => label.toLowerCase() === r.toLowerCase())) {
+                            href = "/resources"
+                        } else if (label.includes('@')) {
+                            href = `mailto:${label}`
+                        } else if (label.match(/^[\d\s()+-]+$/)) {
+                            href = `tel:${label.replace(/\D/g, '')}`
+                        }
+
+                        return {
+                            label: label,
+                            href: href
+                        }
+                    })
                 }
             })
         }

@@ -35,23 +35,38 @@ export default function Footer() {
                 if (json?.data) {
                     const enhancedColumns = json.data.columns.map((col: any) => {
                         if (col.title && col.title.toLowerCase() === "quick links") {
-                            const techLabIndex = col.links.findIndex((l: any) =>
+                            // Update dynamic links based on labels
+                            const updatedLinks = col.links.map((link: any) => {
+                                const label = link.label.toLowerCase();
+                                if (label === "home") {
+                                    return { ...link, href: "/" };
+                                }
+                                if (label === "ai enabled erp") {
+                                    return { ...link, href: "/erp" };
+                                }
+                                if (label === "robotics-ai-stem" || label.includes("robotics")) {
+                                    return { ...link, href: "/tech-lab-setup" };
+                                }
+                                return link;
+                            });
+
+                            const techLabIndex = updatedLinks.findIndex((l: any) =>
                                 l.label && l.label.toLowerCase().includes("tech lab setup")
                             );
 
                             if (techLabIndex !== -1) {
-                                const newLinks = [...col.links];
+                                const newLinks = [...updatedLinks];
                                 newLinks.splice(techLabIndex + 1, 0,
                                     { label: "Privacy Policy", href: "/privacy-policy" },
                                     { label: "T n C", href: "/terms-and-conditions" }
                                 );
                                 return { ...col, links: newLinks };
                             } else {
-                                // If "Tech Lab Setup" is not found, just append them to the "Quick Links" column
+                                // If "Tech Lab Setup" is not found, just append Privacy/Tnc to the "Quick Links" column
                                 return {
                                     ...col,
                                     links: [
-                                        ...col.links,
+                                        ...updatedLinks,
                                         { label: "Privacy Policy", href: "/privacy-policy" },
                                         { label: "Terms & Conditions", href: "/terms-and-conditions" }
                                     ]

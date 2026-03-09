@@ -46,7 +46,7 @@ export default function UpgradeToSfsSection() {
 
     return (
         <section
-            className="w-full bg-[#F48120] flex flex-col items-center justify-start pt-12 sm:pt-16 md:pt-20 lg:pt-24 pb-32 md:pb-48 relative mb-[12rem] sm:mb-[16rem] md:mb-[20rem] lg:mb-[24rem]"
+            className="w-full bg-[#F48120] flex flex-col items-center justify-start pt-12 sm:pt-16 md:pt-20 lg:pt-24 pb-24 sm:pb-32 md:pb-40 lg:pb-48 relative mb-32 sm:mb-48 md:mb-64 lg:mb-80 xl:mb-96"
             style={{ fontFamily: "'Inter', sans-serif" }}
         >
             <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
