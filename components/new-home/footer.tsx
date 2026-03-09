@@ -33,8 +33,37 @@ export default function Footer() {
                 const res = await fetch("/api/footer")
                 const json = await res.json()
                 if (json?.data) {
+                    const enhancedColumns = json.data.columns.map((col: any) => {
+                        if (col.title && col.title.toLowerCase() === "quick links") {
+                            const techLabIndex = col.links.findIndex((l: any) =>
+                                l.label && l.label.toLowerCase().includes("tech lab setup")
+                            );
+
+                            if (techLabIndex !== -1) {
+                                const newLinks = [...col.links];
+                                newLinks.splice(techLabIndex + 1, 0,
+                                    { label: "Privacy Policy", href: "/privacy-policy" },
+                                    { label: "T n C", href: "/terms-and-conditions" }
+                                );
+                                return { ...col, links: newLinks };
+                            } else {
+                                // If "Tech Lab Setup" is not found, just append them to the "Quick Links" column
+                                return {
+                                    ...col,
+                                    links: [
+                                        ...col.links,
+                                        { label: "Privacy Policy", href: "/privacy-policy" },
+                                        { label: "T n C", href: "/terms-and-conditions" }
+                                    ]
+                                };
+                            }
+                        }
+                        return col;
+                    });
+
                     setFooterData({
                         ...json.data,
+                        columns: enhancedColumns,
                         logoUrl: json.data.logoUrl ? ensureHttpsImageUrl(json.data.logoUrl) : ""
                     })
                 }
