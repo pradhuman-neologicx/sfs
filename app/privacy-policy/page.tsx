@@ -117,7 +117,7 @@ export default function PrivacyPolicy() {
                             {sections.map((section) => (
                                 <section key={section.id} className="scroll-mt-24">
                                     <h2 className="text-sm sm:text-base md:text-base lg:text-2xl font-bold text-[#231F20] mb-5 flex items-center gap-3 sm:gap-4">
-                                        <span className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-[#231F20] text-[#DDC28B] flex items-center justify-center text-xs sm:text-sm md:text-base font-bold">
+                                        <span className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-[#F48120] text-white flex items-center justify-center text-xs sm:text-sm md:text-base font-bold shadow-lg">
                                             {section.id}
                                         </span>
                                         {section.title}

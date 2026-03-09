@@ -53,7 +53,7 @@ export default function Footer() {
                                     links: [
                                         ...col.links,
                                         { label: "Privacy Policy", href: "/privacy-policy" },
-                                        { label: "T n C", href: "/terms-and-conditions" }
+                                        { label: "Terms & Conditions", href: "/terms-and-conditions" }
                                     ]
                                 };
                             }

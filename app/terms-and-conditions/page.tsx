@@ -52,7 +52,7 @@ export default function TermsAndConditions() {
             title: "Service Levels and Performance",
             content: (
                 <div className="space-y-4">
-                    <ul className="space-y-3 list-none p-0">
+                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-4 list-none p-0">
                         <li className="flex gap-3">
                             <span className="text-[#F48120] font-bold">•</span>
                             <span>Minimum monthly uptime commitment: 99.5% excluding maintenance.</span>
@@ -63,7 +63,7 @@ export default function TermsAndConditions() {
                         </li>
                         <li className="flex gap-3">
                             <span className="text-[#F48120] font-bold">•</span>
-                            <span>Material downtime beyond SLA entitles Client to proportionate credit adjustment on next invoice.</span>
+                            <span>Material downtime beyond SLA entitles Client to proportionate credit adjustment.</span>
                         </li>
                         <li className="flex gap-3">
                             <span className="text-[#F48120] font-bold">•</span>
@@ -187,7 +187,7 @@ export default function TermsAndConditions() {
                             {sections.map((section) => (
                                 <section key={section.id} className="scroll-mt-24">
                                     <h2 className="text-sm sm:text-base md:text-base lg:text-2xl font-bold text-[#231F20] mb-5 flex items-center gap-3 sm:gap-4">
-                                        <span className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-[#231F20] text-[#DDC28B] flex items-center justify-center text-xs sm:text-sm md:text-base font-bold shadow-lg">
+                                        <span className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-[#F48120] text-white flex items-center justify-center text-xs sm:text-sm md:text-base font-bold shadow-lg">
                                             {section.id}
                                         </span>
                                         {section.title}
@@ -198,13 +198,13 @@ export default function TermsAndConditions() {
                                 </section>
                             ))}
 
-                            <section className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm mt-16 overflow-hidden relative">
+                            <section className="bg-white p-5 sm:p-8 rounded-2xl border border-gray-100 shadow-sm mt-12 sm:mt-16 overflow-hidden relative">
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-[#F48120]/5 rounded-full -mr-16 -mt-16"></div>
-                                <h2 className="text-2xl font-bold text-[#231F20] mb-6 relative z-10">Contact Information</h2>
-                                <p className="text-gray-600 mb-8 leading-relaxed relative z-10">
+                                <h2 className="text-xl sm:text-2xl font-bold text-[#231F20] mb-6 relative z-10">Contact Information</h2>
+                                <p className="text-gray-600 mb-8 leading-relaxed relative z-10 text-sm sm:text-base">
                                     If you have any questions about these Terms, please contact us:
                                 </p>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 relative z-10">
                                     <div className="flex gap-4">
                                         <div className="w-10 h-10 rounded-lg bg-[#F48120]/10 flex items-center justify-center text-[#F48120] flex-shrink-0">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
@@ -246,10 +246,11 @@ export default function TermsAndConditions() {
                                 </div>
                             </section>
 
-                            <div className="bg-[#231F20] text-white p-10 rounded-3xl mt-16 text-center shadow-2xl relative overflow-hidden group">
+                            <div className="bg-[#231F20] text-white p-8 md:p-10 lg:p-16 rounded-3xl mt-16 text-center shadow-2xl relative overflow-hidden group">
                                 <div className="absolute inset-0 bg-gradient-to-r from-[#F48120]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                                <h3 className="text-2xl font-bold mb-4 relative z-10">Acknowledgment</h3>
-                                <p className="text-gray-400 max-w-2xl mx-auto leading-relaxed relative z-10 text-sm">
+                                <div className="absolute -top-24 -left-24 w-48 h-48 bg-[#DDC28B]/5 rounded-full blur-3xl"></div>
+                                <h3 className="text-xl md:text-2xl lg:text-3xl font-bold mb-4 relative z-10">Acknowledgment</h3>
+                                <p className="text-gray-400 max-w-2xl mx-auto leading-relaxed relative z-10 text-xs sm:text-sm lg:text-base">
                                     BY SUBSCRIBING TO OR ACCESSING THE SERVICE, THE CLIENT ACKNOWLEDGES THAT THEY HAVE READ THESE TERMS AND CONDITIONS AND AGREE TO BE BOUND BY THEM. IF YOU DO NOT AGREE TO THESE TERMS, YOU MUST NOT SUBSCRIBE TO OR ACCESS THE SERVICE.
                                 </p>
                             </div>
