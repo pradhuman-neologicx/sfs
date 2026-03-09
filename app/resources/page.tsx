@@ -10,22 +10,15 @@ export default function ResourcesPage() {
     return (
         <main className="w-full pt-16 md:pt-20 bg-white">
             {/* Standard Game Container */}
-            <div className={`mx-auto transition-all duration-700 ease-in-out -translate-x-2 md:translate-x-0 ${isRotated ? 'px-0 py-0 mt-4' : 'w-full max-w-[1000px] px-4 md:px-8 py-8 md:py-12'
-                }`}>
+            <div className={`mx-auto transition-all duration-700 ease-in-out w-full max-w-[1400px] px-4 md:px-12 py-8 md:py-12 relative`}>
                 <div
-                    onClick={() => {
-                        if (typeof window !== 'undefined' && window.innerWidth < 768) setIsRotated(!isRotated)
-                    }}
-                    className={`relative w-full transition-all duration-700 ease-in-out overflow-hidden cursor-pointer flex items-center justify-center ${isRotated
-                        ? 'h-screen mb-20 translate-y-0'
-                        : 'aspect-[16/5]'
-                        }`}
+                    // onClick={() => {
+                    //     if (typeof window !== 'undefined' && window.innerWidth < 768) setIsRotated(!isRotated)
+                    // }}
+                    className="relative w-full overflow-hidden aspect-[16/7]"
                 >
-                    {/* Inner wrapper that rotates */}
-                    <div className={`absolute transition-all duration-700 origin-center flex items-center justify-center ${isRotated
-                        ? 'rotate-90 w-[100vh] h-[100vw] scale-[1.0] sm:rotate-0 sm:w-full sm:h-full sm:scale-100'
-                        : 'inset-0 w-full h-full'
-                        }`}>
+                    {/* Inner wrapper (Rotation Disabled) */}
+                    <div className="absolute inset-0 w-full h-full">
                         <iframe
                             src="https://raghav95nanda.github.io/SFSTrampoline2/flappysfs2.html"
                             className="w-full h-full border-0 pointer-events-auto"
@@ -35,7 +28,8 @@ export default function ResourcesPage() {
                         />
                     </div>
 
-                    {/* Mobile Instruction Overlay */}
+                    {/* Mobile Instruction Overlay (Disabled) */}
+                    {/* 
                     {!isRotated && (
                         <div className={`absolute inset-0 bg-transparent flex items-center justify-center sm:hidden`}>
                             <button
@@ -46,6 +40,7 @@ export default function ResourcesPage() {
                             </button>
                         </div>
                     )}
+                    */}
                 </div>
             </div>
 
