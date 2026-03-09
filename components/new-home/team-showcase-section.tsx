@@ -68,9 +68,11 @@ export default function TeamShowcaseSection() {
                             __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
                         }}
                     />
+                    {/*
                     <p className="text-gray-600 text-lg max-w-2xl mx-auto">
                         {sectionData.sectionDescription}
                     </p>
+                    */}
                 </div>
 
                 {/* Background Boxes + Card Overlay Container */}
@@ -112,7 +114,7 @@ export default function TeamShowcaseSection() {
                                         {member.description}
                                     </p>
 
-                                    {/* Social Icons */}
+                                    {/* Social Icons
                                     <div className="flex justify-center items-center gap-4 mt-6">
                                         {member.social_icons.map((iconUrl, iIdx) => (
                                             <a key={iIdx} href="#" className="w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center text-black hover:scale-110 transition-transform duration-300">
@@ -120,6 +122,7 @@ export default function TeamShowcaseSection() {
                                             </a>
                                         ))}
                                     </div>
+                                    */}
                                 </div>
                             </div>
                         ))}

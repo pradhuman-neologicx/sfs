@@ -127,21 +127,34 @@ export default function Footer() {
                     {/* Center: Social Media Icons */}
                     {footerData.socialIcons.length > 0 && (
                         <div className="flex items-center justify-center gap-4 flex-1">
-                            {footerData.socialIcons.map((iconUrl, index) => (
-                                <a
-                                    key={`social-${index}`}
-                                    href="#"
-                                    className="flex items-center justify-center hover:opacity-80 transition-opacity duration-200"
-                                >
-                                    <Image
-                                        src={iconUrl}
-                                        alt="Social"
-                                        width={24}
-                                        height={24}
-                                        className="w-5 h-5 md:w-6 md:h-6 object-contain grayscale hover:grayscale-0 transition-all duration-300"
-                                    />
-                                </a>
-                            ))}
+                            {footerData.socialIcons.map((iconUrl, index) => {
+                                let href = "#";
+                                const urlLower = iconUrl.toLowerCase();
+                                if (urlLower.includes('ff_')) href = "https://www.facebook.com/share/p/19qFept5oz/";
+                                else if (urlLower.includes('fx_')) href = "https://x.com/SFS_official/status/1985317339328348427";
+                                else if (urlLower.includes('fl_')) href = "https://www.linkedin.com/feed/update/urn:li:activity:7391082618240421888";
+                                else if (urlLower.includes('fi_')) href = "https://www.instagram.com/p/DQl_x4Uj-DR/?hl=en";
+                                else if (urlLower.includes('fw_')) href = "https://whatsapp.com";
+                                else if (urlLower.includes('fy_')) href = "https://youtube.com";
+
+                                return (
+                                    <a
+                                        key={`social-${index}`}
+                                        href={href}
+                                        target={href !== "#" ? "_blank" : undefined}
+                                        rel={href !== "#" ? "noopener noreferrer" : undefined}
+                                        className="flex items-center justify-center hover:opacity-80 transition-opacity duration-200"
+                                    >
+                                        <Image
+                                            src={iconUrl}
+                                            alt="Social"
+                                            width={24}
+                                            height={24}
+                                            className="w-5 h-5 md:w-6 md:h-6 object-contain grayscale hover:grayscale-0 transition-all duration-300"
+                                        />
+                                    </a>
+                                );
+                            })}
                         </div>
                     )}
 

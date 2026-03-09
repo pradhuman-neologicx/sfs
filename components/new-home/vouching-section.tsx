@@ -216,7 +216,7 @@ export default function VouchingSection() {
                                 </div>
                             </div>
 
-                            {/* Side dots: 1 per row */}
+                            {/* Side dots: 1 per row
                             <div className="flex flex-col gap-4 ml-2 z-20 relative">
                                 {Array.from({ length: NUM_ROWS }).map((_, idx) => (
                                     <button
@@ -235,6 +235,7 @@ export default function VouchingSection() {
                                     </button>
                                 ))}
                             </div>
+                            */}
                         </div>
 
                     </div>
