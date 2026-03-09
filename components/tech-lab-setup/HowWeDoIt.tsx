@@ -27,7 +27,7 @@ const stepsData = [
             description: [
                 "We send a comprehensive proposal based on your reality, suggesting the right tools, curriculum entry point, teacher support, and lab design."
             ],
-            image: "/images/Steps-02.svg"
+            image: "/images/Steps-02-2.png"
         }
     },
     {
