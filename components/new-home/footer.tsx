@@ -37,15 +37,15 @@ export default function Footer() {
                         if (col.title && col.title.toLowerCase() === "quick links") {
                             // Update dynamic links based on labels
                             const updatedLinks = col.links.map((link: any) => {
-                                const label = link.label.toLowerCase();
+                                const label = link.label.toLowerCase().trim();
                                 if (label === "home") {
                                     return { ...link, href: "/" };
                                 }
                                 if (label === "ai enabled erp") {
-                                    return { ...link, href: "/erp" };
+                                    return { ...link, href: "/ai-enabled-erp" };
                                 }
                                 if (label === "robotics-ai-stem" || label.includes("robotics")) {
-                                    return { ...link, href: "/tech-lab-setup" };
+                                    return { ...link, href: "/robotics-ai-stem" };
                                 }
                                 return link;
                             });
@@ -173,10 +173,10 @@ export default function Footer() {
                             {footerData.socialIcons.map((iconUrl, index) => {
                                 let href = "#";
                                 const urlLower = iconUrl.toLowerCase();
-                                if (urlLower.includes('ff_')) href = "https://www.facebook.com/share/p/19qFept5oz/";
-                                else if (urlLower.includes('fx_')) href = "https://x.com/SFS_official/status/1985317339328348427";
-                                else if (urlLower.includes('fl_')) href = "https://www.linkedin.com/feed/update/urn:li:activity:7391082618240421888";
-                                else if (urlLower.includes('fi_')) href = "https://www.instagram.com/p/DQl_x4Uj-DR/?hl=en";
+                                if (urlLower.includes('ff_')) href = "https://www.facebook.com/profile.php?id=61582996107053";
+                                else if (urlLower.includes('fx_')) href = "https://x.com/SFS_official/";
+                                else if (urlLower.includes('fl_')) href = "https://www.linkedin.com/company/school-for-schools/";
+                                else if (urlLower.includes('fi_')) href = "https://www.instagram.com/school_for_schools/";
                                 else if (urlLower.includes('fw_')) href = "https://whatsapp.com";
                                 else if (urlLower.includes('fy_')) href = "https://youtube.com";
 

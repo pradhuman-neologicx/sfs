@@ -86,13 +86,21 @@ export default function Footer() {
                         </h3>
                         <ul className="flex flex-col gap-1 md:gap-1.5 lg:gap-2">
                             {col.links.map((link, lIdx) => {
-                                const isExternalOrContact = link.href.startsWith('mailto:') || link.href.startsWith('tel:') || link.href.startsWith('http');
+                                let currentHref = link.href;
+                                const label = link.label.toLowerCase().trim();
+                                if (label === "ai enabled erp" && (link.href === "/erp" || link.href === "#")) {
+                                    currentHref = "/ai-enabled-erp";
+                                }
+                                if ((label === "robotics-ai-stem" || label.includes("robotics")) && (link.href === "/tech-lab-setup" || link.href === "#")) {
+                                    currentHref = "/robotics-ai-stem";
+                                }
+                                const isExternalOrContact = currentHref.startsWith('mailto:') || currentHref.startsWith('tel:') || currentHref.startsWith('http');
 
                                 return (
                                     <li key={`link-${cIdx}-${lIdx}`}>
                                         {isExternalOrContact ? (
                                             <a
-                                                href={link.href}
+                                                href={currentHref}
                                                 className="text-gray-300 text-xs md:text-sm hover:text-[#F48120] transition-colors duration-200 block text-left break-words max-w-full"
                                                 style={{ wordBreak: 'break-word' }}
                                             >
@@ -100,7 +108,7 @@ export default function Footer() {
                                             </a>
                                         ) : (
                                             <Link
-                                                href={link.href}
+                                                href={currentHref}
                                                 className="text-gray-300 text-xs md:text-sm hover:text-[#F48120] transition-colors duration-200 block text-left break-words max-w-full"
                                             >
                                                 {link.label}
@@ -130,10 +138,10 @@ export default function Footer() {
                             {footerData.socialIcons.map((iconUrl, index) => {
                                 let href = "#";
                                 const urlLower = iconUrl.toLowerCase();
-                                if (urlLower.includes('ff_')) href = "https://www.facebook.com/share/p/19qFept5oz/";
-                                else if (urlLower.includes('fx_')) href = "https://x.com/SFS_official/status/1985317339328348427";
-                                else if (urlLower.includes('fl_')) href = "https://www.linkedin.com/feed/update/urn:li:activity:7391082618240421888";
-                                else if (urlLower.includes('fi_')) href = "https://www.instagram.com/p/DQl_x4Uj-DR/?hl=en";
+                                if (urlLower.includes('ff_')) href = "https://www.facebook.com/profile.php?id=61582996107053";
+                                else if (urlLower.includes('fx_')) href = "https://x.com/SFS_official/";
+                                else if (urlLower.includes('fl_')) href = "https://www.linkedin.com/company/school-for-schools/";
+                                else if (urlLower.includes('fi_')) href = "https://www.instagram.com/school_for_schools/";
                                 else if (urlLower.includes('fw_')) href = "https://whatsapp.com";
                                 else if (urlLower.includes('fy_')) href = "https://youtube.com";
 
