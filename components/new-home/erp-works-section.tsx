@@ -120,18 +120,31 @@ export default function ErpWorksSection() {
                                     </p>
 
                                     <div className="mt-auto">
-                                        <Link
-                                            href="#"
-                                            className={`flex items-center gap-2 font-semibold transition-all duration-300 ${isSelected
-                                                ? "justify-center text-white bg-white/10 backdrop-blur-md border border-white/30 rounded-xl shadow-lg hover:bg-white/20 w-[176px] h-[56px]"
-                                                : "text-[#F48120] hover:text-[#E67010]"
-                                                }`}
-                                        >
-                                            {card.button_text}
-                                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                            </svg>
-                                        </Link>
+                                        {/* Determine role based on card title for reliability */}
+                                        {(() => {
+                                            const getRoleFromTitle = (title: string) => {
+                                                const t = title.toLowerCase();
+                                                if (t.includes('teacher')) return 'teachers';
+                                                if (t.includes('parent')) return 'parents';
+                                                if (t.includes('admin')) return 'admin';
+                                                return 'teachers';
+                                            };
+                                            const targetRole = getRoleFromTitle(card.title);
+                                            return (
+                                                <Link
+                                                    href={`/ai-enabled-erp?role=${targetRole}#role-selection`}
+                                                    className={`flex items-center gap-2 font-semibold transition-all duration-300 ${isSelected
+                                                        ? "justify-center text-white bg-white/10 backdrop-blur-md border border-white/30 rounded-xl shadow-lg hover:bg-white/20 w-[176px] h-[56px]"
+                                                        : "text-[#F48120] hover:text-[#E67010]"
+                                                        }`}
+                                                >
+                                                    {card.button_text}
+                                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                    </svg>
+                                                </Link>
+                                            );
+                                        })()}
                                     </div>
                                 </div>
                             )
@@ -140,6 +153,6 @@ export default function ErpWorksSection() {
                 </div>
 
             </div>
-        </section>
+        </section >
     )
 }

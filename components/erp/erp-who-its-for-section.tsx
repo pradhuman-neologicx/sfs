@@ -1,7 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
+import { useSearchParams } from "next/navigation"
 
 interface PointItem {
     name: string
@@ -42,9 +43,37 @@ interface WhoItsForData {
 }
 
 export default function ErpWhoItsForSection() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <WhoItsForContent />
+        </Suspense>
+    )
+}
+
+function WhoItsForContent() {
     const [data, setData] = useState<WhoItsForData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [activeRole, setActiveRole] = useState<string>('teachers')
+    const searchParams = useSearchParams()
+
+    useEffect(() => {
+        const role = searchParams.get('role')
+        if (role && ['teachers', 'parents', 'admin'].includes(role)) {
+            setActiveRole(role)
+        }
+    }, [searchParams])
+
+    useEffect(() => {
+        if (!isLoading && data && window.location.hash === '#role-selection') {
+            // Small delay to ensure DOM is ready
+            setTimeout(() => {
+                const element = document.getElementById('role-selection');
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 100);
+        }
+    }, [isLoading, data])
 
     useEffect(() => {
         const fetchData = async () => {
@@ -171,10 +200,16 @@ export default function ErpWhoItsForSection() {
                 <div className="w-full h-[1px] bg-[#EBE3DD] mt-16 mb-12"></div>
 
                 {/* Bottom Buttons */}
-                <div className="flex flex-col md:flex-row md:flex-wrap md:justify-center lg:flex-nowrap lg:justify-between gap-4 sm:gap-6 lg:gap-8 w-full">
+                <div id="role-selection" className="flex flex-col md:flex-row md:flex-wrap md:justify-center lg:flex-nowrap lg:justify-between gap-4 sm:gap-6 lg:gap-8 w-full scroll-mt-24">
                     {data.focusButtons.map((btn, index) => {
-                        const roles = ['teachers', 'parents', 'admin']
-                        const roleKey = roles[index] || 'teachers'
+                        const getRoleKey = (title: string) => {
+                            const t = title.toLowerCase();
+                            if (t.includes('teacher')) return 'teachers';
+                            if (t.includes('parent')) return 'parents';
+                            if (t.includes('admin')) return 'admin';
+                            return 'teachers';
+                        }
+                        const roleKey = getRoleKey(btn.title)
                         const isActive = activeRole === roleKey
 
                         return (
