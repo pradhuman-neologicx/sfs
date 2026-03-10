@@ -15,12 +15,17 @@ interface FooterColumn {
     links: FooterLink[]
 }
 
+interface SocialIcon {
+    icon: string
+    link: string
+}
+
 interface FooterData {
     description: string
     copyrightText: string
     logoUrl: string
     columns: FooterColumn[]
-    socialIcons: string[]
+    socialIcons: SocialIcon[]
 }
 
 export default function Footer() {
@@ -80,20 +85,13 @@ export default function Footer() {
 
                 {/* Map dynamic columns (Quick Links, Resources, Contact, etc.) */}
                 {footerData.columns.map((col, cIdx) => (
-                    <div key={`col-${cIdx}`} className="flex flex-col gap-2 md:gap-3 lg:gap-4">
+                    <div key={`col-${cIdx}`} className="flex flex-col gap-3 md:gap-4">
                         <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
                             {col.title}
                         </h3>
-                        <ul className="flex flex-col gap-1 md:gap-1.5 lg:gap-2">
-                            {col.links.map((link, lIdx) => {
-                                let currentHref = link.href;
-                                const label = link.label.toLowerCase().trim();
-                                if (label === "ai enabled erp" && (link.href === "/erp" || link.href === "#")) {
-                                    currentHref = "/ai-enabled-erp";
-                                }
-                                if ((label === "robotics-ai-stem" || label.includes("robotics")) && (link.href === "/tech-lab-setup" || link.href === "#")) {
-                                    currentHref = "/robotics-ai-stem";
-                                }
+                        <ul className="flex flex-col gap-2 md:gap-3">
+                            {col.links.map((link: FooterLink, lIdx: number) => {
+                                const currentHref = link.href;
                                 const isExternalOrContact = currentHref.startsWith('mailto:') || currentHref.startsWith('tel:') || currentHref.startsWith('http');
 
                                 return (
@@ -101,7 +99,7 @@ export default function Footer() {
                                         {isExternalOrContact ? (
                                             <a
                                                 href={currentHref}
-                                                className="text-gray-300 text-xs md:text-sm hover:text-[#F48120] transition-colors duration-200 block text-left break-words max-w-full"
+                                                className="text-gray-300 text-xs md:text-sm hover:text-[#F48120] transition-colors duration-200 block text-left break-words w-full"
                                                 style={{ wordBreak: 'break-word' }}
                                             >
                                                 {link.label}
@@ -109,7 +107,7 @@ export default function Footer() {
                                         ) : (
                                             <Link
                                                 href={currentHref}
-                                                className="text-gray-300 text-xs md:text-sm hover:text-[#F48120] transition-colors duration-200 block text-left break-words max-w-full"
+                                                className="text-gray-300 text-xs md:text-sm hover:text-[#F48120] transition-colors duration-200 block text-left break-words w-full"
                                             >
                                                 {link.label}
                                             </Link>
@@ -135,15 +133,8 @@ export default function Footer() {
                     {/* Center: Social Media Icons */}
                     {footerData.socialIcons.length > 0 && (
                         <div className="flex items-center justify-center gap-4 flex-1">
-                            {footerData.socialIcons.map((iconUrl, index) => {
-                                let href = "#";
-                                const urlLower = iconUrl.toLowerCase();
-                                if (urlLower.includes('ff_')) href = "https://www.facebook.com/profile.php?id=61582996107053";
-                                else if (urlLower.includes('fx_')) href = "https://x.com/SFS_official/";
-                                else if (urlLower.includes('fl_')) href = "https://www.linkedin.com/company/school-for-schools/";
-                                else if (urlLower.includes('fi_')) href = "https://www.instagram.com/school_for_schools/";
-                                else if (urlLower.includes('fw_')) href = "https://whatsapp.com";
-                                else if (urlLower.includes('fy_')) href = "https://youtube.com";
+                            {footerData.socialIcons.map((social: SocialIcon, index: number) => {
+                                const { link: href, icon: iconUrl } = social;
 
                                 return (
                                     <a

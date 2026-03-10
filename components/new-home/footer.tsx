@@ -15,12 +15,17 @@ interface FooterColumn {
     links: FooterLink[]
 }
 
+interface SocialIcon {
+    icon: string
+    link: string
+}
+
 interface FooterData {
     description: string
     copyrightText: string
     logoUrl: string
     columns: FooterColumn[]
-    socialIcons: string[]
+    socialIcons: SocialIcon[]
 }
 
 export default function Footer() {
@@ -33,52 +38,8 @@ export default function Footer() {
                 const res = await fetch("/api/footer")
                 const json = await res.json()
                 if (json?.data) {
-                    const enhancedColumns = json.data.columns.map((col: any) => {
-                        if (col.title && col.title.toLowerCase() === "quick links") {
-                            // Update dynamic links based on labels
-                            const updatedLinks = col.links.map((link: any) => {
-                                const label = link.label.toLowerCase().trim();
-                                if (label === "home") {
-                                    return { ...link, href: "/" };
-                                }
-                                if (label === "ai enabled erp") {
-                                    return { ...link, href: "/ai-enabled-erp" };
-                                }
-                                if (label === "robotics-ai-stem" || label.includes("robotics")) {
-                                    return { ...link, href: "/robotics-ai-stem" };
-                                }
-                                return link;
-                            });
-
-                            const techLabIndex = updatedLinks.findIndex((l: any) =>
-                                l.label && l.label.toLowerCase().includes("tech lab setup")
-                            );
-
-                            if (techLabIndex !== -1) {
-                                const newLinks = [...updatedLinks];
-                                newLinks.splice(techLabIndex + 1, 0,
-                                    { label: "Privacy Policy", href: "/privacy-policy" },
-                                    { label: "T n C", href: "/terms-and-conditions" }
-                                );
-                                return { ...col, links: newLinks };
-                            } else {
-                                // If "Tech Lab Setup" is not found, just append Privacy/Tnc to the "Quick Links" column
-                                return {
-                                    ...col,
-                                    links: [
-                                        ...updatedLinks,
-                                        { label: "Privacy Policy", href: "/privacy-policy" },
-                                        { label: "Terms & Conditions", href: "/terms-and-conditions" }
-                                    ]
-                                };
-                            }
-                        }
-                        return col;
-                    });
-
                     setFooterData({
                         ...json.data,
-                        columns: enhancedColumns,
                         logoUrl: json.data.logoUrl ? ensureHttpsImageUrl(json.data.logoUrl) : ""
                     })
                 }
@@ -123,28 +84,29 @@ export default function Footer() {
 
                 {/* Map dynamic columns (Quick Links, Resources, Contact, etc.) */}
                 {footerData.columns.map((col, cIdx) => (
-                    <div key={`col-${cIdx}`} className="flex flex-col gap-4">
+                    <div key={`col-${cIdx}`} className="flex flex-col gap-4 lg:gap-6">
                         <h3 className="text-sm font-semibold text-[#DDC28B] uppercase tracking-wider">
                             {col.title}
                         </h3>
-                        <ul className="flex flex-col gap-3">
-                            {col.links.map((link, lIdx) => {
-                                const isExternalOrContact = link.href.startsWith('mailto:') || link.href.startsWith('tel:') || link.href.startsWith('http');
+                        <ul className="flex flex-col gap-3 lg:gap-4">
+                            {col.links.map((link: FooterLink, lIdx: number) => {
+                                const currentHref = link.href;
+                                const isExternalOrContact = currentHref.startsWith('mailto:') || currentHref.startsWith('tel:') || currentHref.startsWith('http');
 
                                 return (
-                                    <li key={`link-${cIdx}-${lIdx}`} className="flex items-start gap-3">
+                                    <li key={`link-${cIdx}-${lIdx}`} className="flex items-start">
                                         {isExternalOrContact ? (
                                             <a
-                                                href={link.href}
-                                                className="text-gray-300 text-sm hover:text-[#F48120] transition-colors duration-200 block text-left break-words max-w-full"
+                                                href={currentHref}
+                                                className="text-gray-300 text-sm hover:text-[#F48120] transition-colors duration-200 block text-left break-words w-full"
                                                 style={{ wordBreak: 'break-word' }}
                                             >
                                                 {link.label}
                                             </a>
                                         ) : (
                                             <Link
-                                                href={link.href}
-                                                className="text-gray-300 text-sm hover:text-[#F48120] transition-colors duration-200 block text-left break-words max-w-full"
+                                                href={currentHref}
+                                                className="text-gray-300 text-sm hover:text-[#F48120] transition-colors duration-200 block text-left break-words w-full"
                                             >
                                                 {link.label}
                                             </Link>
@@ -170,15 +132,8 @@ export default function Footer() {
                     {/* Center: Social Media Icons */}
                     {footerData.socialIcons.length > 0 && (
                         <div className="flex items-center justify-center lg:justify-end gap-6 lg:gap-4 flex-1 order-1 lg:order-2">
-                            {footerData.socialIcons.map((iconUrl, index) => {
-                                let href = "#";
-                                const urlLower = iconUrl.toLowerCase();
-                                if (urlLower.includes('ff_')) href = "https://www.facebook.com/profile.php?id=61582996107053";
-                                else if (urlLower.includes('fx_')) href = "https://x.com/SFS_official/";
-                                else if (urlLower.includes('fl_')) href = "https://www.linkedin.com/company/school-for-schools/";
-                                else if (urlLower.includes('fi_')) href = "https://www.instagram.com/school_for_schools/";
-                                else if (urlLower.includes('fw_')) href = "https://whatsapp.com";
-                                else if (urlLower.includes('fy_')) href = "https://youtube.com";
+                            {footerData.socialIcons.map((social: SocialIcon, index: number) => {
+                                const { link: href, icon: iconUrl } = social;
 
                                 return (
                                     <a

@@ -26,16 +26,34 @@ export async function GET() {
                 return {
                     title: col.title || "",
                     links: links.map((lnk: any) => {
-                        const label = lnk.footerlink || ""
-                        let href = "#"
+                        const label = (lnk.label || "").trim()
+                        let rawUrl = (lnk.url || "").trim()
 
-                        const resourceLabels = ["Resources", "Services", "Blog & Articles", "Case Studies", "Careers", "About Us"]
-                        if (resourceLabels.some(r => label.toLowerCase() === r.toLowerCase())) {
-                            href = "/resources"
-                        } else if (label.includes('@')) {
-                            href = `mailto:${label}`
-                        } else if (label.match(/^[\d\s()+-]+$/)) {
-                            href = `tel:${label.replace(/\D/g, '')}`
+                        // If url is empty or just whitespace, treat as #
+                        let href = rawUrl === "" ? "#" : rawUrl
+
+                        // Clean up absolute URLs to relative if they point to the same domain
+                        if (href.startsWith("https://schoolforschools.ai")) {
+                            href = href.replace("https://schoolforschools.ai", "")
+                            if (href === "") href = "/"
+                        }
+
+                        if (href === "#") {
+                            const labelLower = label.toLowerCase()
+                            if (labelLower === "home") href = "/"
+                            else if (labelLower === "about us") href = "/about-us"
+                            else if (labelLower === "erp") href = "/erp"
+                            else if (labelLower === "ai enabled erp") href = "/ai-enabled-erp"
+                            else if (labelLower === "robotics-ai-stem" || labelLower.includes("robotics")) href = "/robotics-ai-stem"
+                            else if (labelLower === "tech lab setup") href = "/tech-lab-setup"
+                            else if (labelLower === "services") href = "/resources"
+                            else if (labelLower === "blog & articles") href = "/resources"
+                            else if (labelLower === "case studies") href = "/resources"
+                            else if (labelLower === "careers") href = "/resources"
+                            else if (labelLower.includes("@")) href = `mailto:${label}`
+                            else if (label.replace(/[+\s()-]/g, "").match(/^\d+$/) && label.length >= 10) {
+                                href = `tel:${label.replace(/\D/g, "")}`
+                            }
                         }
 
                         return {
@@ -47,11 +65,9 @@ export async function GET() {
             })
         }
 
-        const socialIconsList = Array.isArray(itemData.social_icons?.data)
-            ? itemData.social_icons.data
-            : Array.isArray(itemData.social_icons)
-                ? itemData.social_icons
-                : []
+        const socialIconsList = Array.isArray(itemData.social_icons)
+            ? itemData.social_icons
+            : []
 
         return NextResponse.json({
             data: {
@@ -60,8 +76,11 @@ export async function GET() {
                 logoUrl: getStrapiMediaUrl(itemData.logo?.data?.attributes?.url || itemData.logo?.url) || "",
                 columns: mapColumns(itemData.footer),
                 socialIcons: socialIconsList
-                    .map((icon: any) => getStrapiMediaUrl(icon?.attributes?.url || icon?.url) || "")
-                    .filter(Boolean)
+                    .map((item: any) => ({
+                        link: item.link || "#",
+                        icon: getStrapiMediaUrl(item.icon?.url || item.icon?.data?.attributes?.url) || ""
+                    }))
+                    .filter((social: any) => social.icon !== "")
             }
         })
     } catch (error) {
