@@ -19,46 +19,26 @@ interface FeatureItem {
     icon: string
 }
 
-interface RoleData {
+interface KeyFeature {
     title: string
     description: string
-    features: FeatureItem[]
+    image: string
 }
 
 interface WhoItsForData {
     title: string
     points: PointItem[]
-    focusButtons?: FocusButton[]
-    rolesData?: {
-        teachers?: RoleData
-        parents?: RoleData
-        admin?: RoleData
-    }
+    focusButtons: FocusButton[]
+    roleTitle: string
+    roleDescription: string
+    roleFeatures: FeatureItem[]
+    keyFeatures: KeyFeature[]
+    keyFeaturesTitle: string
+    keyFeaturesDescription: string
 }
 
-const ROLE_CONTENT = {
-    teachers: {
-        title: "Teachers Focus on Teaching",
-        description: "When daily logistics and access to information are simple and transparent, families can focus on what truly matters: learning. The School for Schools ERP empowers parents and students with clarity, convenience, and continuity.",
-        features: [
-            {
-                title: "Fully Automated Transport Management",
-                description: "Parents can view available seats across various transport routes, apply directly through the app, and make instant payments. Once a route is selected, transport services begin from the next applicable day, bringing complete transparency and eliminating unnecessary coordination between parents and the school."
-            },
-            {
-                title: "Built-In Security for Parents and Students",
-                description: "A three-layer access system provides separate, secure login credentials for students and each parent. This ensures data security, uninterrupted parental access, and complete transparency."
-            },
-            {
-                title: "Clear Course Progress Tracking",
-                description: "Parents can track academic progress subject-wise and chapter-wise, helping them stay informed and support their child's learning journey more effectively."
-            },
-            {
-                title: "One-Click Online Classes",
-                description: "Schools can switch to online classes instantly for both teachers and students. The regular school timetable is set as the default, ensuring learning continues seamlessly without confusion or rework."
-            }
-        ]
-    },
+// Fallback content for roles not yet dynamic in Strapi
+const STATIC_ROLE_CONTENT = {
     parents: {
         title: "Parents and Students Focus on Learning",
         description: "When daily logistics and access to information are simple and transparent, families can focus on what truly matters: learning. SFS ERP empowers parents and students with clarity, convenience, and continuity.",
@@ -112,40 +92,39 @@ const ROLE_CONTENT = {
 export default function ErpWhoItsForSection() {
     const [data, setData] = useState<WhoItsForData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
-    const [activeRole, setActiveRole] = useState<keyof typeof ROLE_CONTENT>('teachers')
+    const [activeRole, setActiveRole] = useState<string>('teachers')
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [whoItsForRes, focusBtnRes, teachersRes] = await Promise.all([
-                    fetch("/api/who-its-for"),
-                    fetch("/api/focus-button-section"),
-                    fetch("/api/teachers-focus-section")
-                ])
-                const [whoItsForJson, focusBtnJson, teachersJson] = await Promise.all([
-                    whoItsForRes.json(),
-                    focusBtnRes.json(),
-                    teachersRes.json()
-                ])
+                const response = await fetch("/api/who-its-for")
+                const json = await response.json()
 
-                if (whoItsForJson?.data) {
+                if (json?.data) {
                     setData({
-                        title: whoItsForJson.data.title,
-                        points: whoItsForJson.data.points.map((p: any) => ({
+                        title: json.data.title,
+                        points: json.data.points.map((p: any) => ({
                             name: p.name,
                             icon: ensureHttpsImageUrl(p.icon)
                         })),
-                        focusButtons: focusBtnJson?.data?.buttons?.map((b: any) => ({
+                        focusButtons: json.data.buttons.map((b: any) => ({
                             title: b.title,
                             icon: ensureHttpsImageUrl(b.icon)
-                        })) || [],
-                        rolesData: {
-                            teachers: teachersJson?.data ? {
-                                title: teachersJson.data.title,
-                                description: teachersJson.data.description,
-                                features: teachersJson.data.features || []
-                            } : undefined
-                        }
+                        })),
+                        roleTitle: json.data.roleTitle,
+                        roleDescription: json.data.roleDescription,
+                        roleFeatures: json.data.roleFeatures.map((f: any) => ({
+                            title: f.title,
+                            description: f.description,
+                            icon: ensureHttpsImageUrl(f.icon)
+                        })),
+                        keyFeatures: json.data.keyFeatures.map((kf: any) => ({
+                            title: kf.title,
+                            description: kf.description,
+                            image: ensureHttpsImageUrl(kf.image)
+                        })),
+                        keyFeaturesTitle: json.data.keyFeaturesTitle,
+                        keyFeaturesDescription: json.data.keyFeaturesDescription
                     })
                 }
             } catch (error) {
@@ -251,9 +230,9 @@ export default function ErpWhoItsForSection() {
 
                 {/* Bottom Buttons */}
                 <div className="flex flex-col md:flex-row md:flex-wrap md:justify-center lg:flex-nowrap lg:justify-between gap-4 sm:gap-6 lg:gap-8 w-full">
-                    {data.focusButtons?.map((btn, index) => {
-                        const roleKeys: (keyof typeof ROLE_CONTENT)[] = ['teachers', 'parents', 'admin']
-                        const roleKey = roleKeys[index] || 'teachers'
+                    {data.focusButtons.map((btn, index) => {
+                        const roles = ['teachers', 'parents', 'admin']
+                        const roleKey = roles[index] || 'teachers'
                         const isActive = activeRole === roleKey
 
                         return (
@@ -287,10 +266,10 @@ export default function ErpWhoItsForSection() {
                     {/* Title and Description */}
                     <div className="max-w-4xl mb-12">
                         <h3 className="text-[#333333] font-semibold text-xl sm:text-2xl lg:text-[32px] leading-tight mb-4">
-                            {data.rolesData?.[activeRole]?.title || ROLE_CONTENT[activeRole].title}
+                            {activeRole === 'teachers' ? data.roleTitle : (STATIC_ROLE_CONTENT as any)[activeRole]?.title}
                         </h3>
                         <p className="text-[#4A4A4A] font-medium text-sm sm:text-base lg:text-[18px] leading-relaxed">
-                            {data.rolesData?.[activeRole]?.description || ROLE_CONTENT[activeRole].description}
+                            {activeRole === 'teachers' ? data.roleDescription : (STATIC_ROLE_CONTENT as any)[activeRole]?.description}
                         </p>
                     </div>
 
@@ -299,7 +278,7 @@ export default function ErpWhoItsForSection() {
                         {/* Vertical Separator Line (Tablet & Desktop) */}
                         <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#EBE3DD] -translate-x-1/2"></div>
 
-                        {(data.rolesData?.[activeRole]?.features || ROLE_CONTENT[activeRole].features).map((feature: any, index: number) => (
+                        {(activeRole === 'teachers' ? data.roleFeatures : (STATIC_ROLE_CONTENT as any)[activeRole]?.features || []).map((feature: any, index: number) => (
                             <div key={index} className="flex flex-col sm:flex-row gap-3 sm:gap-4 md:gap-6">
                                 {/* Icon Container */}
                                 <div className="flex-shrink-0 w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] bg-white rounded-[16px] flex items-center justify-center shadow-lg border border-gray-100">
@@ -344,68 +323,38 @@ export default function ErpWhoItsForSection() {
                     {/* Section Title and Description */}
                     <div className="mb-12">
                         <h2 className="text-[#333333] font-bold text-3xl sm:text-4xl lg:text-[40px] leading-tight mb-4">
-                            Key Features
+                            {data.keyFeaturesTitle}
                         </h2>
                         <p className="text-[#4A4A4A] font-normal text-base sm:text-lg leading-relaxed max-w-4xl">
-                            The SFS ERP goes beyond your current system, delivering everything you have and everything you’re missing.
+                            {data.keyFeaturesDescription}
                         </p>
                     </div>
 
-                    {/* Features Grid - 2x3 Layout */}
+                    {/* Features Grid - Dynamic Layout */}
                     <div className="grid grid-cols-2 min-[1000px]:grid-cols-3 gap-4 sm:gap-6">
-                        {/* Card 1: Communication & Access */}
-                        <div className="relative w-full h-auto aspect-[3/4] flex items-center justify-center">
-                            <img
-                                src="/images/Communication.svg"
-                                alt="Communication & Access"
-                                className="w-full h-full object-contain"
-                            />
-                        </div>
-
-                        {/* Card 2: User Friendly */}
-                        <div className="relative w-full h-auto aspect-[3/4] flex items-center justify-center">
-                            <img
-                                src="/images/User Friendly.svg"
-                                alt="User Friendly"
-                                className="w-full h-full object-contain"
-                            />
-                        </div>
-
-                        {/* Card 3: Records & Tracking */}
-                        <div className="relative w-full h-auto aspect-[3/4] flex items-center justify-center">
-                            <img
-                                src="/images/Record.svg"
-                                alt="Records & Tracking"
-                                className="w-full h-full object-contain"
-                            />
-                        </div>
-
-                        {/* Card 4: Planning & Scheduling */}
-                        <div className="relative w-full h-auto aspect-[3/4] flex items-center justify-center">
-                            <img
-                                src="/images/Plannning.svg"
-                                alt="Planning & Scheduling"
-                                className="w-full h-full object-contain"
-                            />
-                        </div>
-
-                        {/* Card 5: Academic Workflow */}
-                        <div className="relative w-full h-auto aspect-[3/4] flex items-center justify-center">
-                            <img
-                                src="/images/Academic.svg"
-                                alt="Academic Workflow"
-                                className="w-full h-full object-contain"
-                            />
-                        </div>
-
-                        {/* Card 6: Safety & Security */}
-                        <div className="relative w-full h-auto aspect-[3/4] flex items-center justify-center">
-                            <img
-                                src="/images/Security and scan.svg"
-                                alt="Safety & Security"
-                                className="w-full h-full object-contain"
-                            />
-                        </div>
+                        {data.keyFeatures.map((kf, index) => (
+                            <div key={index} className="relative w-full flex flex-col items-center">
+                                <div className="relative w-full aspect-[3/4] flex items-center justify-center overflow-hidden rounded-2xl group">
+                                    {kf.image ? (
+                                        <img
+                                            src={kf.image}
+                                            alt={kf.title || "Key Feature"}
+                                            className="w-full h-full object-contain hover:scale-105 transition-transform duration-500"
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                                            <span className="text-gray-400">{kf.title || "No Image"}</span>
+                                        </div>
+                                    )}
+                                </div>
+                                {kf.title && (
+                                    <div className="mt-4 text-center">
+                                        <h4 className="text-[#333333] font-semibold text-base sm:text-lg">{kf.title}</h4>
+                                        <p className="text-[#6D6D6D] text-sm mt-1">{kf.description}</p>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
                     </div>
                 </div>
 

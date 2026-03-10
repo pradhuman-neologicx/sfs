@@ -59,7 +59,7 @@ function SegmentedToggle({ tabs, activeTabId, onTabChange }: SegmentedToggleProp
     )
 }
 
-export default function SolutionsForSchoolsSection() {
+export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChange?: (tabId: string) => void }) {
 
     const [sectionData, setSectionData] = useState<SectionData | null>(null)
     const [activeTabId, setActiveTabId] = useState<string>('')
@@ -74,7 +74,9 @@ export default function SolutionsForSchoolsSection() {
                 if (json?.data) {
                     setSectionData(json.data)
                     if (json.data.tabs && json.data.tabs.length > 0) {
-                        setActiveTabId(json.data.tabs[0].tabId)
+                        const initialTabId = json.data.tabs[0].tabId
+                        setActiveTabId(initialTabId)
+                        if (onTabChange) onTabChange(initialTabId)
                     }
                 }
             } catch (error) {
@@ -126,7 +128,14 @@ export default function SolutionsForSchoolsSection() {
 
                 {/* Part 2: Navigation - Segmented Toggle */}
                 <div className="flex justify-center pt-2">
-                    <SegmentedToggle tabs={tabs} activeTabId={activeTabId} onTabChange={setActiveTabId} />
+                    <SegmentedToggle
+                        tabs={tabs}
+                        activeTabId={activeTabId}
+                        onTabChange={(id) => {
+                            setActiveTabId(id)
+                            if (onTabChange) onTabChange(id)
+                        }}
+                    />
                 </div>
 
                 {/* Part 3: Feature Complex Layout - 5 Columns */}
