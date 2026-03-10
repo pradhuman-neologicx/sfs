@@ -3,7 +3,7 @@ import { fetchStrapi, getStrapiMediaUrl } from '@/lib/strapi'
 
 export async function GET() {
     try {
-        const query = 'populate[points][populate]=*&populate[Button][populate]=*&populate[Cards][populate]=*&populate[Features][populate][feature_images][populate]=*'
+        const query = 'populate[points][populate]=*&populate[Button][populate]=*&populate[Cards][populate]=*&populate[Features][populate][feature_images][populate]=*&populate[ParentCard][populate]=*&populate[AdminCard][populate]=*'
         const endpoint = `/api/who-its-for-section?${query}`
         const json = await fetchStrapi(endpoint)
 
@@ -35,23 +35,33 @@ export async function GET() {
             }))
             : []
 
-        // Map the repeatable 'Cards' component (Focus_card)
-        const cards = Array.isArray(itemData.Cards)
-            ? itemData.Cards.map((item: any) => ({
-                title: item.card_title || "",
-                description: item.card_description || "",
-                icon: getStrapiMediaUrl(item.icon?.data?.attributes?.url || item.icon?.url) || ""
-            }))
-            : []
+        // Helper to map role features
+        const mapRoleFeatures = (list: any[]) => {
+            if (!Array.isArray(list)) return []
+            return list.map((item: any) => {
+                const iconRes = item.icon || item.Icon
+                const iconData = iconRes?.data || iconRes
+                let iconUrl = ""
+                if (Array.isArray(iconData) && iconData.length > 0) {
+                    const media = iconData[0]
+                    iconUrl = media.attributes?.url || media.url || ""
+                } else if (iconData && !Array.isArray(iconData)) {
+                    iconUrl = iconData.attributes?.url || iconData.url || ""
+                }
+                return {
+                    title: item.card_title || "",
+                    description: item.card_description || "",
+                    icon: getStrapiMediaUrl(iconUrl) || ""
+                }
+            })
+        }
 
         // Map the repeatable 'Features' component (Key Features)
-        // We flatten the nested feature_images to treat each image as a card
         const firstFeatureGroup = Array.isArray(itemData.Features) ? itemData.Features[0] : null
         const keyFeaturesCards = Array.isArray(itemData.Features)
             ? itemData.Features.flatMap((group: any) => {
                 const images = Array.isArray(group.feature_images)
                     ? group.feature_images.map((fi: any) => {
-                        // Handle both fi.image.data (v4) and direct fi.image array (v5/pre-populated)
                         const imageSource = fi.image?.data || fi.image;
                         let url = "";
 
@@ -63,7 +73,7 @@ export async function GET() {
                         }
 
                         return {
-                            title: "", // Titles are not present in the nested component in Strapi
+                            title: "",
                             description: "",
                             image: getStrapiMediaUrl(url) || ""
                         }
@@ -78,9 +88,23 @@ export async function GET() {
                 title: itemData.title || "",
                 points: points,
                 buttons: buttons,
-                roleTitle: itemData.Title_Teacher || "",
-                roleDescription: itemData.Discription || "",
-                roleFeatures: cards,
+                roles: {
+                    teachers: {
+                        title: itemData.Title_Teacher || "",
+                        description: itemData.Discription || "",
+                        features: mapRoleFeatures(itemData.Cards)
+                    },
+                    parents: {
+                        title: itemData.Title_Parents || "",
+                        description: itemData.Discription_Parents || "",
+                        features: mapRoleFeatures(itemData.ParentCard)
+                    },
+                    admin: {
+                        title: itemData.Title_Admin || "",
+                        description: itemData.Discription_Admin || "",
+                        features: mapRoleFeatures(itemData.AdminCard)
+                    }
+                },
                 keyFeatures: keyFeaturesCards,
                 keyFeaturesTitle: firstFeatureGroup?.title || "Key Features",
                 keyFeaturesDescription: firstFeatureGroup?.Description || ""

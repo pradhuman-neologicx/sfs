@@ -29,64 +29,16 @@ interface WhoItsForData {
     title: string
     points: PointItem[]
     focusButtons: FocusButton[]
-    roleTitle: string
-    roleDescription: string
-    roleFeatures: FeatureItem[]
+    roles: {
+        [key: string]: {
+            title: string
+            description: string
+            features: FeatureItem[]
+        }
+    }
     keyFeatures: KeyFeature[]
     keyFeaturesTitle: string
     keyFeaturesDescription: string
-}
-
-// Fallback content for roles not yet dynamic in Strapi
-const STATIC_ROLE_CONTENT = {
-    parents: {
-        title: "Parents and Students Focus on Learning",
-        description: "When daily logistics and access to information are simple and transparent, families can focus on what truly matters: learning. SFS ERP empowers parents and students with clarity, convenience, and continuity.",
-        features: [
-            {
-                title: "Fully Automated Transport Management",
-                description: "Parents can view available seats across various transport routes, apply directly through the app, and make instant payments. Once a route is selected, transport services begin from the next applicable day, bringing complete transparency and eliminating unnecessary coordination between parents and the school."
-            },
-            {
-                title: "Built-In Security for Parents and Students",
-                description: "A three-layer access system provides separate, secure login credentials for students and each parent. This ensures data security, uninterrupted parental access, and complete transparency."
-            },
-            {
-                title: "Clear Course Progress Tracking",
-                description: "Parents can track academic progress subject-wise and chapter-wise, helping them stay informed and support their child's learning journey more effectively."
-            },
-            {
-                title: "One-Click Online Classes",
-                description: "Schools can switch to online classes instantly for both teachers and students. The regular school timetable is set as the default, ensuring learning continues seamlessly without confusion or rework."
-            }
-        ]
-    },
-    admin: {
-        title: "Admin Made Easy",
-        description: "Running a school involves complex systems behind the scenes. SFS ERP simplifies administration by automating finance, payroll, admissions, and infrastructure, allowing leadership to focus on growth, governance, and quality.",
-        features: [
-            {
-                title: "Automated Fee & Finance Management",
-                description: "With over 99.99% accuracy, the entire fee and finance workflow is fully automated, including real-time bank reconciliation, thereby reducing errors and manual effort to near zero."
-            },
-            {
-                title: "Monthly Accounts & Audit, Automatically",
-                description: "Management gets a clear Budget vs Actuals view at all times, while the system generates monthly auditor-ready reports to ensure transparency and faster query resolution."
-            },
-            {
-                title: "Zero-Intervention Payroll Processing",
-                description: "Salaries are generated automatically at midnight on the last working day of the month. The system also creates detailed salary slips with tax and deduction breakdowns, making it ready for direct bank release."
-            },
-            {
-                title: "End-to-End Automated Admissions",
-                description: "From registration to fee submission and student onboarding, the entire admissions journey is handled seamlessly within the app, eliminating endless emails, calls, and manual tracking."
-            },
-            {
-                title: "Smart Estate & Infrastructure Management",
-                description: "Estate issues can be logged instantly by uploading a photo and assigning it to the responsible person, keeping facilities proactive, accountable, and always up to date."
-            }
-        ]
-    }
 }
 
 export default function ErpWhoItsForSection() {
@@ -111,13 +63,7 @@ export default function ErpWhoItsForSection() {
                             title: b.title,
                             icon: ensureHttpsImageUrl(b.icon)
                         })),
-                        roleTitle: json.data.roleTitle,
-                        roleDescription: json.data.roleDescription,
-                        roleFeatures: json.data.roleFeatures.map((f: any) => ({
-                            title: f.title,
-                            description: f.description,
-                            icon: ensureHttpsImageUrl(f.icon)
-                        })),
+                        roles: json.data.roles,
                         keyFeatures: json.data.keyFeatures.map((kf: any) => ({
                             title: kf.title,
                             description: kf.description,
@@ -181,14 +127,12 @@ export default function ErpWhoItsForSection() {
                                 {list1.map((item, index) => (
                                     <li key={index} className="flex items-start gap-3 sm:gap-4">
                                         <div className="flex-shrink-0 w-[14.22px] h-[14.22px] flex items-center justify-center mt-1">
-                                            {item.icon ? (
+                                            {item.icon && (
                                                 <img
                                                     src={item.icon}
                                                     alt="check"
                                                     className="w-full h-full object-contain"
                                                 />
-                                            ) : (
-                                                <div className="w-2 h-2 rounded-full bg-[#F48120]" />
                                             )}
                                         </div>
                                         <span className="text-[#4A4A4A] text-sm sm:text-base lg:text-[18px] font-normal">{item.name}</span>
@@ -206,14 +150,12 @@ export default function ErpWhoItsForSection() {
                                 {list2.map((item, index) => (
                                     <li key={index} className="flex items-start gap-3 sm:gap-4">
                                         <div className="flex-shrink-0 w-[14.22px] h-[14.22px] flex items-center justify-center mt-1">
-                                            {item.icon ? (
+                                            {item.icon && (
                                                 <img
                                                     src={item.icon}
                                                     alt="check"
                                                     className="w-full h-full object-contain"
                                                 />
-                                            ) : (
-                                                <div className="w-2 h-2 rounded-full bg-[#F48120]" />
                                             )}
                                         </div>
                                         <span className="text-[#4A4A4A] text-sm sm:text-base lg:text-[18px] font-normal">{item.name}</span>
@@ -266,10 +208,10 @@ export default function ErpWhoItsForSection() {
                     {/* Title and Description */}
                     <div className="max-w-4xl mb-12">
                         <h3 className="text-[#333333] font-semibold text-xl sm:text-2xl lg:text-[32px] leading-tight mb-4">
-                            {activeRole === 'teachers' ? data.roleTitle : (STATIC_ROLE_CONTENT as any)[activeRole]?.title}
+                            {data.roles[activeRole]?.title}
                         </h3>
                         <p className="text-[#4A4A4A] font-medium text-sm sm:text-base lg:text-[18px] leading-relaxed">
-                            {activeRole === 'teachers' ? data.roleDescription : (STATIC_ROLE_CONTENT as any)[activeRole]?.description}
+                            {data.roles[activeRole]?.description}
                         </p>
                     </div>
 
@@ -278,31 +220,12 @@ export default function ErpWhoItsForSection() {
                         {/* Vertical Separator Line (Tablet & Desktop) */}
                         <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#EBE3DD] -translate-x-1/2"></div>
 
-                        {(activeRole === 'teachers' ? data.roleFeatures : (STATIC_ROLE_CONTENT as any)[activeRole]?.features || []).map((feature: any, index: number) => (
+                        {(data.roles[activeRole]?.features || []).map((feature, index) => (
                             <div key={index} className="flex flex-col sm:flex-row gap-3 sm:gap-4 md:gap-6">
                                 {/* Icon Container */}
                                 <div className="flex-shrink-0 w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] bg-white rounded-[16px] flex items-center justify-center shadow-lg border border-gray-100">
-                                    {feature.icon ? (
+                                    {feature.icon && (
                                         <img src={feature.icon} alt={feature.title} className="w-[72%] h-[72%] object-contain" />
-                                    ) : (
-                                        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-[72%] h-[72%] object-contain">
-                                            {index === 0 && (
-                                                /* Icon: Transport.svg */
-                                                <path d="M31.4146 54.8292C18.4831 54.8292 8 44.3462 8 31.4146C8 18.4831 18.4831 8 31.4146 8C41.2411 8 49.6538 14.0532 53.1273 22.6341M10.9268 40.1951H17.7561C20.4502 40.1951 22.6341 38.0111 22.6341 35.3171V28.9756C22.6341 26.2815 24.8181 24.0976 27.5122 24.0976H32.3902C35.0843 24.0976 37.2683 21.9136 37.2683 19.2195V10.9268M46.6341 40.7805V40.6044M56 40.5769C56 46.685 46.6341 54.8293 46.6341 54.8293C46.6341 54.8293 37.2683 46.685 37.2683 40.5769C37.2683 35.5167 41.4615 31.4146 46.6341 31.4146C51.8068 31.4146 56 35.5167 56 40.5769Z" stroke="#F48120" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                            )}
-                                            {index === 1 && (
-                                                /* Icon: Security.svg */
-                                                <path d="M25.6001 29.8337L30.4001 34.6337L40.0001 25.0337M12.8 15.4337L27.7068 7.9803C30.4095 6.62896 33.5906 6.62896 36.2933 7.9803L51.2001 15.4337C51.2001 15.4337 51.2001 29.4497 51.2001 36.8417C51.2001 44.2337 44.367 49.2235 32.0001 57.0337C19.6331 49.2235 12.8 42.6337 12.8 36.8417V15.4337Z" stroke="#F48120" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                            )}
-                                            {index === 2 && (
-                                                /* Icon: Course Progress.svg */
-                                                <path d="M19.1999 30.4V27.2M31.9999 30.4V24M44.7999 30.4V17.6M25.5999 43.2L20.7999 56M44.2495 55.8222L38.5927 43.3772M12.7999 43.2C9.26528 43.2 6.3999 40.3346 6.3999 36.8V14.4C6.3999 10.8654 9.26528 8 12.7999 8H51.1999C54.7345 8 57.5999 10.8654 57.5999 14.4V36.8C57.5999 40.3346 54.7345 43.2 51.1999 43.2H12.7999Z" stroke="#F48120" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                            )}
-                                            {(index === 3 || index === 4) && (
-                                                /* Icon: Onlie class.svg */
-                                                <path d="M27.4661 57.5998H14.6661C11.1315 57.5997 8.26609 54.7343 8.26611 51.1997L8.26636 12.7999C8.26638 9.26526 11.1318 6.3999 14.6664 6.3999H43.4671C47.0017 6.3999 49.8671 9.26528 49.8671 12.7999V30.3999M37.0671 48.5332L42.9338 54.3999L55.7338 41.5994M19.4671 19.1999H38.6671M19.4671 28.7999H38.6671M19.4671 38.3999H29.0671" stroke="#F48120" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                            )}
-                                        </svg>
                                     )}
                                 </div>
                                 <div className="flex-1">
