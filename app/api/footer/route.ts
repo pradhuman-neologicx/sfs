@@ -52,7 +52,7 @@ export async function GET() {
                             else if (labelLower === "careers") href = "/resources"
                             else if (labelLower === "privacy policy") href = "/privacy-policy"
                             else if (labelLower === "terms & conditions") href = "/terms-and-conditions"
-                            else if (labelLower === "deletion policy" || labelLower.includes("deletion")) href = "/deletion-policy"
+                            else if (labelLower === "deletion policy" || labelLower.includes("deletion")) href = "/delete-account"
                             else if (labelLower.includes("@")) href = `mailto:${label}`
                             else if (label.replace(/[+\s()-]/g, "").match(/^\d+$/) && label.length >= 10) {
                                 href = `tel:${label.replace(/\D/g, "")}`
