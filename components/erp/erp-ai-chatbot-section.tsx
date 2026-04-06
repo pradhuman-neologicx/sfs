@@ -7,7 +7,7 @@ import { fetchStrapi } from "@/lib/strapi"
 
 export default function ErpAiChatbotSection() {
   const [heading, setHeading] = useState("Meet SOFISTO, the versatile AI Chatbot")
-  const [subheading, setSubheading] = useState("The ERP Platform includes a built-in AI chatbot that assists teachers and admins in quickly getting answers like")
+  const [subheading, setSubheading] = useState("The SchoolsOS includes a built-in AI chatbot that assists teachers and admins in quickly getting answers like")
   const [featuresList, setFeaturesList] = useState([
     "Student details",
     "Timetable",

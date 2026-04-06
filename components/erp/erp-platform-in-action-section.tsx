@@ -937,7 +937,7 @@ export default function ErpPlatformInActionSection() {
             className="text-left max-w-3xl"
           >
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-800 leading-tight">
-              SFS <span className="text-[#F48120]">ERP</span> in Action
+              SchoolsOS in Action
             </h2>
             <p className="mt-4 text-lg sm:text-xl md:text-2xl font-normal text-gray-600">
               We run all school operations on one platform, so classrooms stay uninterrupted.

@@ -19,10 +19,8 @@ export default function HomeContent() {
       <MainHero />
       <WhyGoForUsSection />
       <SolutionsForSchoolsSection onTabChange={setActiveTabId} />
-      {/* Only show ErpWorksSection when on the ERP tab */}
-      {activeTabId.toLowerCase().includes("erp") && <ErpWorksSection />}
-      {/* Only show LabDesignedSection when NOT on the ERP tab */}
-      {!activeTabId.toLowerCase().includes("erp") && <LabDesignedSection />}
+      <ErpWorksSection />
+      <LabDesignedSection />
       <VouchingSection />
       <TeamShowcaseSection />
       <ErpGetDemoSection />
