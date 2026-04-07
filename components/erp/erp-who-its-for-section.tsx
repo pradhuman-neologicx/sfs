@@ -21,9 +21,13 @@ interface FeatureItem {
 }
 
 interface KeyFeature {
-    title: string
+    url: string
+}
+
+interface KeyFeaturesSectionData {
+    heading: string
     description: string
-    image: string
+    images: KeyFeature[]
 }
 
 interface WhoItsForData {
@@ -37,9 +41,6 @@ interface WhoItsForData {
             features: FeatureItem[]
         }
     }
-    keyFeatures: KeyFeature[]
-    keyFeaturesTitle: string
-    keyFeaturesDescription: string
 }
 
 export default function ErpWhoItsForSection() {
@@ -52,6 +53,7 @@ export default function ErpWhoItsForSection() {
 
 function WhoItsForContent() {
     const [data, setData] = useState<WhoItsForData | null>(null)
+    const [kfData, setKfData] = useState<KeyFeaturesSectionData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [activeRole, setActiveRole] = useState<string>('teachers')
     const searchParams = useSearchParams()
@@ -78,32 +80,37 @@ function WhoItsForContent() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const response = await fetch("/api/who-its-for")
-                const json = await response.json()
+                setIsLoading(true)
+                const [whoResponse, kfResponse] = await Promise.all([
+                    fetch("/api/who-its-for"),
+                    fetch("/api/key-features-section")
+                ])
 
-                if (json?.data) {
+                const [whoJson, kfJson] = await Promise.all([
+                    whoResponse.json(),
+                    kfResponse.json()
+                ])
+
+                if (whoJson?.data) {
                     setData({
-                        title: json.data.title,
-                        points: json.data.points.map((p: any) => ({
+                        title: whoJson.data.title,
+                        points: whoJson.data.points.map((p: any) => ({
                             name: p.name,
                             icon: ensureHttpsImageUrl(p.icon)
                         })),
-                        focusButtons: json.data.buttons.map((b: any) => ({
+                        focusButtons: whoJson.data.buttons.map((b: any) => ({
                             title: b.title,
                             icon: ensureHttpsImageUrl(b.icon)
                         })),
-                        roles: json.data.roles,
-                        keyFeatures: json.data.keyFeatures.map((kf: any) => ({
-                            title: kf.title,
-                            description: kf.description,
-                            image: ensureHttpsImageUrl(kf.image)
-                        })),
-                        keyFeaturesTitle: json.data.keyFeaturesTitle,
-                        keyFeaturesDescription: json.data.keyFeaturesDescription
+                        roles: whoJson.data.roles,
                     })
                 }
+
+                if (kfJson?.data) {
+                    setKfData(kfJson.data)
+                }
             } catch (error) {
-                console.error("Failed to fetch Who Its For section data:", error)
+                console.error("Failed to fetch section data:", error)
             } finally {
                 setIsLoading(false)
             }
@@ -277,44 +284,48 @@ function WhoItsForContent() {
                 </div>
 
                 {/* Key Features Section */}
-                <div className="w-full mt-20 md:mt-24">
-                    {/* Section Title and Description */}
-                    <div className="mb-12">
-                        <h2 className="text-[#333333] font-bold text-3xl sm:text-4xl lg:text-[40px] leading-tight mb-4">
-                            {data.keyFeaturesTitle}
-                        </h2>
-                        <p className="text-[#4A4A4A] font-normal text-base sm:text-lg leading-relaxed max-w-4xl">
-                            {data.keyFeaturesDescription}
-                        </p>
-                    </div>
-
-                    {/* Features Grid - Dynamic Layout */}
-                    <div className="grid grid-cols-2 min-[1000px]:grid-cols-3 gap-4 sm:gap-6">
-                        {data.keyFeatures.map((kf, index) => (
-                            <div key={index} className="relative w-full flex flex-col items-center">
-                                <div className="relative w-full aspect-[3/4] flex items-center justify-center overflow-hidden rounded-2xl group">
-                                    {kf.image ? (
-                                        <img
-                                            src={kf.image}
-                                            alt={kf.title || "Key Feature"}
-                                            className="w-full h-full object-contain hover:scale-105 transition-transform duration-500"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                                            <span className="text-gray-400">{kf.title || "No Image"}</span>
-                                        </div>
-                                    )}
-                                </div>
-                                {kf.title && (
-                                    <div className="mt-4 text-center">
-                                        <h4 className="text-[#333333] font-semibold text-base sm:text-lg">{kf.title}</h4>
-                                        <p className="text-[#6D6D6D] text-sm mt-1">{kf.description}</p>
-                                    </div>
-                                )}
+                {kfData && (
+                    <div className="w-full mt-20 md:mt-24">
+                        {/* Section Title and Description */}
+                        <div className="mb-12">
+                            <div className="flex items-center gap-4 mb-4">
+                                <h2 className="text-[#333333] font-bold text-3xl sm:text-4xl lg:text-[40px] leading-tight">
+                                    {kfData.heading}
+                                </h2>
                             </div>
-                        ))}
+                            {kfData.description && (
+                                <p className="text-[#4A4A4A] font-normal text-base sm:text-lg leading-relaxed max-w-4xl">
+                                    {kfData.description}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Features Grid - SVG Based Cards */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
+                            {kfData.images.map((img, index) => (
+                                <div key={index} className="relative w-full group overflow-hidden rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
+                                    <div className="relative w-full aspect-[411/463] flex items-center justify-center overflow-hidden">
+                                        {img.url ? (
+                                            <img
+                                                src={img.url}
+                                                alt={`Feature card ${index + 1}`}
+                                                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                                                onError={(e) => {
+                                                    const target = e.target as HTMLImageElement;
+                                                    target.style.display = 'none';
+                                                }}
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                                                <span className="text-gray-400">Card {index + 1}</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                )}
 
             </div>
         </section>
