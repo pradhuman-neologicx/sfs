@@ -2,8 +2,70 @@
 
 import Footer from "@/components/new-home/footer"
 import { ShieldCheck, Mail, Clock } from "lucide-react"
+import { useEffect, useState } from "react"
 
 export default function DeletionPolicyPage() {
+    const [data, setData] = useState<any>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const response = await fetch("https://strapi.schoolforschools.ai/api/account-deletion-policy-section?populate=*");
+                const result = await response.json();
+                setData(result.data);
+            } catch (error) {
+                console.error("Failed to fetch deletion policy:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchData();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="flex flex-col min-h-screen bg-[#FAFAF9]">
+                <main className="flex-grow pt-[120px] pb-16 px-4 flex items-center justify-center">
+                    <div className="w-8 h-8 border-4 border-[#F48120] border-t-transparent rounded-full animate-spin"></div>
+                </main>
+                <Footer />
+            </div>
+        );
+    }
+
+    if (!data) return null;
+
+    const renderPoints = (points: any[]) => {
+        if (!points || !Array.isArray(points)) return null;
+
+        // Collect all list items from list blocks
+        const listItems: string[] = [];
+        points.forEach((block: any) => {
+            if (block.type === 'list') {
+                block.children?.forEach((item: any) => {
+                    if (item.type === 'list-item') {
+                        const text = item.children?.map((c: any) => c.text).join('') || "";
+                        if (text) listItems.push(text);
+                    }
+                });
+            } else if (block.type === 'paragraph') {
+                const text = block.children?.map((c: any) => c.text).join('') || "";
+                if (text) listItems.push(text);
+            }
+        });
+
+        return (
+            <div className="space-y-5 text-gray-700 text-sm md:text-base leading-relaxed">
+                {listItems.map((text, index) => (
+                    <p key={index}>
+                        <strong className="text-gray-900 font-semibold">{index + 1}.</strong> {text}
+                    </p>
+                ))}
+            </div>
+        );
+    };
+
     return (
         <div className="flex flex-col min-h-screen bg-[#FAFAF9] relative">
             {/* Background Grid Pattern - Only on top part */}
@@ -19,7 +81,7 @@ export default function DeletionPolicyPage() {
                         </div>
                         <div className="flex flex-col">
                             <span className="text-gray-800 font-bold text-sm md:text-base">School for schools</span>
-                            <span className="text-gray-500 text-xs md:text-sm font-medium">Account Deletion Request</span>
+                            <span className="text-gray-500 text-xs md:text-sm font-medium">{data.Heading}</span>
                         </div>
                     </div>
 
@@ -33,11 +95,10 @@ export default function DeletionPolicyPage() {
                                 </div>
                                 <div className="flex flex-col gap-3">
                                     <h1 className="text-[#0F172A] text-2xl lg:text-3xl font-bold tracking-tight">
-                                        Account Deletion Request
+                                        {data.Heading}
                                     </h1>
                                     <p className="text-gray-600 text-sm md:text-base leading-relaxed max-w-3xl">
-                                        If you would like to delete your account and associated data from the School For Schools
-                                        app, please follow the steps below:
+                                        {data.Discription}
                                     </p>
                                 </div>
                             </div>
@@ -47,63 +108,48 @@ export default function DeletionPolicyPage() {
                         <div className="p-6 sm:p-8 md:p-10 space-y-10 md:space-y-12">
 
                             {/* Steps Section */}
-                            <section>
-                                <div className="flex items-center gap-3 mb-5">
-                                    <ShieldCheck className="w-6 h-6 text-[#F48120]" />
-                                    <h2 className="text-[#0F172A] text-xl font-bold">Steps to Request Account Deletion</h2>
-                                </div>
-
-                                <div className="border border-gray-100 rounded-2xl p-6 sm:p-8 bg-[#FAFAFA]">
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-100">
-                                        <span className="text-gray-500 font-medium text-sm md:text-base">Quick action:</span>
-                                        <a href="mailto:sfs.app@schoolforschools.ai?subject=Account Deletion Request" className="inline-flex items-center gap-2 text-[#F48120] font-semibold hover:text-[#D96D12] transition-colors">
-                                            <Mail className="w-5 h-5" />
-                                            <span>Email us</span>
-                                        </a>
+                            {data.StepstoRequest && (
+                                <section>
+                                    <div className="flex items-center gap-3 mb-5">
+                                        <ShieldCheck className="w-6 h-6 text-[#F48120]" />
+                                        <h2 className="text-[#0F172A] text-xl font-bold">{data.StepstoRequest.Heading_Text}</h2>
                                     </div>
 
-                                    <div className="space-y-5 text-gray-700 text-sm md:text-base leading-relaxed">
-                                        <p>
-                                            <strong className="text-gray-900 font-semibold">1.</strong> Send an email to <a href="mailto:sfs.app@schoolforschools.ai?subject=Account Deletion Request" className="font-semibold text-[#0F172A] underline decoration-gray-200 underline-offset-4 hover:text-[#F48120] hover:decoration-[#F48120] transition-all">sfs.app@schoolforschools.ai</a> with the subject "Account Deletion Request".
-                                        </p>
-                                        <p>
-                                            <strong className="text-gray-900 font-semibold">2.</strong> Include the following details: Registered username, School code, Registered email address or phone number.
-                                        </p>
-                                        <p>
-                                            <strong className="text-gray-900 font-semibold">3.</strong> Once your request is verified, your account and associated personal data will be permanently deleted within 7 days, except information that must be retained for legal or academic record purposes.
-                                        </p>
+                                    <div className="border border-gray-100 rounded-2xl p-6 sm:p-8 bg-[#FAFAFA]">
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-100">
+                                            <span className="text-gray-500 font-medium text-sm md:text-base">{data.StepstoRequest.Header_Text}</span>
+                                            <a href={`mailto:sfs.app@schoolforschools.ai?subject=${data.Heading}`} className="inline-flex items-center gap-2 text-[#F48120] font-semibold hover:text-[#D96D12] transition-colors">
+                                                <Mail className="w-5 h-5" />
+                                                <span>Email us</span>
+                                            </a>
+                                        </div>
+
+                                        {renderPoints(data.StepstoRequest.points)}
                                     </div>
-                                </div>
-                            </section>
+                                </section>
+                            )}
 
-                            <hr className="border-gray-100" />
+                            {data.Details_section?.map((section: any, idx: number) => {
+                                // Find the index of "What happens next" to place the HR before it
+                                const isNextSection = section.Heading.toLowerCase().includes("next");
 
-                            {/* What Happens Next Section */}
-                            <section>
-                                <div className="flex items-center gap-3 mb-4">
-                                    <Clock className="w-5 h-5 text-[#F48120]" />
-                                    <h2 className="text-[#0F172A] text-xl font-bold">What happens next</h2>
-                                </div>
-                                <p className="text-gray-700 text-sm md:text-base leading-relaxed">
-                                    Once your request is verified, your account and associated personal data will be permanently deleted within 7 days.
-                                </p>
-                            </section>
-
-                            {/* Data Retention Section */}
-                            <section>
-                                <h2 className="text-[#0F172A] text-xl font-bold mb-4">Data Retention</h2>
-                                <p className="text-gray-700 text-sm md:text-base leading-relaxed">
-                                    Certain data may be retained for legal, security, or academic record purposes. Any retained data will be deleted within a reasonable timeframe as per applicable laws.
-                                </p>
-                            </section>
-
-                            {/* Contact Section */}
-                            <section>
-                                <h2 className="text-[#0F172A] text-xl font-bold mb-4">Contact</h2>
-                                <p className="text-gray-700 text-sm md:text-base leading-relaxed">
-                                    If you have any questions, contact us at: <a href="mailto:sfs.app@schoolforschools.ai" className="font-semibold text-[#0F172A] underline decoration-gray-200 underline-offset-4 hover:text-[#F48120] hover:decoration-[#F48120] transition-all">sfs.app@schoolforschools.ai</a>
-                                </p>
-                            </section>
+                                return (
+                                    <div key={section.id} className="flex flex-col gap-10 md:gap-12">
+                                        {isNextSection && <hr className="border-gray-100" />}
+                                        <section>
+                                            <div className="flex items-center gap-3 mb-4">
+                                                {isNextSection ? (
+                                                    <Clock className="w-5 h-5 text-[#F48120]" />
+                                                ) : null}
+                                                <h2 className="text-[#0F172A] text-xl font-bold">{section.Heading}</h2>
+                                            </div>
+                                            <p className="text-gray-700 text-sm md:text-base leading-relaxed">
+                                                {section.Description}
+                                            </p>
+                                        </section>
+                                    </div>
+                                );
+                            })}
 
                         </div>
                     </div>
