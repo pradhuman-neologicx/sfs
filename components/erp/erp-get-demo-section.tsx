@@ -104,7 +104,7 @@ export default function ErpGetDemoSection() {
                           <SelectValue placeholder="Select" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="stem-labs">STEM Labs</SelectItem>
+                          <SelectItem value="stem-labs">Robotics-AI-STEM</SelectItem>
                           <SelectItem value="sfs-erp">The SchoolsOS</SelectItem>
                           <SelectItem value="not-sure">Not sure yet</SelectItem>
                         </SelectContent>
