@@ -88,7 +88,7 @@ export default function ContactForm() {
                                     <option value="" disabled className="text-gray-400">
                                         Select
                                     </option>
-                                    <option value="ERP">AI Enabled ERP</option>
+                                    <option value="ERP">The SchoolsOS</option>
                                     <option value="Lab">Robotics-AI-STEM Lab</option>
                                     <option value="Other">Other</option>
                                 </select>
