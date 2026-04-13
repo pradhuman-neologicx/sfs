@@ -3,30 +3,35 @@
 import React from 'react';
 
 const RealProof = () => {
-    const cards = [
-        {
-            title: "Real Proof, Real Progress",
-            subtitle: "Schools receive ongoing visibility into:",
-            points: [
-                "Student progress",
-                "Teacher performance",
-                "Program performance"
-            ],
-            footer: "Reports and feedback are available through the school dashboard.",
-            image: "/images/Real Proof.svg"
-        },
-        {
-            title: "Student Outcomes",
-            points: [
-                "Students build skills relevant to",
-                "Higher education",
-                "Career pathways",
-                "Independent projects"
-            ],
-            footer: "Ready to build something that lasts?",
-            image: "/images/Student Outcomes.svg"
-        }
-    ];
+    const [cards, setCards] = React.useState<any[]>([]);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        const loadData = async () => {
+            try {
+                const response = await fetch('/api/robotics-ai-stem-card');
+                const result = await response.json();
+                if (result.data) {
+                    setCards(result.data);
+                }
+            } catch (error) {
+                console.error("Error loading real proof cards:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadData();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="w-full py-24 flex justify-center items-center bg-white">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F48120]"></div>
+            </div>
+        );
+    }
+
+    if (!cards || cards.length === 0) return null;
 
     return (
         <section className="w-full py-10 md:py-20 lg:py-24 px-4 xs:px-6 sm:px-10 lg:px-20 bg-white">
@@ -39,7 +44,7 @@ const RealProof = () => {
                         {/* 1. Image Part */}
                         <div className="w-full aspect-[616/400] relative overflow-hidden bg-gray-100 flex items-center justify-center">
                             <img
-                                src={card.image}
+                                src={card.image || "/images/placeholder.svg"}
                                 alt={card.title}
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
@@ -66,7 +71,7 @@ const RealProof = () => {
                                 </p>
                             )}
                             <ul className="space-y-3 sm:space-y-4">
-                                {card.points.map((point, pIndex) => (
+                                {card.points.map((point: string, pIndex: number) => (
                                     <li key={pIndex} className="flex items-start gap-3 text-base md:text-[20px] font-medium text-[#353535] leading-snug">
                                         <div className="mt-1 flex-shrink-0 w-5 h-5 md:w-6 md:h-6 flex items-center justify-center rounded-full bg-[#fff4eb]">
                                             <span className="text-[#F48120] text-sm md:text-lg font-bold">›</span>
