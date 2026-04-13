@@ -20,11 +20,14 @@ export async function GET() {
         }
 
         // Get media URL handling both Strapi v4 response structures
-        const mediaUrl = itemData.heroimage?.data?.attributes?.url || itemData.heroimage?.url
+        // Prioritize hero_video, then fallback to heroimage
+        const videoUrl = itemData.hero_video?.data?.attributes?.url || itemData.hero_video?.url
+        const mediaUrl = videoUrl || itemData.heroimage?.data?.attributes?.url || itemData.heroimage?.url
 
         return NextResponse.json({
             data: {
-                heroimage: getStrapiMediaUrl(mediaUrl) || ""
+                heroimage: getStrapiMediaUrl(mediaUrl) || "",
+                heroVideo: getStrapiMediaUrl(videoUrl) || ""
             }
         }, {
             headers: {

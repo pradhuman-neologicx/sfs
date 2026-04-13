@@ -6,6 +6,7 @@ import { ensureHttpsImageUrl } from "@/lib/utils"
 
 export default function ErpHeroSection() {
   const [heroImage, setHeroImage] = useState<string | null>(null)
+  const [heroVideo, setHeroVideo] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -14,6 +15,9 @@ export default function ErpHeroSection() {
         const response = await fetch("/api/erp-hero-section")
         const json = await response.json()
 
+        if (json?.data?.heroVideo) {
+          setHeroVideo(json.data.heroVideo)
+        }
         if (json?.data?.heroimage) {
           setHeroImage(ensureHttpsImageUrl(json.data.heroimage))
         }
@@ -34,10 +38,19 @@ export default function ErpHeroSection() {
     >
       <div className="w-full mx-auto">
         <div className="relative w-full flex justify-center">
-          {/* Main Cover Image - Edge to Edge */}
+          {/* Main Media Container - Edge to Edge */}
           {isLoading ? (
             <div
               className="w-full bg-gray-200 animate-pulse h-[300px] sm:h-[450px] md:h-[600px] lg:h-[706px]"
+            />
+          ) : heroVideo ? (
+            <video
+              src={heroVideo}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="w-full object-cover h-[340px] sm:h-[450px] md:h-[600px] lg:h-[706px]"
             />
           ) : heroImage ? (
             <img
@@ -49,7 +62,7 @@ export default function ErpHeroSection() {
             <div
               className="w-full bg-gray-100 flex items-center justify-center text-gray-400 h-[300px] sm:h-[450px] md:h-[600px] lg:h-[706px]"
             >
-              No Hero Image found in Strapi
+              No Hero Media found in Strapi
             </div>
           )}
         </div>

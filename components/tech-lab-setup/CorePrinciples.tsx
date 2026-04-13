@@ -3,32 +3,68 @@ import React from 'react';
 
 const CorePrinciples = () => {
     const [selectedIdx, setSelectedIdx] = React.useState<number | null>(null);
-    const principles = [
+    const [principles, setPrinciples] = React.useState<any[]>([]);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        const loadData = async () => {
+            try {
+                const response = await fetch('/api/core-principles-section');
+                const result = await response.json();
+                if (result.data) {
+                    setPrinciples(result.data);
+                }
+            } catch (error) {
+                console.error("Error loading core principles:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadData();
+    }, []);
+
+    const defaultPrinciples = [
         {
             title: "Clarity &\nMeasurability",
-            description: "Learning outcomes are defined and tracked so students and teachers know what is being learned and how progress improves."
+            description: "Learning outcomes are defined and tracked so students and teachers know what is being learned and how progress improves.",
+            icon: "/images/Core Principles.svg"
         },
         {
             title: "Empowerment &\nOwnership",
-            description: "Teachers teach with structure and confidence. Students take responsibility for their learning."
+            description: "Teachers teach with structure and confidence. Students take responsibility for their learning.",
+            icon: "/images/Core Principles.svg"
         },
         {
             title: "Collaboration",
-            description: "Students, teachers, and schools work together through shared goals and feedback."
+            description: "Students, teachers, and schools work together through shared goals and feedback.",
+            icon: "/images/Core Principles.svg"
         },
         {
             title: "Inclusion &\nDifferentiation",
-            description: "The curriculum adapts to varied skill levels and learning styles."
+            description: "The curriculum adapts to varied skill levels and learning styles.",
+            icon: "/images/Core Principles.svg"
         },
         {
             title: "Flexibility",
-            description: "Programs evolve with feedback, technology, and school needs."
+            description: "Programs evolve with feedback, technology, and school needs.",
+            icon: "/images/Core Principles.svg"
         },
         {
             title: "Real-World\nRelevance",
-            description: "Projects connect learning to practical applications and real-world systems."
+            description: "Projects connect learning to practical applications and real-world systems.",
+            icon: "/images/Core Principles.svg"
         }
     ];
+
+    const displayPrinciples = principles.length > 0 ? principles : defaultPrinciples;
+
+    if (loading && principles.length === 0) {
+        return (
+            <div className="w-full py-24 flex justify-center items-center bg-[#fffcf7]">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F48120]"></div>
+            </div>
+        );
+    }
 
     return (
         <section className="w-full py-12 md:py-20 lg:py-24 px-4 sm:px-10 lg:px-20 bg-[#fffcf7]">
@@ -38,7 +74,7 @@ const CorePrinciples = () => {
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8 xl:gap-10">
-                    {principles.map((principle, index) => (
+                    {displayPrinciples.map((principle, index) => (
                         <div
                             key={index}
                             onClick={() => setSelectedIdx(index)}
@@ -53,7 +89,7 @@ const CorePrinciples = () => {
                                     : "bg-white border border-[#F4F0E5]"
                                     }`}>
                                     <img
-                                        src="/images/Core Principles.svg"
+                                        src={principle.icon || "/images/Core Principles.svg"}
                                         alt="Core Principle Icon"
                                         className={`w-6 h-6 md:w-8 md:h-8 object-contain transition-all duration-300 ${selectedIdx === index
                                             ? "brightness-0 invert"

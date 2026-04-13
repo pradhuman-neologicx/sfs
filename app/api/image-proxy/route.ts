@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
     // Decode the URL
     const decodedUrl = decodeURIComponent(imageUrl)
-    
+
     // Get base URL from environment
     const strapiBaseUrl = process.env.NEXT_PUBLIC_STRAPI_BASE_URL || "http://160.187.167.213"
     const baseUrl = strapiBaseUrl.replace(/\/+$/, "")
