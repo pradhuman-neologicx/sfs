@@ -114,10 +114,29 @@ const stepsData = [
 ];
 
 const HowWeDoIt = () => {
+    const [data, setData] = useState<any>(null);
     const [activeTab, setActiveTab] = useState(0);
+    const [loading, setLoading] = useState(true);
+
+    React.useEffect(() => {
+        const loadData = async () => {
+            try {
+                const response = await fetch('/api/how-we-do-it');
+                const result = await response.json();
+                if (result.data) {
+                    setData(result.data);
+                }
+            } catch (error) {
+                console.error("Error loading how we do it data:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadData();
+    }, []);
 
     const handleNext = () => {
-        if (activeTab < stepsData.length - 1) {
+        if (data?.steps && activeTab < data.steps.length - 1) {
             setActiveTab(activeTab + 1);
         }
     };
@@ -128,7 +147,19 @@ const HowWeDoIt = () => {
         }
     };
 
-    const activeData = stepsData[activeTab];
+    if (loading) {
+        return (
+            <div className="w-full py-24 flex justify-center items-center bg-white">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F48120]"></div>
+            </div>
+        );
+    }
+
+    if (!data || !data.steps || data.steps.length === 0) {
+        return null; // Or some empty state
+    }
+
+    const activeStep = data.steps[activeTab] || data.steps[0];
 
     return (
         <section className="w-full py-10 md:py-16 lg:py-20 xl:py-24 px-4 xs:px-6 sm:px-10 lg:px-20 2xl:px-32">
@@ -138,10 +169,10 @@ const HowWeDoIt = () => {
                 <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-8 md:mb-12 2xl:mb-16 gap-6 text-center md:text-left">
                     <div>
                         <h2 className="text-[28px] xs:text-[32px] md:text-[40px] lg:text-[48px] 2xl:text-[56px] font-bold text-[#353535] leading-tight mb-2">
-                            How We Do It
+                            {data.heading}
                         </h2>
                         <p className="text-[16px] md:text-[20px] 2xl:text-[24px] text-[#646464]">
-                            Our Collaborative Journey
+                            {data.description}
                         </p>
                     </div>
 
@@ -156,8 +187,8 @@ const HowWeDoIt = () => {
                         </button>
                         <button
                             onClick={handleNext}
-                            disabled={activeTab === stepsData.length - 1}
-                            className={`w-12 h-12 md:w-14 md:h-14 2xl:w-16 2xl:h-16 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-100 transition-all duration-300 ${activeTab === stepsData.length - 1 ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:scale-105 cursor-pointer'}`}
+                            disabled={activeTab === data.steps.length - 1}
+                            className={`w-12 h-12 md:w-14 md:h-14 2xl:w-16 2xl:h-16 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-100 transition-all duration-300 ${activeTab === data.steps.length - 1 ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:scale-105 cursor-pointer'}`}
                         >
                             <img src="/images/Righ.svg" alt="Next" className="w-5 h-5 md:w-6 md:h-6 2xl:w-7 2xl:h-7" />
                         </button>
@@ -166,7 +197,7 @@ const HowWeDoIt = () => {
 
                 {/* Part 2: Navigation Cards */}
                 <div className="flex flex-nowrap w-full bg-white shadow-sm rounded-lg overflow-x-auto overflow-y-hidden mb-8 2xl:mb-12 border border-gray-100 hide-scrollbar scroll-smooth">
-                    {stepsData.map((step, index) => {
+                    {data.steps.map((step: any, index: number) => {
                         const isActive = activeTab === index;
                         return (
                             <button
@@ -199,15 +230,15 @@ const HowWeDoIt = () => {
                     <div className="w-full flex justify-center items-center animate-fade-in">
                         <div className="relative z-10 w-full max-w-[1440px] aspect-[4/3] xs:aspect-video md:aspect-[16/10] lg:aspect-[16/7] xl:aspect-[16/6] 2xl:aspect-[16/5] min-h-[250px] md:min-h-[400px] flex items-center justify-center bg-[#F9FAFB] rounded-xl xs:rounded-2xl md:rounded-3xl border border-gray-100 overflow-hidden shadow-sm">
                             <img
-                                src={activeData.content.image}
-                                alt={activeData.title}
+                                src={activeStep.image}
+                                alt={activeStep.title}
                                 className="w-full h-full object-contain p-2 xs:p-4 md:p-10 lg:p-12 2xl:p-16"
                                 onError={(e) => {
                                     // Fallback if image doesn't exist
                                     const target = e.target as HTMLImageElement;
                                     target.style.display = 'none';
                                     target.parentElement!.className = "w-full aspect-video border-2 border-dashed border-gray-300 rounded-2xl flex items-center justify-center text-gray-400 bg-gray-50";
-                                    target.parentElement!.innerHTML = `Image for: ${activeData.title}`;
+                                    target.parentElement!.innerHTML = `Image for: ${activeStep.title}`;
                                 }}
                             />
                         </div>
