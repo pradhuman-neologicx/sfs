@@ -46,24 +46,24 @@ export default function UpgradeToSfsSection() {
 
     return (
         <section
-            className="w-full bg-[#F48120] flex flex-col items-center justify-start pt-12 sm:pt-16 md:pt-20 lg:pt-24 pb-24 sm:pb-32 md:pb-40 lg:pb-48 relative mb-32 sm:mb-48 md:mb-64 lg:mb-80 xl:mb-96"
+            className="w-full bg-[#F48120] flex flex-col items-center justify-start pt-16 sm:pt-20 md:pt-24 pb-48 sm:pb-56 md:pb-64 lg:pb-72 relative mb-40 sm:mb-64 md:mb-80 lg:mb-96"
             style={{ fontFamily: "'Inter', sans-serif" }}
         >
-            <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-                <h2 className="text-white text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-semibold leading-tight mb-4 md:mb-6">
+            <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-20 pb-16 sm:pb-24">
+                <h2 className="text-white text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-semibold leading-tight mb-6 md:mb-8">
                     {data.title}
                 </h2>
-                <p className="text-white text-base sm:text-lg md:text-xl lg:text-2xl font-normal leading-relaxed max-w-5xl mx-auto mb-8 md:mb-12">
+                <p className="text-white text-base sm:text-lg md:text-xl lg:text-2xl font-normal leading-relaxed max-w-5xl mx-auto mb-12 md:mb-16">
                     {data.description}
                 </p>
 
-                <div className="absolute left-0 right-0 w-full flex justify-center top-[99%] z-10">
-                    <div className="relative w-full max-w-[90%] md:max-w-[1280px]">
+                <div className="absolute left-0 right-0 w-full flex justify-center top-full sm:top-[98%] lg:top-[99%] z-10">
+                    <div className="relative w-[90%] sm:w-[85%] md:w-full max-w-[1280px]">
                         {data.section_image ? (
                             <img
                                 src={data.section_image}
                                 alt={data.title}
-                                className="w-full h-auto drop-shadow-xl relative z-10"
+                                className="w-full h-auto drop-shadow-2xl relative z-10"
                             />
                         ) : null}
                     </div>
