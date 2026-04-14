@@ -4,7 +4,7 @@ import Footer from "@/components/new-home/footer"
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
 
-const qs = "?populate[Ponits_section]=*&populate[Points_3_4][populate]=*&populate[Terms_points]=*&populate[ContactUs_Card][populate]=*";
+const qs = "?populate[Ponits_section]=*&populate[Points_3_4][populate][0]=*&populate[Points_3_4][populate][RefundPolicy_Card][populate]=*&populate[Terms_points]=*&populate[ContactUs_Card][populate]=*";
 
 export default function TermsAndConditions() {
     const [data, setData] = useState<any>(null);
@@ -42,26 +42,35 @@ export default function TermsAndConditions() {
     const renderPoints = (points: any[]) => {
         if (!points || !Array.isArray(points)) return null;
         return (
-            <ul className="space-y-3 list-none p-0">
-                {points.map((point: any, idx: number) => {
-                    // Extract text from Strapi rich text blocks (list/paragraph)
-                    let text = "";
-                    if (point.type === 'list') {
-                        text = point.children?.[0]?.children?.[0]?.text || "";
-                    } else if (point.type === 'paragraph') {
-                        text = point.children?.[0]?.text || "";
+            <div className="space-y-4">
+                {points.map((block: any, idx: number) => {
+                    if (block.type === 'list') {
+                        return (
+                            <ul key={idx} className="space-y-3 list-none p-0">
+                                {block.children?.map((item: any, i: number) => {
+                                    const text = item.children?.map((c: any) => c.text).join('') || "";
+                                    if (!text) return null;
+                                    return (
+                                        <li key={i} className="flex gap-3">
+                                            <span className="text-[#F48120] font-bold">•</span>
+                                            <span className="text-xs sm:text-sm md:text-sm">{text}</span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        );
+                    } else if (block.type === 'paragraph') {
+                        const text = block.children?.map((c: any) => c.text).join('') || "";
+                        if (!text) return null;
+                        return (
+                            <p key={idx} className="text-xs sm:text-sm md:text-sm leading-relaxed text-gray-600">
+                                {text}
+                            </p>
+                        );
                     }
-
-                    if (!text) return null;
-
-                    return (
-                        <li key={idx} className="flex gap-3">
-                            <span className="text-[#F48120] font-bold">•</span>
-                            <span className="text-xs sm:text-sm md:text-sm">{text}</span>
-                        </li>
-                    );
+                    return null;
                 })}
-            </ul>
+            </div>
         );
     };
 
@@ -72,7 +81,7 @@ export default function TermsAndConditions() {
         sections.push({
             id: item.Number,
             title: item.Heading,
-            content: <p className="text-xs sm:text-sm md:text-sm leading-relaxed text-gray-600">{item.Description}</p>
+            content: renderPoints(item.points)
         });
     });
 
@@ -86,8 +95,9 @@ export default function TermsAndConditions() {
                     {renderPoints(item.points)}
                     {item.RefundPolicy_Card && (
                         <div className="bg-[#231F20] text-white p-6 rounded-xl border-l-4 border-[#F48120] mt-6 shadow-lg">
-                            <p className="text-sm font-bold uppercase tracking-wider mb-2 text-[#F48120]">{item.RefundPolicy_Card.Title}</p>
-                            <p className="text-sm leading-relaxed opacity-90">{item.RefundPolicy_Card.Description}</p>
+                            <p className="text-sm font-bold uppercase tracking-wider mb-2 text-[#F48120]">{item.RefundPolicy_Card.Title || item.RefundPolicy_Card.title}</p>
+                            {/* Render either Policypoints or policypoints if they contain rich text blocks */}
+                            {renderPoints(item.RefundPolicy_Card.Policypoints || item.RefundPolicy_Card.policypoints)}
                         </div>
                     )}
                 </div>
@@ -97,11 +107,20 @@ export default function TermsAndConditions() {
 
     // Map Terms_points (05 - 15)
     data.Terms_points?.forEach((item: any) => {
-        let content: any = <p className="text-xs sm:text-sm md:text-sm leading-relaxed text-gray-600">{item.Description}</p>;
+        let content: any = renderPoints(item.points);
 
         // Special handling for Arbitration (13) if it contains the Seat/Language/Governing Law format
-        if (item.Number === "13" && item.Description.includes("Seat :")) {
-            const parts = item.Description.split("\n\n");
+        const extractText = (node: any): string => {
+            if (node.text) return node.text;
+            if (node.children) {
+                return node.children.map((child: any) => extractText(child)).join('');
+            }
+            return "";
+        };
+        const allText = item.points?.map((block: any) => extractText(block)).join('\n\n') || "";
+
+        if (item.Number === "13" && allText.includes("Seat :")) {
+            const parts = allText.split("\n\n");
             const mainText = parts[0];
             const meta: any = {};
             parts.forEach((p: string) => {
@@ -201,9 +220,13 @@ export default function TermsAndConditions() {
                                 </div>
                             </div>
                             <div className="bg-[#DDC28B]/10 p-5 sm:p-6 rounded-2xl border border-[#DDC28B]/20 ml-0 sm:ml-6 md:ml-7 mt-4 sm:mt-0">
-                                <p className="text-gray-700 leading-relaxed text-xs sm:text-sm md:text-sm">
-                                    {data.Detailed_description}
-                                </p>
+                                {Array.isArray(data.Detailed_description) ? (
+                                    renderPoints(data.Detailed_description)
+                                ) : (
+                                    <p className="text-gray-700 leading-relaxed text-xs sm:text-sm md:text-sm">
+                                        {data.Detailed_description}
+                                    </p>
+                                )}
                             </div>
                         </div>
 
