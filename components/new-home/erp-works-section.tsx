@@ -132,7 +132,7 @@ export default function ErpWorksSection() {
                                             const targetRole = getRoleFromTitle(card.title);
                                             return (
                                                 <Link
-                                                    href={`/ai-enabled-erp?role=${targetRole}#role-selection`}
+                                                    href={`/SchoolsOS?role=${targetRole}#role-selection`}
                                                     className={`flex items-center gap-2 font-semibold transition-all duration-300 ${isSelected
                                                         ? "justify-center text-white bg-white/10 backdrop-blur-md border border-white/30 rounded-xl shadow-lg hover:bg-white/20 w-[176px] h-[56px]"
                                                         : "text-[#F48120] hover:text-[#E67010]"

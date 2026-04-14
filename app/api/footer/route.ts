@@ -43,7 +43,7 @@ export async function GET() {
                             if (labelLower === "home") href = "/"
                             else if (labelLower === "about us") href = "/about-us"
                             else if (labelLower === "erp") href = "/erp"
-                            else if (labelLower === "ai enabled erp") href = "/ai-enabled-erp"
+                            else if (labelLower === "ai enabled erp" || labelLower === "schoolsos") href = "/SchoolsOS"
                             else if (labelLower === "robotics-ai-stem" || labelLower.includes("robotics")) href = "/robotics-ai-stem"
                             else if (labelLower === "tech lab setup") href = "/tech-lab-setup"
                             else if (labelLower === "services") href = "/resources"
