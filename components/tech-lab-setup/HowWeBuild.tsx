@@ -23,15 +23,20 @@ const HowWeBuild = () => {
     }, []);
 
     const defaultData = {
-        heading: "How We Build Meaningful Learning",
-        description: "The curriculum is designed for students, teachers, and the school together.",
-        detailText: "Students explore, apply, and build understanding through structured activities. Teachers receive guidance and support to deliver the program with clarity.\n\nSee how the program is implemented\n→\nAcademic Solutions"
+        Heading: "How We Build Meaningful Learning",
+        Description: "The curriculum is designed for students, teachers, and the school together.",
+        Detail_Text: "Students explore, apply, and build understanding through structured activities. Teachers receive guidance and support to deliver the program with clarity.\n\nSee how the program is implemented\n→\nAcademic Solutions"
     };
 
     const displayData = data || defaultData;
 
     // Helper to parse the detail text specifically for this component's structure
-    const parseDetailText = (text: string) => {
+    const parseDetailText = (text: string = "") => {
+        if (!text) return {
+            mainParagraph: "Students explore, apply, and build understanding through structured activities.",
+            linkPrefix: "See how the program is implemented",
+            linkSuffix: "Academic Solutions"
+        };
         const parts = text.split('\n').filter(p => p.trim() !== '');
         const mainParagraph = parts[0] || "";
         const linkPrefix = parts[1] || "See how the program is implemented";
@@ -39,7 +44,7 @@ const HowWeBuild = () => {
         return { mainParagraph, linkPrefix, linkSuffix };
     };
 
-    const parsed = parseDetailText(displayData.detailText);
+    const parsed = parseDetailText(displayData.Detail_Text || displayData.detailText || "");
 
     if (loading && !data) {
         return (
@@ -55,10 +60,10 @@ const HowWeBuild = () => {
                 {/* Left Side: Title and Description */}
                 <div className="flex flex-col text-center md:text-left">
                     <h2 className="text-[28px] xs:text-[32px] md:text-[42px] lg:text-[48px] xl:text-[52px] font-bold text-[#2d2d2d] leading-[1.2] mb-4 md:mb-6 tracking-tight whitespace-pre-line">
-                        {displayData.heading}
+                        {displayData.Heading || displayData.heading}
                     </h2>
                     <p className="text-[#646464] text-[15px] xs:text-base md:text-[18px] leading-relaxed">
-                        {displayData.description}
+                        {displayData.Description || displayData.description}
                     </p>
                 </div>
 

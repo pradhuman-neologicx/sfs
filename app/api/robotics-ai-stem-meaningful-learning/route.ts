@@ -1,30 +1,44 @@
 import { NextResponse } from 'next/server'
 import { fetchStrapi } from '@/lib/strapi'
+import qs from 'qs'
 
 export async function GET() {
     try {
-        const query = 'populate=*'
-        const endpoint = `/api/robotics-ai-stem-meaningful-learning?${query}`
+        // Explicit deep population to ensure nested components and media are fetched
+        const query = qs.stringify({
+            populate: {
+                Image: '*',
+                DetailedCard: {
+                    populate: {
+                        Icon: '*',
+                        Grade_Card: '*',
+                        Detail_data: '*'
+                    }
+                }
+            }
+        }, { encodeValuesOnly: true })
+
+        const endpoint = `/api/robotics-ai-stem-how-we-build-meaningful-learning?${query}`
         const json = await fetchStrapi(endpoint)
 
+        console.log('Strapi Response for Meaningful Learning:', JSON.stringify(json, null, 2))
+
         if (!json?.data) {
+            // Fallback to a simpler query if the complex one fails
+            const fallbackJson = await fetchStrapi(`/api/robotics-ai-stem-how-we-build-meaningful-learning?populate=*`)
+            if (fallbackJson?.data) {
+                const data = Array.isArray(fallbackJson.data) ? fallbackJson.data[0] : fallbackJson.data
+                return NextResponse.json({ data: data.attributes || data }, { status: 200 })
+            }
             return NextResponse.json({ data: null }, { status: 200 })
         }
 
-        const itemData = json.data.attributes || json.data
-
-        // Detail_Text is a markdown string. We can split it by double newlines if needed,
-        // but the component seems to expect a specific structure.
-        // Let's just return the raw text and parse it in the component if needed.
-
-        const responseData = {
-            heading: itemData.Heading_Text || "How We Build Meaningful Learning",
-            description: itemData.Description || "The curriculum is designed for students, teachers, and the school together.",
-            detailText: itemData.Detail_Text || ""
-        }
+        // Handle both collection type (array) and single type (object)
+        const data = Array.isArray(json.data) ? json.data[0] : json.data
+        const itemData = data.attributes || data
 
         return NextResponse.json({
-            data: responseData
+            data: itemData
         }, {
             headers: {
                 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
