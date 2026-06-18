@@ -6,6 +6,40 @@ import { useEffect, useState } from "react"
 
 const qs = "?populate[Introduction]=*&populate[DataCollected][populate]=*&populate[Point_section]=*&populate[Security_Controls][populate]=*&populate[Point_Section2]=*&populate[ContactUs_Card][populate]=*";
 
+const renderRichText = (blocks: any[]) => {
+    if (!blocks || !Array.isArray(blocks)) return null;
+    
+    return blocks.map((block, index) => {
+        if (block.type === 'paragraph') {
+            return (
+                <p key={index} className="mb-4">
+                    {block.children?.map((child: any, cIdx: number) => (
+                        <span key={cIdx} className={`${child.bold ? 'font-bold' : ''} ${child.italic ? 'italic' : ''} ${child.underline ? 'underline' : ''}`}>
+                            {child.text}
+                        </span>
+                    ))}
+                </p>
+            );
+        }
+        if (block.type === 'list') {
+            const ListTag = block.format === 'ordered' ? 'ol' : 'ul';
+            return (
+                <ListTag key={index} className={`pl-5 mb-4 space-y-2 ${block.format === 'ordered' ? 'list-decimal' : 'list-disc'}`}>
+                    {block.children?.map((item: any, iIdx: number) => (
+                        <li key={iIdx}>
+                            {item.children?.map((child: any, cIdx: number) => (
+                                <span key={cIdx} className={`${child.bold ? 'font-bold' : ''} ${child.italic ? 'italic' : ''} ${child.underline ? 'underline' : ''}`}>
+                                    {child.text}
+                                </span>
+                            ))}
+                        </li>
+                    ))}
+                </ListTag>
+            );
+        }
+        return null;
+    });
+};
 export default function PrivacyPolicy() {
     const [data, setData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
@@ -111,7 +145,18 @@ export default function PrivacyPolicy() {
             sections.push({
                 id: point.Number,
                 title: point.Heading,
-                content: point.Discription || point.Description
+                content: (
+                    <div className="space-y-4">
+                        {(point.Discription || point.Description) && (
+                            <p>{point.Discription || point.Description}</p>
+                        )}
+                        {point.Detailed && (
+                            <div className="mt-4">
+                                {renderRichText(point.Detailed)}
+                            </div>
+                        )}
+                    </div>
+                )
             });
         });
     }
