@@ -13,27 +13,28 @@ interface DeviceImage {
   id: string
   desktop: string
   mobile: string | string[] // Can be single image or array of images for auto-scroll
+  fullImage?: string
 }
 
 // Device images - matching 15 sidebar items
 // For mobile images with auto-scroll, use an array: mobile: ["/images/mobile1.png", "/images/mobile2.png"]
 // For single mobile image, use a string: mobile: "/images/mobile-res.png"
 const deviceImages: DeviceImage[] = [
-  { id: "device-1", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/desktop.png"] },
-  { id: "device-2", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"] },
-  { id: "device-3", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"] },
-  { id: "device-4", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png" },
-  { id: "device-5", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"] },
-  { id: "device-6", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"] },
-  { id: "device-7", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png" },
-  { id: "device-8", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"] },
-  { id: "device-9", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"] },
-  { id: "device-10", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png" },
-  { id: "device-11", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"] },
-  { id: "device-12", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"] },
-  { id: "device-13", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png" },
-  { id: "device-14", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"] },
-  { id: "device-15", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"] },
+  { id: "device-1", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/desktop.png"], fullImage: "/images/SchoolsOS in Action Section/1. Dashboard.svg" },
+  { id: "device-2", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/2. Student Attendance.svg" },
+  { id: "device-3", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/3. Course Progress.svg" },
+  { id: "device-4", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png", fullImage: "/images/SchoolsOS in Action Section/4. CircularMessages.svg" },
+  { id: "device-5", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/5. Poll.svg" },
+  { id: "device-6", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/6. Teacher Diary.svg" },
+  { id: "device-7", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png", fullImage: "/images/SchoolsOS in Action Section/7. Marks Entry in On Go.svg" },
+  { id: "device-8", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/8. Digital Report Cards .svg" },
+  { id: "device-9", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/9. Events holidays.svg" },
+  { id: "device-10", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png", fullImage: "/images/SchoolsOS in Action Section/10. Self Attendance Overview.svg" },
+  { id: "device-11", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/11. Leave Management.svg" },
+  { id: "device-12", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/12. Student Management.svg" },
+  { id: "device-13", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png", fullImage: "/images/SchoolsOS in Action Section/15. Time Tableings.svg" },
+  { id: "device-14", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/13. Transport bus Attendance.svg" },
+  { id: "device-15", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/14. Profile and settings.svg" },
 ]
 
 const sidebarItems: SidebarItem[] = [
@@ -111,6 +112,7 @@ function SidebarItemComponent({
     >
       <motion.button
         onClick={() => onItemClick(item.id, index)}
+        onMouseEnter={() => onItemClick(item.id, index)}
         className={`w-full lg:w-full text-left py-2 sm:py-2.5 md:py-3 px-3 lg:px-4 transition-all duration-300 text-sm sm:text-base md:text-[18px] lg:text-[18px] xl:text-[20px] font-semibold whitespace-normal lg:whitespace-normal overflow-visible ${isActive
           ? "text-[#F48120] bg-gradient-to-b from-[#F48120]/30 to-transparent rounded-t-2xl"
           : "text-gray-800 hover:text-[#F48120] hover:bg-gray-50"
@@ -191,6 +193,24 @@ function DeviceMockupComponent({
   }, [mobileImages.length, isActive])
 
   const currentMobileImage = mobileImages[currentMobileImageIndex]
+
+  if (device.fullImage) {
+    return (
+      <div className="flex justify-center items-center w-full mt-3">
+        <motion.div
+          className="flex justify-center items-center flex-shrink-0 w-full max-w-[900px]"
+          animate={{ opacity: targetOpacity }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+        >
+          <img
+            src={device.fullImage}
+            alt={`ERP View ${index + 1}`}
+            className="w-full h-auto object-contain"
+          />
+        </motion.div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-row gap-3 sm:gap-4 md:gap-3 lg:gap-4 xl:gap-3 mt-3 items-center lg:items-end xl:items-center justify-center">
@@ -1030,6 +1050,7 @@ export default function ErpPlatformInActionSection() {
                           )}
                           <motion.button
                             onClick={() => handleSidebarItemClick(item.id, index)}
+                            onMouseEnter={() => handleSidebarItemClick(item.id, index)}
                             className={`w-full h-full text-center py-3 sm:py-4 px-2 sm:px-3 transition-all duration-300 text-xs sm:text-sm font-semibold whitespace-normal break-words ${isActive
                               ? "text-[#F48120] bg-gradient-to-b from-[#F48120]/25 to-transparent rounded-t-2xl"
                               : "text-gray-800 hover:text-[#F48120] hover:bg-gray-50 border-b border-[#EBE3DD]"

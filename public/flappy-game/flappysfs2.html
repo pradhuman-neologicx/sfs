@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>Balloon Runner Game</title>
+
+  <style>
+    :root {
+      --game-max-width: 900px;
+
+      /* Character size knobs */
+      --player-size-desktop: 40px;
+      --player-size-mobile: 26px;
+      --player-size: var(--player-size-desktop);
+    }
+
+    @media (max-width: 768px) {
+      :root { --player-size: var(--player-size-mobile); }
+    }
+
+    body {
+      background: transparent;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 40px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+#game-container {
+  position: relative;
+  width: min(100%, var(--game-max-width));
+  aspect-ratio: 2906 / 632;  /* KEEP THIS */
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+    /* Mobile: make the game taller */
+@media (max-width: 768px) {
+  #game-container {
+    aspect-ratio: 3 / 1;   /* Mobile ratio */
+    max-height: 60vh;      /* prevents it from getting absurdly large */
+  }
+}
+
+    /* Scrolling background track (two copies of the same SVG) */
+    #bg-track{
+      position:absolute;
+      inset:0;
+      display:flex;
+      width:200%;
+      height:100%;
+      pointer-events:none;
+      will-change: transform;
+      z-index: 0;
+      transform: translate3d(0,0,0);
+    }
+    .bg-slice{
+      width:50%;
+      height:100%;
+      object-fit:cover;
+      flex:0 0 50%;
+      pointer-events:none;
+      user-select:none;
+      -webkit-user-drag:none;
+    }
+
+    #player {
+      position: absolute;
+      width: var(--player-size);
+      height: var(--player-size);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 3;
+    }
+    #player-lottie > div { width:100%; height:100%; }
+
+    /* HUD */
+    #hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      font-size: 14px;
+    }
+
+    #start-overlay,
+    #result-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.35);
+      z-index: 5;
+    }
+
+    #result-overlay { display:none; }
+
+    #start-button {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #start-button img { width:min(140px,30vw); }
+
+    #start-text { color:#fff; margin-top:10px; text-align:center; padding:0 16px; }
+
+    #result-message {
+      color:#fff;
+      font-size:28px;
+      margin-bottom:10px;
+      text-align: center;
+      line-height: 1.25;
+      padding: 0 16px;
+    }
+
+    #replay-button {
+      border:none;
+      padding:8px 18px;
+      border-radius:999px;
+      background:#f48120;
+      color:#fff;
+      font-weight:600;
+      cursor:pointer;
+      touch-action: manipulation;
+    }
+
+    .hitbox{position:absolute;pointer-events:none;z-index:2;}
+    .debug-spike{background:rgba(255,0,0,.25);outline:1px solid red;}
+  </style>
+</head>
+
+<body>
+  <div id="game-container">
+    <!-- SCROLLING STAGE -->
+    <div id="bg-track" aria-hidden="true">
+      <img class="bg-slice" src="stage.svg" alt="">
+      <img class="bg-slice" src="stage.svg" alt="">
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" aria-hidden="true">
+      <div class="hud-pill" id="score-pill">Score: 0</div>
+      <div class="hud-pill" id="best-pill">Best: 0</div>
+    </div>
+
+    <!-- PLAYER -->
+    <div id="player">
+      <div id="player-lottie"></div>
+    </div>
+
+    <!-- OVERLAYS -->
+    <div id="start-overlay">
+      <button id="start-button" type="button"><img src="Start.svg" alt="Start"></button>
+      <div id="start-text">Tap START to play. Tap anywhere to flap.</div>
+    </div>
+
+    <div id="result-overlay">
+      <div id="result-message"></div>
+      <button id="replay-button" type="button">Replay</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+
+      /* ---------------- CONFIG ---------------- */
+
+      const SPIKE_DEFS = [
+        { x:0.1170,y:-0.1995,width:0.0211,height:0.5860 },
+        { x:0.1413,y:-0.1995,width:0.0211,height:0.5860 },
+        { x:0.1639,y:-0.1995,width:0.0211,height:0.5860 },
+
+        { x:0.1834,y:0.7545,width:0.0211,height:0.2518 },
+        { x:0.2077,y:0.7545,width:0.0211,height:0.2518 },
+        { x:0.2303,y:0.7545,width:0.0211,height:0.2518 },
+
+        { x:0.4001,y:-0.0082,width:0.0211,height:0.2518 },
+        { x:0.4243,y:-0.0082,width:0.0211,height:0.2518 },
+        { x:0.4470,y:-0.0082,width:0.0211,height:0.2518 },
+
+        { x:0.5461,y:0.5801,width:0.0211,height:0.5860 },
+        { x:0.5704,y:0.5801,width:0.0211,height:0.5860 },
+        { x:0.5930,y:0.5801,width:0.0211,height:0.5860 },
+
+        { x:0.7401,y:0.4203,width:0.0211,height:0.5860 },
+        { x:0.8497,y:-0.0639,width:0.0211,height:0.5860 }
+      ];
+
+      const SHOW_DEBUG = false;
+
+let HITBOX_SHRINK_X = 0.006;
+let HITBOX_SHRINK_Y = 0.04;
+
+function updateHitboxShrink() {
+  const isMobile = window.innerWidth <= 768;
+
+  if (isMobile) {
+    HITBOX_SHRINK_X = 0.012;  // double horizontal shrink
+    HITBOX_SHRINK_Y = 0.08;   // double vertical shrink
+  } else {
+    HITBOX_SHRINK_X = 0.006;
+    HITBOX_SHRINK_Y = 0.04;
+  }
+}
+
+      /* ✅ slower + floatier (mobile-friendly) */
+      const GRAVITY = 450;
+      const JUMP_VELOCITY = -260;
+      const MAX_FALL_SPEED = 700;
+
+      const BASE_SCROLL_SPEED = 110;
+      const SPEED_RAMP = 0;
+
+      const SEGMENTS = 3;
+
+      /* ✅ obstacle-based scoring only */
+      const POINTS_PER_OBSTACLE = 1;
+
+      const GROUND_PADDING = 4;
+
+      /* ---------------------------------- */
+
+      const gameEl = document.getElementById('game-container');
+      const playerEl = document.getElementById('player');
+      const startOverlay = document.getElementById('start-overlay');
+      const resultOverlay = document.getElementById('result-overlay');
+      const resultMessage = document.getElementById('result-message');
+      const startButton = document.getElementById('start-button');
+      const replayButton = document.getElementById('replay-button');
+
+      const scorePill = document.getElementById('score-pill');
+      const bestPill = document.getElementById('best-pill');
+
+      const bgTrack = document.getElementById('bg-track');
+      let bgOffset = 0;
+
+      let PLAYER_SIZE = 40;
+      function updatePlayerSize(){
+        PLAYER_SIZE = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--player-size')) || 40;
+      }
+      updatePlayerSize();
+
+      const jumpAnim = lottie.loadAnimation({
+        container: document.getElementById('player-lottie'),
+        renderer:'svg',
+        loop:false,
+        autoplay:false,
+        path:'jump.json'
+      });
+
+      let jumpLastFrame = null;
+      jumpAnim.addEventListener('DOMLoaded', () => {
+        jumpLastFrame = jumpAnim.totalFrames - 1;
+        jumpAnim.goToAndStop(0, true);
+      });
+
+      /* ✅ unified input: Pointer Events (best cross-device) */
+      function onPress(el, fn){
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          fn(e);
+        }, { passive: false });
+      }
+
+      let state = 'ready';
+      let playerX = 0, playerY = 0, velY = 0;
+
+      let spikes = [];
+      let invincibleUntil = 0;
+      let lastT = null;
+
+      let score = 0;
+      let best = Number(localStorage.getItem('runner_best') || 0);
+
+      function setHUD(){
+        scorePill.textContent = `Score: ${Math.floor(score)}`;
+        bestPill.textContent = `Best: ${Math.floor(best)}`;
+      }
+      setHUD();
+
+      function getGroundY(){
+        const gh = gameEl.clientHeight;
+        return gh - (PLAYER_SIZE/2) - GROUND_PADDING;
+      }
+
+      function resetPlayer(){
+        const gw = gameEl.clientWidth;
+        playerX = gw * 0.10;
+        playerY = getGroundY();
+        velY = 0;
+        playerEl.style.left = playerX + 'px';
+        playerEl.style.top = playerY + 'px';
+      }
+
+      function playJumpAnim(){
+        if(jumpLastFrame == null) return;
+        jumpAnim.setDirection(-1);
+        jumpAnim.setSpeed(0.9);
+        jumpAnim.goToAndStop(jumpLastFrame, true);
+        jumpAnim.play();
+      }
+
+      /* ✅ flappy-style: tap anytime */
+      function jump(){
+        if(state !== 'running') return;
+        velY = JUMP_VELOCITY;
+        playJumpAnim();
+      }
+
+      function getStageCoverMetrics(){
+  // Your original stage SVG aspect (same as the old container aspect ratio)
+  const STAGE_W = 2906;
+  const STAGE_H = 632;
+
+  const cw = gameEl.clientWidth;
+  const ch = gameEl.clientHeight;
+
+  // scale used by "cover"
+  const scale = Math.max(cw / STAGE_W, ch / STAGE_H);
+
+  const viewW = STAGE_W * scale;
+  const viewH = STAGE_H * scale;
+
+  // offsets (can be negative when cropped)
+  const offX = (cw - viewW) / 2;
+  const offY = (ch - viewH) / 2;
+
+  return { cw, ch, viewW, viewH, offX, offY };
+}
+
+
+      
+
+      function getPlayerRect(){
+        return {
+          x: playerX - PLAYER_SIZE/2,
+          y: playerY - PLAYER_SIZE/2,
+          w: PLAYER_SIZE,
+          h: PLAYER_SIZE
+        };
+      }
+
+      function overlaps(a,b){
+        return !(a.x+a.w < b.x || a.x > b.x+b.w || a.y+a.h < b.y || a.y > b.y+b.h);
+      }
+
+      function clearSpikes(){
+        spikes.forEach(s => s.el.remove());
+        spikes = [];
+      }
+
+function createScrollingPattern(){
+  clearSpikes();
+
+  const { cw, ch, viewW, viewH, offX, offY } = getStageCoverMetrics();
+
+  // IMPORTANT:
+  // Your bg-track loops every 1 container width (cw),
+  // so each "segment" of hitboxes should also repeat every cw.
+  for(let seg = 0; seg < SEGMENTS; seg++){
+    const segOffset = seg * cw;
+
+    for(const d of SPIKE_DEFS){
+      const el = document.createElement('div');
+      el.className = 'hitbox' + (SHOW_DEBUG ? ' debug-spike' : '');
+      gameEl.appendChild(el);
+
+      // Map normalized SVG coords into the *covered* rendered stage space
+      const rawX = offX + (d.x * viewW) + segOffset;
+      const rawY = offY + (d.y * viewH);
+      const rawW = (d.width * viewW);
+      const rawH = (d.height * viewH);
+
+      // Shrink relative to rendered stage scale (NOT container size)
+      const x = rawX + HITBOX_SHRINK_X * viewW;
+      const y = rawY + HITBOX_SHRINK_Y * viewH;
+      const w = Math.max(0, rawW - 2 * HITBOX_SHRINK_X * viewW);
+      const h = Math.max(0, rawH - 2 * HITBOX_SHRINK_Y * viewH);
+
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.width = w + 'px';
+      el.style.height = h + 'px';
+
+      spikes.push({ x, y, w, h, el, passed:false });
+    }
+  }
+}
+
+      function getScrollSpeed(){
+        return BASE_SCROLL_SPEED + (Math.floor(score) * SPEED_RAMP / 100);
+      }
+
+      /* ✅ always handle ground/ceiling, only skip spikes while invincible */
+      function checkCollisions(){
+        const r = getPlayerRect();
+
+        // ceiling clamp
+        if (r.y < 0) {
+          playerY = PLAYER_SIZE / 2;
+          velY = 0;
+        }
+
+        // ground snap
+        const groundY = getGroundY();
+        if (playerY >= groundY) {
+          playerY = groundY;
+          velY = 0;
+        }
+
+        // only skip obstacle collision while invincible
+        if (performance.now() < invincibleUntil) return;
+
+        for (const s of spikes) {
+          if (overlaps(r, s)) return end();
+        }
+      }
+
+      function loop(t){
+        if(lastT == null) lastT = t;
+        const dt = Math.min(0.033, (t - lastT) / 1000); // ✅ clamp dt (mobile tab hiccups)
+        lastT = t;
+
+        if(state === 'running'){
+          const gw = gameEl.clientWidth;
+          const scroll = getScrollSpeed();
+
+          // player physics
+          velY += GRAVITY * dt;
+          if(velY > MAX_FALL_SPEED) velY = MAX_FALL_SPEED;
+          playerY += velY * dt;
+
+          // scroll background
+          bgOffset += scroll * dt;
+          if(bgOffset >= gw) bgOffset -= gw;
+          bgTrack.style.transform = `translate3d(${-bgOffset}px,0,0)`;
+
+          // move hitboxes
+          const wrapWidth = SEGMENTS * gw;
+          const playerRectLeft = (playerX - PLAYER_SIZE/2);
+
+          for(const s of spikes){
+            s.x -= scroll * dt;
+
+            // obstacle scoring: when it fully passes the player
+            if(!s.passed && (s.x + s.w) < playerRectLeft){
+              s.passed = true;
+              score += POINTS_PER_OBSTACLE;
+            }
+
+            if(s.x + s.w < 0){
+              s.x += wrapWidth;
+              s.passed = false;
+            }
+
+            s.el.style.left = s.x + 'px';
+          }
+
+          // apply player pos
+          playerEl.style.left = playerX + 'px';
+          playerEl.style.top = playerY + 'px';
+
+          checkCollisions();
+
+          if(score > best){
+            best = score;
+            localStorage.setItem('runner_best', String(Math.floor(best)));
+          }
+
+          setHUD();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      function start(){
+        state = 'running';
+        resultOverlay.style.display = 'none';
+        startOverlay.style.display = 'none';
+
+        score = 0;
+        best = Number(localStorage.getItem('runner_best') || 0);
+        setHUD();
+
+        bgOffset = 0;
+        bgTrack.style.transform = 'translate3d(0,0,0)';
+
+        createScrollingPattern();
+        resetPlayer();
+
+        lastT = null;
+        invincibleUntil = performance.now() + 600;
+      }
+
+      function end(){
+        if(state !== 'running') return;
+        state = 'dead';
+
+        const s = Math.floor(score);
+        const b = Math.floor(best);
+        resultMessage.innerHTML = `Game Over!<br/>Score: <b>${s}</b> · Best: <b>${b}</b>`;
+        resultOverlay.style.display = 'flex';
+      }
+
+      function reset(){
+        state = 'ready';
+        resetPlayer();
+        resultOverlay.style.display = 'none';
+        startOverlay.style.display = 'flex';
+
+        score = 0;
+        setHUD();
+
+        bgOffset = 0;
+        bgTrack.style.transform = 'translate3d(0,0,0)';
+
+        if(jumpLastFrame != null) jumpAnim.goToAndStop(0, true);
+      }
+
+      /* EVENTS */
+      onPress(startButton, (e) => { e.stopPropagation(); start(); });
+      onPress(replayButton, (e) => { e.stopPropagation(); reset(); });
+
+      // tap anywhere to jump (but not when overlays are up)
+      onPress(gameEl, () => {
+        if(state === 'running') jump();
+      });
+
+      // ✅ resize/orientation change robustness
+const handleResize = () => {
+  updatePlayerSize();
+  updateHitboxShrink();   // 👈 add this
+  createScrollingPattern();
+  resetPlayer();
+  setHUD();
+};
+
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('orientationchange', () => setTimeout(handleResize, 150));
+
+      /* INIT */
+      updatePlayerSize();
+      updateHitboxShrink();
+      createScrollingPattern();
+      resetPlayer();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

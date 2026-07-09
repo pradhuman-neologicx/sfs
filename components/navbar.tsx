@@ -78,7 +78,7 @@ export default function Navbar() {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 w-full bg-gradient-to-b from-white via-white via-60% to-transparent">
-      <div className="w-full pl-6 sm:pl-8 lg:pl-12 pr-4 sm:pr-6 lg:pr-8">
+      <div className="w-full pl-8 sm:pl-10 md:pl-12 lg:pl-20 xl:pl-24 pr-4 sm:pr-6 lg:pr-8 max-w-[1800px] mx-auto">
         <div className="flex justify-between items-start pt-3 h-16">
           {/* Logo */}
           {logoUrl ? (

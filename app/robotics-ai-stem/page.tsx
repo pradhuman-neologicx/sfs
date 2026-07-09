@@ -1,4 +1,4 @@
-import TechLabHero from "@/components/tech-lab-setup/TechLabHero"
+import NewTechLabHero from "@/components/tech-lab-setup/NewTechLabHero"
 import PartnerWithUs from "@/components/tech-lab-setup/PartnerWithUs"
 import HowWeBuild from "@/components/tech-lab-setup/HowWeBuild"
 import HowWeDoIt from "@/components/tech-lab-setup/HowWeDoIt"
@@ -15,8 +15,8 @@ import Footer from "@/components/new-home/footer"
 export default function TechLabSetupPage() {
     return (
         <main className="pt-20">
-            <TechLabHero />
-            <PartnerWithUs />
+            <NewTechLabHero />
+            {/* <PartnerWithUs />
             <HowWeBuild />
             <HowWeDoIt />
             <RealProof />
@@ -26,7 +26,7 @@ export default function TechLabSetupPage() {
             <CorePrinciples />
             <WhatToExpect />
             <GentleLearning />
-            <ReachUsSection />
+            <ReachUsSection /> */}
             <Footer />
         </main>
     )
