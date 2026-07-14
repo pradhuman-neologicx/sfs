@@ -62,6 +62,23 @@ const TechLabHero = () => {
                 />
             )}
 
+            {/* Overlay Text on top of the image */}
+            <div className="absolute inset-0 z-10 flex flex-col justify-start pt-8 md:pt-12 lg:pt-16 pointer-events-none overflow-hidden w-full">
+                <style>{`
+                    @keyframes scrollMarquee {
+                        0% { transform: translateX(0); }
+                        100% { transform: translateX(-50%); }
+                    }
+                `}</style>
+                <div className="flex whitespace-nowrap min-w-max" style={{ animation: 'scrollMarquee 30s linear infinite' }}>
+                    {[...Array(10)].map((_, i) => (
+                        <h1 key={i} className="inline-block text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-[#353535] px-4 md:px-8" style={{ fontFamily: "'Poppins', sans-serif" }}>
+                            Under <span className="text-[#F48120]">Assembly</span> &ndash; We're building something exciting for you. Please check back soon!
+                        </h1>
+                    ))}
+                </div>
+            </div>
+
             {/* Robotic Rectangle Overlay */}
             <div
                 className="absolute top-[280px] sm:top-[320px] md:top-[380px] lg:top-[450px] z-10 w-[95%] lg:w-[1286px] h-auto lg:h-[486px] rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.1)] transition-all duration-500 hover:shadow-[0_30px_60px_rgba(0,0,0,0.15)] flex items-center justify-center p-4 md:p-8 overflow-hidden"
