@@ -33,7 +33,7 @@ export default function ErpGetDemoSection() {
             className="w-full max-w-[1200px] mx-auto text-center"
           >
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-[#353535] leading-tight mb-4 sm:mb-6 md:mb-8 break-words">
-              Reach us for more
+              Reach Us For More
             </h2>
             <div className="space-y-3 sm:space-y-4 md:space-y-6">
               <p className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-[#353535] leading-relaxed font-normal break-words px-2 text-center" style={{ fontFamily: '"Inter", sans-serif', fontWeight: 400, letterSpacing: '0.1em', wordBreak: 'break-word', overflowWrap: 'break-word' }}>

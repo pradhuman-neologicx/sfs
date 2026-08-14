@@ -9,11 +9,11 @@ export default function ErpAiChatbotSection() {
   const [heading, setHeading] = useState("Meet SOFISTO, the versatile AI Chatbot")
   const [subheading, setSubheading] = useState("The SchoolsOS includes a built-in AI chatbot that assists teachers and admins in quickly getting answers like")
   const [featuresList, setFeaturesList] = useState([
-    "Student details",
+    "Student Details",
     "Timetable",
-    "Attendance summary",
-    "Exam marks",
-    "Transport information",
+    "Attendance Summary",
+    "Exam Marks",
+    "Transport Information",
   ])
   const [footerText, setFooterText] = useState("They don't need to search or open multiple screens; they simply ask in plain English.")
 
@@ -92,7 +92,7 @@ export default function ErpAiChatbotSection() {
               {featuresList.map((feature, index) => (
                 <div key={index} className="flex items-center">
                   <span
-                    className="text-base sm:text-lg md:text-xl lg:text-[24px] font-medium whitespace-nowrap text-white hover:text-[#F48120] transition-colors duration-300 cursor-pointer"
+                    className="text-base sm:text-lg md:text-xl lg:text-[24px] font-medium whitespace-nowrap text-white hover:text-[#F48120] transition-colors duration-300 cursor-pointer capitalize"
                   >
                     {feature}
                   </span>

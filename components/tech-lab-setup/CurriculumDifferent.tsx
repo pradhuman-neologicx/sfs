@@ -58,21 +58,21 @@ const CurriculumDifferent = () => {
                     </h2>
 
                     {paragraphs.map((paragraph: string, idx: number) => (
-                        <p key={idx} className="text-[#353535] text-[15px] md:text-[16px] lg:text-[18px] xl:text-[20px] font-normal leading-relaxed mb-3 md:mb-4 text-center md:text-left px-2 md:px-0">
+                        <p key={idx} className="text-[#353535] text-[15px] md:text-[16px] lg:text-[18px] xl:text-[20px] font-normal leading-normal mb-4 text-center md:text-left px-2 md:px-0">
                             {paragraph}
                         </p>
                     ))}
 
-                    <h3 className="text-[#111827] text-[16px] md:text-[18px] lg:text-[20px] xl:text-[22px] font-bold mb-4 text-center md:text-left">
+                    <h3 className="text-[#111827] text-[16px] md:text-[18px] lg:text-[20px] xl:text-[22px] font-bold mt-6 mb-3 text-center md:text-left">
                         {displayData.featureTitle}
                     </h3>
-                    <ul className="space-y-6">
+                    <ul className="space-y-3 md:space-y-4">
                         {displayData.features.map((item: string, idx: number) => (
                             <li key={idx} className="flex items-start gap-3">
                                 <div className="mt-1 flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-[#f48120] text-white">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                 </div>
-                                <span className="text-[#353535] font-medium text-[14px] md:text-[15px] lg:text-[16px] xl:text-[18px] leading-relaxed">{item}</span>
+                                <span className="text-[#353535] font-medium text-[14px] md:text-[15px] lg:text-[16px] xl:text-[18px] leading-normal">{item}</span>
                             </li>
                         ))}
                     </ul>

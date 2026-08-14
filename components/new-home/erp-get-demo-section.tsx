@@ -15,14 +15,19 @@ import {
 } from "@/components/ui/select"
 
 
-export default function ErpGetDemoSection() {
+interface ErpGetDemoSectionProps {
+  bgStyle?: React.CSSProperties;
+}
+
+export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = {}) {
+  const defaultBg = { background: 'linear-gradient(to bottom, #D9CBBA 0%, #FFFFFF 100%)' };
   return (
     <section className="relative w-full overflow-hidden">
       <div className="relative flex flex-col w-full mx-auto">
         {/* Top Section: Gradient Background - Contains text */}
         <div
-          className="w-full flex flex-col items-center justify-start px-4 sm:px-6 md:px-8 lg:px-10 xl:px-16 2xl:px-20 lg:pt-15 md:pt-12 sm:pt-10 pt-8"
-          style={{ background: 'linear-gradient(to bottom, #D9CBBA 0%, #FFFFFF 100%)' }}
+          className="w-full flex flex-col items-center justify-start px-4 sm:px-6 md:px-8 lg:px-10 xl:px-16 2xl:px-20 lg:pt-15 md:pt-12 sm:pt-10 pt-8 pb-8 sm:pb-10 md:pb-12"
+          style={bgStyle || defaultBg}
         >
           {/* Text Section */}
           <motion.div
@@ -32,10 +37,10 @@ export default function ErpGetDemoSection() {
             transition={{ duration: 0.6 }}
             className="w-full max-w-[1200px] mx-auto text-center"
           >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-[#353535] leading-tight mb-4 sm:mb-6 md:mb-8 break-words">
-              Reach us for more
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-[#353535] leading-tight break-words">
+              Reach Us For More
             </h2>
-            <div className="space-y-3 sm:space-y-4 md:space-y-6">
+            <div>
               <p className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-[#353535] leading-relaxed font-normal break-words px-2 text-center" style={{ fontFamily: '"Inter", sans-serif', fontWeight: 400, letterSpacing: '0.1em', wordBreak: 'break-word', overflowWrap: 'break-word' }}>
                 Submit an enquiry and our team will get in touch
               </p>
@@ -59,7 +64,7 @@ export default function ErpGetDemoSection() {
             {/* Form Card with Bottom Fade (No Border, No Shadow) */}
             <div
               className="rounded-2xl sm:rounded-3xl md:rounded-4xl p-4 sm:p-6 md:p-8 lg:p-10 xl:p-12 relative overflow-hidden"
-              style={{ background: 'linear-gradient(to bottom, #D9CBBA 0%, #FFFFFF 100%)' }}
+              style={defaultBg}
             >
               <div className="w-full">
                 {/* Form Fields */}

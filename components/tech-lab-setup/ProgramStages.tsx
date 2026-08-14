@@ -56,7 +56,7 @@ const ProgramStages = () => {
 
                 if (isHeading) {
                     return (
-                        <h4 key={idx} className={`${listHeadingColor} font-semibold text-[15px] md:text-[13px] lg:text-[14px] xl:text-[16px] mb-4`}>
+                        <h4 key={idx} className={`${listHeadingColor} font-semibold text-[15px] md:text-[13px] lg:text-[14px] xl:text-[16px] mb-4 text-center`}>
                             {text}
                         </h4>
                     );
@@ -85,12 +85,12 @@ const ProgramStages = () => {
     return (
         <section className="w-full py-6 md:py-10 lg:py-14 px-4 sm:px-10 lg:px-12 xl:px-20 bg-transparent flex justify-center relative z-20 -mt-12 md:-mt-32 lg:-mt-56">
             <div className="relative w-full max-w-[1440px] bg-white/5 backdrop-blur-xl py-4 px-8 md:py-6 md:px-12 lg:py-8 lg:px-16 rounded-[48px] border border-white/5">
-                <div className="relative w-full max-w-[1278px] mx-auto bg-[#fffcf7]/90 backdrop-blur-md flex flex-col md:flex-row gap-12 md:gap-3 lg:gap-4 xl:gap-8 rounded-[32px] shadow-[0_4px_30px_rgba(0,0,0,0.05)] border border-[#fdf9f0]">
+                <div className="relative w-full max-w-[1278px] mx-auto bg-[#fffcf7]/90 backdrop-blur-md flex flex-col md:flex-row gap-12 md:gap-0 rounded-[32px] shadow-[0_4px_30px_rgba(0,0,0,0.05)] border border-[#fdf9f0]">
 
                     {cards.map((card: any, index: number) => {
                         const isDark = index === 1; // Middle card (Design) is dark in the design
                         const bgColor = isDark
-                            ? "bg-[#333333]/95 backdrop-blur-sm rounded-[32px] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.3)] mt-0 md:-mt-8 lg:-mt-12 xl:-mt-24"
+                            ? "bg-[#333333]/95 backdrop-blur-sm rounded-[32px] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.3)] mt-0"
                             : "bg-[#fffcf7] rounded-[32px]";
                         const textColor = isDark ? "text-white" : "text-[#111827]";
                         const subTextColor = isDark ? "text-[#cccccc]" : "text-[#646464]";
@@ -107,7 +107,7 @@ const ProgramStages = () => {
                             (index === 0 ? "/images/Discover Card.svg" : (index === 1 ? "/images/Design CARD.svg" : "/images/Develope Card.svg"));
 
                         return (
-                            <div key={card.id || index} className={`flex-1 flex flex-col p-5 md:p-3 lg:p-4 xl:p-8 min-w-0 relative ${bgColor}`}>
+                            <div key={card.id || index} className={`flex-1 flex flex-col p-5 md:p-3 lg:p-4 xl:p-8 min-w-0 relative ${bgColor} transition-transform duration-300 hover:-translate-y-2 hover:z-30`}>
                                 <div className="flex justify-center mb-6 relative z-10">
                                     <img
                                         src={iconUrl}
@@ -133,7 +133,7 @@ const ProgramStages = () => {
                                     </div>
                                 )}
 
-                                <p className={`${isDark ? 'text-[#cccccc]' : 'text-[#353535]'} text-[14px] md:text-[12px] lg:text-[13px] xl:text-[15px] leading-relaxed mb-6 relative z-10`}>
+                                <p className={`${isDark ? 'text-[#cccccc]' : 'text-[#353535]'} text-[14px] md:text-[12px] lg:text-[13px] xl:text-[15px] leading-relaxed mb-6 relative z-10 text-center`}>
                                     {cardDescriptionTwo}
                                 </p>
 

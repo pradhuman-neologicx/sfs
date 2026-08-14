@@ -44,15 +44,15 @@ const sidebarItems: SidebarItem[] = [
   { id: "circular", label: "Circular/Messages" },
   { id: "poll", label: "Poll" },
   { id: "diary", label: "Teacher Diary" },
-  { id: "marks", label: "Marks Entry in On Go" },
+  { id: "marks", label: "Marks Entry On-The-Go" },
   { id: "report-cards", label: "Digital Report Cards" },
-  { id: "events", label: "Events/holidays" },
+  { id: "events", label: "Events/Holidays" },
   { id: "self-attendance", label: "Self Attendance Overview" },
   { id: "leave-management", label: "Leave Management" },
   { id: "student-management", label: "Student Management" },
   { id: "time-table", label: "Time Table" },
-  { id: "transport-attendance", label: "Transport bus Attendance" },
-  { id: "profile-settings", label: "Profile and settings" },
+  { id: "transport-attendance", label: "Transport Bus Attendance" },
+  { id: "profile-settings", label: "Profile and Settings" },
 ]
 
 interface SidebarItemComponentProps {

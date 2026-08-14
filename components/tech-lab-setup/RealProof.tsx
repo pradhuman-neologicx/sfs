@@ -83,8 +83,8 @@ const RealProof = () => {
                         </div>
 
                         {/* 4. Footer Part */}
-                        <div className="px-5 md:px-10 py-6 md:py-10 border-t border-[#f7f7f7] bg-[#fdfdfd]/50">
-                            <p className="text-[13px] sm:text-sm md:text-[16px] text-[#646464] leading-relaxed">
+                        <div className="px-5 md:px-10 py-6 md:py-10 border-t border-[#f7f7f7] bg-[#fdfdfd]/50 flex items-center min-h-[110px] md:min-h-[140px]">
+                            <p className="text-[13px] sm:text-sm md:text-[16px] text-[#646464] leading-relaxed w-full">
                                 {card.footer}
                             </p>
                         </div>
