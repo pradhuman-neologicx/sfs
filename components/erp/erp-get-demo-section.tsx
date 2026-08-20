@@ -1,10 +1,10 @@
 "use client"
 
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -14,15 +14,61 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
+interface ErpGetDemoSectionProps {
+  bgStyle?: React.CSSProperties;
+}
 
-export default function ErpGetDemoSection() {
+export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = {}) {
+  const defaultBg = { background: 'linear-gradient(to bottom, #D9CBBA 0%, #FFFFFF 100%)' };
+  
+  const [pageData, setPageData] = useState<any>(null);
+  const [formData, setFormData] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+      const fetchContactData = async () => {
+          try {
+              const response = await fetch('https://strapi.schoolforschools.ai/api/contact-us-pages?populate[Form][populate][FormField][populate]=*');
+              const result = await response.json();
+              if (result.data && result.data.length > 0) {
+                  const data = result.data[0];
+                  setPageData(data);
+                  
+                  const initialData: Record<string, string> = {};
+                  data.Form?.FormField?.forEach((field: any) => {
+                      const nameAttr = field.Label.toLowerCase().replace(/[^a-z0-9]/g, "");
+                      initialData[nameAttr] = "";
+                  });
+                  setFormData(initialData);
+              }
+          } catch (error) {
+              console.error("Failed to fetch contact us data:", error);
+          }
+      };
+
+      fetchContactData();
+  }, []);
+
+  const handleChange = (
+      e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+      setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      console.log(formData);
+      // Handle form submission logic here
+  };
+
+  if (!pageData) return null;
+
   return (
     <section className="relative w-full overflow-hidden">
       <div className="relative flex flex-col w-full mx-auto">
         {/* Top Section: Gradient Background - Contains text */}
         <div
-          className="w-full flex flex-col items-center justify-start px-4 sm:px-6 md:px-8 lg:px-10 xl:px-16 2xl:px-20 lg:pt-15 md:pt-12 sm:pt-10 pt-8"
-          style={{ background: 'linear-gradient(to bottom, #D9CBBA 0%, #FFFFFF 100%)' }}
+          className="w-full flex flex-col items-center justify-start px-4 sm:px-6 md:px-8 lg:px-10 xl:px-16 2xl:px-20 lg:pt-15 md:pt-12 sm:pt-10 pt-8 pb-8 sm:pb-10 md:pb-12"
+          style={bgStyle || defaultBg}
         >
           {/* Text Section */}
           <motion.div
@@ -32,13 +78,22 @@ export default function ErpGetDemoSection() {
             transition={{ duration: 0.6 }}
             className="w-full max-w-[1200px] mx-auto text-center"
           >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-[#353535] leading-tight mb-4 sm:mb-6 md:mb-8 break-words">
-              Reach Us For More
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-[#353535] leading-tight break-words">
+              {pageData.Heading}
             </h2>
-            <div className="space-y-3 sm:space-y-4 md:space-y-6">
-              <p className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-[#353535] leading-relaxed font-normal break-words px-2 text-center" style={{ fontFamily: '"Inter", sans-serif', fontWeight: 400, letterSpacing: '0.1em', wordBreak: 'break-word', overflowWrap: 'break-word' }}>
-                Submit an enquiry and our team will get in touch
-              </p>
+            <div className="mt-4">
+                {pageData.Description?.map((block: any, idx: number) => {
+                    if (block.type === 'paragraph') {
+                        const text = block.children?.map((c: any) => c.text).join('') || "";
+                        if (!text) return null;
+                        return (
+                            <p key={idx} className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-[#353535] leading-relaxed font-normal break-words px-2 text-center" style={{ fontFamily: '"Inter", sans-serif', fontWeight: 400, letterSpacing: '0.1em', wordBreak: 'break-word', overflowWrap: 'break-word' }}>
+                                {text}
+                            </p>
+                        );
+                    }
+                    return null;
+                })}
             </div>
           </motion.div>
         </div>
@@ -59,90 +114,58 @@ export default function ErpGetDemoSection() {
             {/* Form Card with Bottom Fade (No Border, No Shadow) */}
             <div
               className="rounded-2xl sm:rounded-3xl md:rounded-4xl p-4 sm:p-6 md:p-8 lg:p-10 xl:p-12 relative overflow-hidden"
-              style={{ background: 'linear-gradient(to bottom, #D9CBBA 0%, #FFFFFF 100%)' }}
+              style={defaultBg}
             >
               <div className="w-full">
                 {/* Form Fields */}
-                <form className="space-y-6">
-                  {/* First Row: Name and Institution Name */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
-                    <div className="space-y-2">
-                      <Label htmlFor="name" className="text-base font-normal text-gray-700">Name</Label>
-                      <Input
-                        id="name"
-                        type="text"
-                        placeholder="Name"
-                        className="h-[56px] w-full bg-white border border-gray-200 text-base placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-[#F48120]"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="institution" className="text-base font-normal text-gray-700">Institution Name</Label>
-                      <Input
-                        id="institution"
-                        type="text"
-                        placeholder="Institution name"
-                        className="h-[56px] w-full bg-white border border-gray-200 text-base placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-[#F48120]"
-                      />
-                    </div>
-                  </div>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 sm:gap-x-8 gap-y-6 sm:gap-y-8">
+                    {pageData.Form?.FormField?.map((field: any) => {
+                        const isTextarea = field.Type === 'textarea';
+                        const WrapperClass = isTextarea ? "sm:col-span-2" : "";
+                        const nameAttr = field.Label.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-                  {/* Second Row: Designation and Interest */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
-                    <div className="space-y-2">
-                      <Label htmlFor="designation" className="text-base font-normal text-gray-700">Designation</Label>
-                      <Input
-                        id="designation"
-                        type="text"
-                        placeholder="Type"
-                        className="h-[56px] w-full bg-white border border-gray-200 text-base placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-[#F48120]"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="interest" className="text-base font-normal text-gray-700">I'm interested in</Label>
-                      <Select>
-                        <SelectTrigger className="!h-[56px] w-full bg-white border border-gray-200 text-base font-normal data-[placeholder]:text-gray-400 focus:ring-2 focus:ring-[#F48120]">
-                          <SelectValue placeholder="Select" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="stem-labs">Robotics-AI-STEM</SelectItem>
-                          <SelectItem value="sfs-erp">The SchoolsOS</SelectItem>
-                          <SelectItem value="not-sure">Not sure yet</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  {/* Third Row: Official Email and Phone No */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
-                    <div className="space-y-2">
-                      <Label htmlFor="email" className="text-base font-normal text-gray-700">Official Email</Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="Email"
-                        className="h-[56px] w-full bg-white border border-gray-200 text-base placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-[#F48120]"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="phone" className="text-base font-normal text-gray-700">Phone No</Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="+91"
-                        className="h-[56px] w-full bg-white border border-gray-200 text-base placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-[#F48120]"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Fourth Row: Message */}
-                  <div className="space-y-2">
-                    <Label htmlFor="message" className="text-base font-normal text-gray-700">Message</Label>
-                    <Textarea
-                      id="message"
-                      placeholder="Write your message here..."
-                      rows={5}
-                      className="bg-white border border-gray-200 w-full text-base placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-[#F48120] resize-none rounded-xl p-4 min-h-[150px]"
-                    />
+                        return (
+                            <div key={field.id} className={`space-y-2 ${WrapperClass}`}>
+                                <Label htmlFor={nameAttr} className="text-base font-normal text-gray-700">{field.Label}</Label>
+                                
+                                {field.Type === 'select' || field.Type === 'enumeration' ? (
+                                    <Select onValueChange={(val) => setFormData({ ...formData, [nameAttr]: val })} value={formData[nameAttr] || ""}>
+                                        <SelectTrigger id={nameAttr} className="!h-[56px] w-full bg-white border border-gray-200 text-base font-normal data-[placeholder]:text-gray-400 focus:ring-2 focus:ring-[#F48120]">
+                                            <SelectValue placeholder={field.Placeholder} />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {field.Options?.map((opt: any) => (
+                                                <SelectItem key={opt.id} value={opt.Value}>
+                                                    {opt.Label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                ) : isTextarea ? (
+                                    <Textarea
+                                        id={nameAttr}
+                                        name={nameAttr}
+                                        value={formData[nameAttr] || ""}
+                                        onChange={handleChange}
+                                        placeholder={field.Placeholder}
+                                        rows={5}
+                                        className="bg-white border border-gray-200 w-full text-base placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-[#F48120] resize-none rounded-xl p-4 min-h-[150px]"
+                                    />
+                                ) : (
+                                    <Input
+                                        id={nameAttr}
+                                        type={field.Type}
+                                        name={nameAttr}
+                                        value={formData[nameAttr] || ""}
+                                        onChange={handleChange}
+                                        placeholder={field.Placeholder}
+                                        className="h-[56px] w-full bg-white border border-gray-200 text-base placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-[#F48120]"
+                                    />
+                                )}
+                            </div>
+                        );
+                    })}
                   </div>
 
                   {/* Submit Button */}

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Menu, X, Search } from "lucide-react"
+import { Menu, X, Search, ChevronDown } from "lucide-react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 
 const navItems = [
@@ -117,31 +117,34 @@ export default function Navbar() {
             {navItems.map((item) => {
               const isActive = pathname === item.href || (item.subItems?.some(sub => pathname === sub.href))
               return (
-                <div key={item.label} className="relative group py-4">
-                  <Link
-                    href={item.href}
-                    className={`text-sm font-medium transition-colors duration-200 whitespace-nowrap ${isActive ? "text-[#F48120]" : "text-[#353535] group-hover:text-[#F48120]"
-                      }`}
-                  >
-                    {item.label}
-                  </Link>
-                  {item.subItems && (
-                    <div className="absolute left-1/2 -translate-x-1/2 top-full pt-1 hidden group-hover:block min-w-[160px] z-50">
-                      <div className="relative bg-[#F48120] rounded-md shadow-xl overflow-hidden border border-[#F48120] mt-1">
-                        {/* Upward pointing arrow */}
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-b-[6px] border-b-[#F48120]"></div>
-                        {item.subItems.map((subItem) => (
-                          <Link
-                            key={subItem.label}
-                            href={subItem.href}
-                            className="block px-4 py-2.5 text-sm text-center font-medium text-white hover:bg-white hover:text-[#F48120] transition-colors"
-                          >
-                            {subItem.label}
-                          </Link>
-                        ))}
+                <div key={item.label} className="group py-4">
+                  <div className="relative flex items-center gap-1 cursor-pointer">
+                    <Link
+                      href={item.href}
+                      className={`text-sm font-medium transition-colors duration-200 whitespace-nowrap ${isActive ? "text-[#F48120]" : "text-[#353535] group-hover:text-[#F48120]"
+                        }`}
+                    >
+                      {item.label}
+                    </Link>
+                    {item.subItems && (
+                      <ChevronDown className={`w-4 h-4 transition-transform duration-200 group-hover:rotate-180 ${isActive ? "text-[#F48120]" : "text-[#353535] group-hover:text-[#F48120]"}`} />
+                    )}
+                    {item.subItems && (
+                      <div className="absolute -left-2 top-full hidden group-hover:block w-max z-50">
+                        <div className="bg-white rounded-b-md shadow-lg border border-gray-100 overflow-hidden">
+                          {item.subItems.map((subItem) => (
+                            <Link
+                              key={subItem.label}
+                              href={subItem.href}
+                              className="block px-2 py-1.5 text-sm text-left font-medium text-[#353535] hover:bg-orange-50 hover:text-[#F48120] transition-colors"
+                            >
+                              {subItem.label}
+                            </Link>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               )
             })}

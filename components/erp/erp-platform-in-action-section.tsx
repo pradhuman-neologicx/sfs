@@ -16,44 +16,6 @@ interface DeviceImage {
   fullImage?: string
 }
 
-// Device images - matching 15 sidebar items
-// For mobile images with auto-scroll, use an array: mobile: ["/images/mobile1.png", "/images/mobile2.png"]
-// For single mobile image, use a string: mobile: "/images/mobile-res.png"
-const deviceImages: DeviceImage[] = [
-  { id: "device-1", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/desktop.png"], fullImage: "/images/SchoolsOS in Action Section/1. Dashboard.svg" },
-  { id: "device-2", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/2. Student Attendance.svg" },
-  { id: "device-3", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/3. Course Progress.svg" },
-  { id: "device-4", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png", fullImage: "/images/SchoolsOS in Action Section/4. CircularMessages.svg" },
-  { id: "device-5", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/5. Poll.svg" },
-  { id: "device-6", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/6. Teacher Diary.svg" },
-  { id: "device-7", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png", fullImage: "/images/SchoolsOS in Action Section/7. Marks Entry in On Go.svg" },
-  { id: "device-8", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/8. Digital Report Cards .svg" },
-  { id: "device-9", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/9. Events holidays.svg" },
-  { id: "device-10", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png", fullImage: "/images/SchoolsOS in Action Section/10. Self Attendance Overview.svg" },
-  { id: "device-11", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/11. Leave Management.svg" },
-  { id: "device-12", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/12. Student Management.svg" },
-  { id: "device-13", desktop: "/images/desktop.png", mobile: "/images/mobile-res.png", fullImage: "/images/SchoolsOS in Action Section/15. Time Tableings.svg" },
-  { id: "device-14", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/13. Transport bus Attendance.svg" },
-  { id: "device-15", desktop: "/images/desktop.png", mobile: ["/images/mobile-res.png", "/images/mobile-res.png", "/images/mobile-res.png"], fullImage: "/images/SchoolsOS in Action Section/14. Profile and settings.svg" },
-]
-
-const sidebarItems: SidebarItem[] = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "attendance", label: "Student Attendance" },
-  { id: "course-progress", label: "Course Progress" },
-  { id: "circular", label: "Circular/Messages" },
-  { id: "poll", label: "Poll" },
-  { id: "diary", label: "Teacher Diary" },
-  { id: "marks", label: "Marks Entry On-The-Go" },
-  { id: "report-cards", label: "Digital Report Cards" },
-  { id: "events", label: "Events/Holidays" },
-  { id: "self-attendance", label: "Self Attendance Overview" },
-  { id: "leave-management", label: "Leave Management" },
-  { id: "student-management", label: "Student Management" },
-  { id: "time-table", label: "Time Table" },
-  { id: "transport-attendance", label: "Transport Bus Attendance" },
-  { id: "profile-settings", label: "Profile and Settings" },
-]
 
 interface SidebarItemComponentProps {
   item: SidebarItem
@@ -345,44 +307,51 @@ function DeviceMockupComponent({
 }
 
 export default function ErpPlatformInActionSection() {
-  const [activeItem, setActiveItem] = useState("dashboard")
-  const [devices, setDevices] = useState<DeviceImage[]>(deviceImages)
+  const [sidebarItems, setSidebarItems] = useState<SidebarItem[]>([])
+  const [heading, setHeading] = useState("")
+  const [description, setDescription] = useState("")
+  const [activeItem, setActiveItem] = useState("")
+  const [devices, setDevices] = useState<DeviceImage[]>([])
   const [lastTwoVisibleIndices, setLastTwoVisibleIndices] = useState<number[]>([])
 
   useEffect(() => {
     const fetchPlatformActionImages = async () => {
       try {
-        const json = await fetchStrapi("/api/erp-sec9s?populate=*")
+        const response = await fetch("https://strapi.schoolforschools.ai/api/schools-os-schools-os-in-actions?populate[SchoolsOSinAction][populate]=*")
+        const json = await response.json()
 
         if (json?.data && json.data.length > 0) {
-          setDevices(prev => {
-            const newDevices = [...prev]
+          const content = json.data[0];
+          
+          if (content.Heading) setHeading(content.Heading);
+          
+          if (content.Description && content.Description.length > 0) {
+             const descText = content.Description.map((p: any) => p.children.map((c: any) => c.text).join("")).join("\n");
+             setDescription(descText);
+          }
 
-            const sortedData = [...json.data].sort((a: any, b: any) => a.id - b.id)
-
-            sortedData.forEach((item: any, index: number) => {
-              if (index < newDevices.length) {
-                const desktopUrl = item.sxdx?.[0]?.url
-                  ? getStrapiMediaUrl(item.sxdx[0].url)
-                  : newDevices[index].desktop
-
-                const mobileUrls = item.sxpx && item.sxpx.length > 0
-                  ? item.sxpx.map((img: any) => getStrapiMediaUrl(img.url))
-                  : newDevices[index].mobile
-
-                newDevices[index] = {
-                  ...newDevices[index],
-                  desktop: desktopUrl,
-                  mobile: mobileUrls
-                }
-              }
-            })
-
-            return newDevices
-          })
+          if (content.SchoolsOSinAction && content.SchoolsOSinAction.length > 0) {
+            const newSidebarItems = content.SchoolsOSinAction.map((item: any, index: number) => ({
+               id: `device-${index + 1}`,
+               label: item.Title
+            }));
+            
+            const newDevices = content.SchoolsOSinAction.map((item: any, index: number) => ({
+               id: `device-${index + 1}`,
+               desktop: "/images/desktop.png",
+               mobile: "/images/mobile-res.png",
+               fullImage: item.Image?.url ? `https://strapi.schoolforschools.ai${item.Image.url}` : undefined
+            }));
+            
+            setSidebarItems(newSidebarItems);
+            setDevices(newDevices);
+            if (newSidebarItems.length > 0) {
+              setActiveItem(newSidebarItems[0].id);
+            }
+          }
         }
       } catch (error) {
-        console.error("Failed to fetch platform action images:", error)
+        console.error("Failed to fetch platform action data:", error)
       }
     }
     fetchPlatformActionImages()
@@ -424,7 +393,7 @@ export default function ErpPlatformInActionSection() {
   const activeIndex = useTransform(
     scrollYProgress,
     [0, 1],
-    [0, sidebarItems.length - 1]
+    [0, Math.max(0, sidebarItems.length - 1)]
   )
 
   // Sidebar scroll progress - starts when sidebar comes into view
@@ -438,6 +407,7 @@ export default function ErpPlatformInActionSection() {
     if (!isInView) return
 
     const unsubscribe = activeIndex.on("change", (latest) => {
+      if (sidebarItems.length === 0) return;
       const index = Math.min(
         Math.max(0, Math.round(latest)),
         sidebarItems.length - 1
@@ -940,6 +910,10 @@ export default function ErpPlatformInActionSection() {
     }
   }, [isMobile])
 
+  if (sidebarItems.length === 0 || devices.length === 0) {
+    return <section ref={sectionRef} className="w-full min-h-[500px] animate-pulse bg-gray-50" />;
+  }
+
   return (
     <section
       ref={sectionRef}
@@ -957,10 +931,10 @@ export default function ErpPlatformInActionSection() {
             className="text-left max-w-3xl"
           >
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-800 leading-tight">
-              SchoolsOS in Action
+              {heading}
             </h2>
-            <p className="mt-4 text-lg sm:text-xl md:text-2xl font-normal text-gray-600">
-              We run all school operations on one platform, so classrooms stay uninterrupted.
+            <p className="mt-4 text-lg sm:text-xl md:text-2xl font-normal text-gray-600 whitespace-pre-wrap">
+              {description}
             </p>
           </motion.div>
 

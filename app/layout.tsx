@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import Navbar from "@/components/navbar"
 import ScrollToTop from "@/components/ScrollToTop"
+import GlobalPreloader from "@/components/global-preloader"
 
 export const metadata: Metadata = {
   title: "School For Schools",
@@ -17,13 +18,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className="font-sans antialiased scrollbar-hide"
         style={{ fontFamily: "Inter, sans-serif" }}
       >
+        <GlobalPreloader>
+          <Navbar />
+          <ScrollToTop />
 
-        <Navbar />
-        <ScrollToTop />
-
-        {/* All page content */}
-        {children}
-        <Analytics />
+          {/* All page content */}
+          {children}
+          <Analytics />
+        </GlobalPreloader>
       </body>
     </html>
   )
