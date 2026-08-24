@@ -1,15 +1,17 @@
 "use client"
 
 import { useState } from "react"
+import dynamic from "next/dynamic"
 import MainHero from "@/components/new-home/main-hero"
-import ErpWorksSection from "@/components/new-home/erp-works-section"
-import LabDesignedSection from "@/components/new-home/lab-designed-section"
-import VouchingSection from "@/components/new-home/vouching-section"
-import TeamShowcaseSection from "@/components/new-home/team-showcase-section"
 import WhyGoForUsSection from "@/components/new-home/why-go-for-us-section"
 import SolutionsForSchoolsSection from "@/components/new-home/solutions-for-schools-section"
-import ErpGetDemoSection from "@/components/new-home/erp-get-demo-section"
-import Footer from "@/components/new-home/footer"
+
+const ErpWorksSection = dynamic(() => import("@/components/new-home/erp-works-section"))
+const LabDesignedSection = dynamic(() => import("@/components/new-home/lab-designed-section"))
+const VouchingSection = dynamic(() => import("@/components/new-home/vouching-section"))
+const TeamShowcaseSection = dynamic(() => import("@/components/new-home/team-showcase-section"))
+const ErpGetDemoSection = dynamic(() => import("@/components/new-home/erp-get-demo-section"))
+const Footer = dynamic(() => import("@/components/new-home/footer"))
 
 export default function HomeContent() {
   const [activeTabId, setActiveTabId] = useState<string>("")

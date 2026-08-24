@@ -6,10 +6,16 @@ export async function GET() {
         // Manually build populate string since populate-deep plugin is erroring
         const query = "populate[tabs][populate][left_features][populate]=*&populate[tabs][populate][right_features][populate]=*&populate[tabs][populate][left_cards][populate]=*&populate[tabs][populate][right_cards][populate]=*&populate[tabs][populate][center_media][populate]=*"
         const endpoint = `/api/Solutions-for-schoolss?${query}`
-        const json = await fetchStrapi(endpoint)
+        const json = await fetchStrapi(endpoint, {
+            next: { revalidate: 300 }
+        })
 
         if (!json?.data || (Array.isArray(json.data) && json.data.length === 0)) {
-            return NextResponse.json({ data: null })
+            return NextResponse.json({ data: null }, {
+                headers: {
+                    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+                }
+            })
         }
 
         // Strapi sometimes nests data under an `attributes` wrapper, and sometimes not (v4 vs v5)
@@ -19,7 +25,11 @@ export async function GET() {
             : (json.data?.attributes || json.data)
 
         if (!itemData) {
-            return NextResponse.json({ data: null })
+            return NextResponse.json({ data: null }, {
+                headers: {
+                    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+                }
+            })
         }
 
         // Helper to safely map repeatable feature items
@@ -68,6 +78,10 @@ export async function GET() {
                 buttonText: itemData.button_text || '',
                 tags: parsedTags,
                 tabs: mappedTabs
+            }
+        }, {
+            headers: {
+                'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
             }
         })
 

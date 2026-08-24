@@ -5,10 +5,16 @@ export async function GET() {
     try {
         const query = 'populate[cards][populate]=*'
         const endpoint = `/api/vouching-for-uses?${query}`
-        const json = await fetchStrapi(endpoint)
+        const json = await fetchStrapi(endpoint, {
+            next: { revalidate: 300 }
+        })
 
         if (!json?.data || (Array.isArray(json.data) && json.data.length === 0)) {
-            return NextResponse.json({ data: null })
+            return NextResponse.json({ data: null }, {
+                headers: {
+                    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+                }
+            })
         }
 
         const itemData = Array.isArray(json.data)
@@ -16,7 +22,11 @@ export async function GET() {
             : (json.data?.attributes || json.data)
 
         if (!itemData) {
-            return NextResponse.json({ data: null })
+            return NextResponse.json({ data: null }, {
+                headers: {
+                    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+                }
+            })
         }
 
         const mapCards = (cardsList: any[]) => {
@@ -34,6 +44,10 @@ export async function GET() {
                 sectionTitle: itemData.section_title || "",
                 sectionDescription: itemData.section_description || "",
                 testimonials: mapCards(itemData.cards)
+            }
+        }, {
+            headers: {
+                'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
             }
         })
     } catch (error) {

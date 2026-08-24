@@ -119,7 +119,7 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                 <div className="flex flex-col space-y-6 max-w-3xl">
                     <h2
                         className="text-4xl lg:text-5xl font-bold leading-tight text-black"
-                        dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>') }}
+                        dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(for|For)\b/gi, '<span class="text-[#E05300]">$1</span>') }}
                     />
                     <p className="text-[#4A4A4A] text-xl leading-relaxed font-medium">
                         {sectionData.sectionDescription}
@@ -162,7 +162,7 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                     )}
                                 </div>
                                 <div className="flex-1">
-                                    <h4 className="font-bold text-gray-900 text-base mb-1">{feature.title}</h4>
+                                    <h3 className="font-bold text-gray-900 text-base mb-1">{feature.title}</h3>
                                     <p className="text-sm text-gray-500 leading-relaxed">{feature.desc}</p>
                                 </div>
                             </div>
@@ -179,8 +179,9 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                         src={currentContent.leftFloatingImages[0]}
                                         alt="Floating Image 1"
                                         fill
+                                        sizes="128px"
                                         className="object-contain drop-shadow-xl"
-                                        priority
+                                        loading="lazy"
                                     />
                                 </div>
 
@@ -190,7 +191,9 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                         src={currentContent.leftFloatingImages[1]}
                                         alt="Floating Image 2"
                                         fill
+                                        sizes="128px"
                                         className="object-contain drop-shadow-xl"
+                                        loading="lazy"
                                     />
                                 </div>
                             </div>
@@ -205,10 +208,10 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                     src={currentContent.centerMedia}
                                     alt="Demo"
                                     fill
+                                    sizes="(max-width: 1024px) 100vw, 400px"
                                     className="object-contain"
                                     style={{ mixBlendMode: 'multiply' }}
-                                    priority
-                                    unoptimized
+                                    loading="lazy"
                                 />
                             ) : (
                                 <div className="w-full h-full bg-gray-100 rounded-3xl" />
@@ -226,8 +229,9 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                         src={currentContent.rightFloatingImages[0]}
                                         alt="Floating Image 3"
                                         fill
+                                        sizes="128px"
                                         className="object-contain drop-shadow-xl"
-                                        priority
+                                        loading="lazy"
                                     />
                                 </div>
 
@@ -237,7 +241,9 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                         src={currentContent.rightFloatingImages[1]}
                                         alt="Floating Image 4"
                                         fill
+                                        sizes="128px"
                                         className="object-contain drop-shadow-xl"
+                                        loading="lazy"
                                     />
                                 </div>
                             </div>
@@ -262,7 +268,7 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                     )}
                                 </div>
                                 <div className="flex-1 lg:text-right text-left">
-                                    <h4 className="font-bold text-gray-900 text-base mb-1">{feature.title}</h4>
+                                    <h3 className="font-bold text-gray-900 text-base mb-1">{feature.title}</h3>
                                     <p className="text-sm text-gray-500 leading-relaxed">{feature.desc}</p>
                                 </div>
                             </div>

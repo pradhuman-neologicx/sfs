@@ -1,1 +1,0 @@
-{"data":null,"error":{"status":400,"name":"ValidationError","message":"Invalid key points at Points_3_4.populate.points","details":{"key":"points","path":"Points_3_4.populate.points","source":"query","param":"populate"}}}

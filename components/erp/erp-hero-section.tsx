@@ -51,7 +51,9 @@ export default function ErpHeroSection() {
               loop
               playsInline
               className="w-full object-cover aspect-video h-auto sm:h-[450px] md:h-[600px] lg:h-[706px]"
-            />
+            >
+              <track default kind="captions" srcLang="en" label="No audio" />
+            </video>
           ) : heroImage ? (
             <img
               src={heroImage}

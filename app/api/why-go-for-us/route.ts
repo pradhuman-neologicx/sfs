@@ -4,9 +4,11 @@ import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 export async function GET() {
     try {
         const endpoint = "/api/why-go-for-uses?populate=tabs.banner_media"
-        const json = await fetchStrapi(endpoint)
+        const json = await fetchStrapi(endpoint, {
+            next: { revalidate: 300 }
+        })
 
-        const defaultTitle = "Why Go <span class=\"text-[#F48120]\">For</span> Us?"
+        const defaultTitle = "Why Go <span class=\"text-[#E05300]\">For</span> Us?"
         const defaultDesc = "We combine expertise in education with cutting-edge technology to <br class=\"hidden md:block\" />deliver solutions that truly make a difference."
 
         if (!json?.data || json.data.length === 0) {
@@ -15,6 +17,10 @@ export async function GET() {
                     sectionTitle: defaultTitle,
                     sectionDescription: defaultDesc,
                     tabs: []
+                }
+            }, {
+                headers: {
+                    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
                 }
             })
         }
@@ -46,6 +52,10 @@ export async function GET() {
                 sectionTitle: firstItem.section_title || defaultTitle,
                 sectionDescription: firstItem.section_description || defaultDesc,
                 tabs: mappedTabs
+            }
+        }, {
+            headers: {
+                'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
             }
         })
     } catch (error) {

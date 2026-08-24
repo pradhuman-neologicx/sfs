@@ -74,7 +74,7 @@ export default function LabDesignedSection() {
                             <h2
                                 className="text-3xl lg:text-5xl font-bold text-gray-900 leading-tight"
                                 dangerouslySetInnerHTML={{
-                                    __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
+                                    __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#E05300]">$1</span>')
                                 }}
                             />
                             <p className="text-lg lg:text-xl text-gray-600 max-w-lg mx-auto lg:mx-0">

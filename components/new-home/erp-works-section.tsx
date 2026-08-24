@@ -65,7 +65,7 @@ export default function ErpWorksSection() {
                 <div className="text-center max-w-4xl mx-auto mb-16">
                     <h2
                         className="text-3xl lg:text-5xl font-bold mb-6 text-gray-900"
-                        dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>') }}
+                        dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(for|For)\b/gi, '<span class="text-[#E05300]">$1</span>') }}
                     />
                     <p className="text-lg lg:text-xl text-gray-600 leading-relaxed">
                         {sectionData.sectionDescription}
@@ -111,8 +111,8 @@ export default function ErpWorksSection() {
                                         </div>
                                     </div>
 
-                                    <h3 className={`text-2xl font-bold mb-3 ${isSelected ? 'text-white' : 'text-[#F48120]'}`}>
-                                        <span className={isSelected ? "text-white" : "text-[#F48120]"}>For</span> {card.title.replace("For ", "")}
+                                    <h3 className={`text-2xl font-bold mb-3 ${isSelected ? 'text-white' : 'text-[#E05300]'}`}>
+                                        <span className={isSelected ? "text-white" : "text-[#E05300]"}>For</span> {card.title.replace("For ", "")}
                                     </h3>
 
                                     <p className={`leading-relaxed mb-6 px-4 flex-grow text-sm ${isSelected ? 'text-white/90' : 'text-gray-600'}`}>
@@ -133,9 +133,10 @@ export default function ErpWorksSection() {
                                             return (
                                                 <Link
                                                     href={`/SchoolsOS?role=${targetRole}#role-selection`}
+                                                    aria-label={`${card.button_text} about SchoolsOS for ${card.title.replace("For ", "")}`}
                                                     className={`flex items-center gap-2 font-semibold transition-all duration-300 ${isSelected
                                                         ? "justify-center text-white bg-white/10 backdrop-blur-md border border-white/30 rounded-xl shadow-lg hover:bg-white/20 w-[176px] h-[56px]"
-                                                        : "text-[#F48120] hover:text-[#E67010]"
+                                                        : "text-[#E05300] hover:text-[#E67010]"
                                                         }`}
                                                 >
                                                     {card.button_text}

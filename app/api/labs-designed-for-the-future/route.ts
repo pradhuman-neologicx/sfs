@@ -5,10 +5,16 @@ export async function GET() {
     try {
         const query = 'populate[rows][populate]=*&populate[right_image][populate]=*'
         const endpoint = `/api/labs-designed-for-the-futures?${query}`
-        const json = await fetchStrapi(endpoint)
+        const json = await fetchStrapi(endpoint, {
+            next: { revalidate: 300 }
+        })
 
         if (!json?.data || (Array.isArray(json.data) && json.data.length === 0)) {
-            return NextResponse.json({ data: null })
+            return NextResponse.json({ data: null }, {
+                headers: {
+                    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+                }
+            })
         }
 
         const itemData = Array.isArray(json.data)
@@ -16,7 +22,11 @@ export async function GET() {
             : (json.data?.attributes || json.data)
 
         if (!itemData) {
-            return NextResponse.json({ data: null })
+            return NextResponse.json({ data: null }, {
+                headers: {
+                    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+                }
+            })
         }
 
         const mapRows = (rowsList: any[]) => {
@@ -34,6 +44,10 @@ export async function GET() {
                 sectionDescription: itemData.section_description || "",
                 rightImage: getStrapiMediaUrl(itemData.right_image?.data?.attributes?.url || itemData.right_image?.url) || "",
                 stages: mapRows(itemData.rows)
+            }
+        }, {
+            headers: {
+                'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
             }
         })
     } catch (error) {

@@ -4,8 +4,19 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    unoptimized: true,
+    unoptimized: false,
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'strapi.schoolforschools.ai',
+        pathname: '/uploads/**',
+      },
+      {
+        protocol: 'http',
+        hostname: 'strapi.schoolforschools.ai',
+        pathname: '/uploads/**',
+      },
       {
         protocol: 'http',
         hostname: '160.187.167.213',

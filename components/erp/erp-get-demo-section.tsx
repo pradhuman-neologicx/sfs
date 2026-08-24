@@ -131,7 +131,7 @@ export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = 
                                 
                                 {field.Type === 'select' || field.Type === 'enumeration' ? (
                                     <Select onValueChange={(val) => setFormData({ ...formData, [nameAttr]: val })} value={formData[nameAttr] || ""}>
-                                        <SelectTrigger id={nameAttr} className="!h-[56px] w-full bg-white border border-gray-200 text-base font-normal data-[placeholder]:text-gray-400 focus:ring-2 focus:ring-[#F48120]">
+                                        <SelectTrigger id={nameAttr} aria-label={field.Label || field.Placeholder || "Select option"} className="!h-[56px] w-full bg-white border border-gray-200 text-base font-normal data-[placeholder]:text-gray-400 focus:ring-2 focus:ring-[#F48120]">
                                             <SelectValue placeholder={field.Placeholder} />
                                         </SelectTrigger>
                                         <SelectContent>

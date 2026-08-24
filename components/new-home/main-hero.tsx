@@ -62,6 +62,7 @@ export default function MainHero() {
           className="w-full h-auto"
         >
           {videoUrl && <source src={videoUrl} type="video/mp4" />}
+          <track default kind="captions" srcLang="en" label="No audio" />
         </video>
         {/* Optional overlay */}
         <div className="absolute inset-0 bg-white/10" />

@@ -65,7 +65,7 @@ export default function TeamShowcaseSection() {
                     <h2
                         className="text-[52px] font-semibold text-gray-900 mb-4"
                         dangerouslySetInnerHTML={{
-                            __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
+                            __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#E05300]">$1</span>')
                         }}
                     />
                     {/*
@@ -109,7 +109,7 @@ export default function TeamShowcaseSection() {
                                 {/* Content */}
                                 <div className="mt-[200px] lg:mt-[220px] w-full text-center px-6 lg:px-8 bg-white/50 lg:bg-transparent rounded-3xl lg:rounded-none pt-12 pb-8 lg:pt-[45px] lg:pb-0">
                                     <h3 className="text-xl lg:text-[24px] font-bold text-gray-900 mb-1 tracking-tight">{member.name}</h3>
-                                    <p className="text-[#F48120] font-medium text-base lg:text-[18px] mb-3">{member.designation}</p>
+                                    <p className="text-[#E05300] font-medium text-base lg:text-[18px] mb-3">{member.designation}</p>
                                     <p className="text-gray-600 text-sm lg:text-[14px] leading-relaxed tracking-tight">
                                         {member.description}
                                     </p>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Image from "next/image"
 
 interface TabContent {
     id: number
@@ -78,7 +79,7 @@ export default function WhyGoForUsSection() {
                 <div className="text-center mb-16">
                     <h2
                         className="text-3xl md:text-4xl lg:text-[52px] font-semibold text-gray-900 mb-6 font-outfit"
-                        dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(For|for)\b/g, '<span class="text-[#F48120]">$1</span>') }}
+                        dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(For|for)\b/g, '<span class="text-[#E05300]">$1</span>') }}
                     />
                     <p
                         className="text-gray-600 text-base md:text-lg max-w-3xl mx-auto leading-relaxed"
@@ -99,7 +100,7 @@ export default function WhyGoForUsSection() {
                                         relative px-6 py-3 text-sm font-semibold uppercase tracking-wide
                                         transition-all duration-300 rounded-lg border whitespace-nowrap
                                         ${isActive
-                                            ? "border-[#F48120] text-[#F48120] bg-white shadow-sm after:content-[''] after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-8 after:border-t-[#F48120] after:border-transparent after:pointer-events-none"
+                                            ? "border-[#F48120] text-[#E05300] bg-white shadow-sm after:content-[''] after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-8 after:border-t-[#F48120] after:border-transparent after:pointer-events-none"
                                             : "border-gray-100 text-gray-500 bg-white hover:border-gray-200 hover:text-gray-700"
                                         }
                                     `}
@@ -131,14 +132,18 @@ export default function WhyGoForUsSection() {
                         </div>
 
                         {/* Right Column - Dynamic GIF */}
-                        <div className="relative flex items-center justify-center">
-                            <div className="relative w-full h-full flex items-center justify-center p-4">
-                                <img
-                                    src={activeContent.gifUrl}
-                                    alt={`${activeContent.tabTitle} animation`}
-                                    className="w-[80%] h-auto max-h-[90%] object-contain mix-blend-multiply"
-                                    style={{ mixBlendMode: 'multiply' }}
-                                />
+                        <div className="relative flex items-center justify-center min-h-[300px] md:min-h-[400px]">
+                            <div className="relative w-full h-[300px] md:h-[400px] flex items-center justify-center p-4">
+                                {activeContent.gifUrl && (
+                                    <Image
+                                        src={activeContent.gifUrl}
+                                        alt={`${activeContent.tabTitle} animation`}
+                                        fill
+                                        sizes="(max-width: 768px) 80vw, 450px"
+                                        className="object-contain mix-blend-multiply"
+                                        style={{ mixBlendMode: 'multiply' }}
+                                    />
+                                )}
                             </div>
                         </div>
                     </div>
@@ -148,9 +153,11 @@ export default function WhyGoForUsSection() {
                         onClick={handlePrev}
                         className="absolute left-2 md:left-4 lg:left-8 top-1/2 -translate-y-1/2 w-8 h-8 md:w-12 md:h-12 bg-white rounded-full shadow-lg flex items-center justify-center z-20 hover:scale-110 transition-transform cursor-pointer"
                     >
-                        <img
+                        <Image
                             src="/images/left.svg"
                             alt="Previous"
+                            width={30}
+                            height={18}
                             className="w-4 h-3 md:w-[29.73px] md:h-[17.47px]"
                         />
                     </button>
@@ -158,9 +165,11 @@ export default function WhyGoForUsSection() {
                         onClick={handleNext}
                         className="absolute right-2 md:right-4 lg:right-8 top-1/2 -translate-y-1/2 w-8 h-8 md:w-12 md:h-12 bg-white rounded-full shadow-lg flex items-center justify-center z-20 hover:scale-110 transition-transform cursor-pointer"
                     >
-                        <img
+                        <Image
                             src="/images/Righ.svg"
                             alt="Next"
+                            width={30}
+                            height={18}
                             className="w-4 h-3 md:w-[29.73px] md:h-[17.47px]"
                         />
                     </button>

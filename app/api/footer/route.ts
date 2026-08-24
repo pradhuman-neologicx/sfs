@@ -38,8 +38,12 @@ export async function GET() {
                             if (href === "") href = "/"
                         }
 
+                        const labelLower = label.toLowerCase()
+                        if (labelLower === "about us") {
+                            href = "/about-us"
+                        }
+
                         if (href === "#") {
-                            const labelLower = label.toLowerCase()
                             if (labelLower === "home") href = "/"
                             else if (labelLower === "about us") href = "/about-us"
                             else if (labelLower === "erp") href = "/erp"

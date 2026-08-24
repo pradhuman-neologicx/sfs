@@ -45,6 +45,17 @@ export default function GlobalPreloader({ children }: { children: React.ReactNod
     return () => clearInterval(interval)
   }, [])
 
+  useEffect(() => {
+    if (loading) {
+      document.body.style.overflow = "hidden"
+    } else {
+      document.body.style.overflow = ""
+    }
+    return () => {
+      document.body.style.overflow = ""
+    }
+  }, [loading])
+
   return (
     <>
       {loading && (
@@ -86,7 +97,7 @@ export default function GlobalPreloader({ children }: { children: React.ReactNod
       )}
 
       {/* Website Body */}
-      <div className={loading ? "overflow-hidden max-h-screen" : ""}>
+      <div>
         {children}
       </div>
     </>

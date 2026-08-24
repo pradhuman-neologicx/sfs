@@ -6,80 +6,113 @@ import { useEffect, useState } from "react"
 import { Menu, X, Search, ChevronDown } from "lucide-react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 
-const navItems = [
-  { label: "Home", href: "/" },
-  { 
-    label: "About Us", 
-    href: "/about-us",
-    subItems: [
-      { label: "Our Leaders", href: "/our-leaders" }
-    ]
-  },
-  { label: "SchoolsOS", href: "/SchoolsOS" },
-  { label: "Robotics-AI-STEM", href: "/robotics-ai-stem" },
-  { label: "Resources", href: "/resources" },
-  { label: "Contact", href: "/contact" },
-]
+interface NavItem {
+  label: string
+  href: string
+  subItems?: NavItem[]
+}
+
+
+
+function getHref(title: string) {
+  const lower = title.toLowerCase();
+  if (lower.includes("home")) return "/";
+  if (lower.includes("about us") || lower.includes("about")) return "/about-us";
+  if (lower.includes("leaders") || lower.includes("our leaders")) return "/our-leaders";
+  if (lower.includes("schoolsos")) return "/SchoolsOS";
+  if (lower.includes("robotics") || lower.includes("stem") || lower.includes("ai")) return "/robotics-ai-stem";
+  if (lower.includes("resources")) return "/resources";
+  if (lower.includes("contact")) return "/contact";
+  
+  return `/${title.trim().toLowerCase().replace(/\s+/g, '-')}`;
+}
 
 export default function Navbar() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
-  const [logoUrl, setLogoUrl] = useState("/images/logo.png") // Default to local logo
+  const [logoUrl, setLogoUrl] = useState("")
+  const [navItems, setNavItems] = useState<NavItem[]>([])
 
   useEffect(() => {
-    const loadLogo = async () => {
+    const loadNavbar = async () => {
       try {
-        // Use Next.js API route instead of direct Strapi call
-        const res = await fetch("/api/logo", {
+        const res = await fetch("/api/navbar", {
           headers: { Accept: "application/json" },
+          cache: "no-store",
         })
+        
         if (!res.ok) {
-          console.warn(`Logo API returned ${res.status}, using local logo`)
-          return // Keep default local logo
+          console.warn(`Navbar API returned ${res.status}, unable to load navbar`)
+          return
         }
+        
         const json = await res.json()
 
-        // If no data from Strapi, keep using local logo
         if (!json?.data) {
-          console.warn("No logo data from Strapi, using local logo")
+          console.warn("No data from Strapi, unable to load navbar")
           return
         }
 
-        // Handle both Strapi v4 formats: data.logo (direct) or data.attributes.logo.data (nested)
+        // Handle logo
         const logoData = json?.data?.logo || json?.data?.attributes?.logo?.data || json?.data?.attributes?.logo
 
-        if (!logoData) {
-          console.warn("No logo data found in response, using local logo")
-          return
-        }
+        if (logoData) {
+          const logo = Array.isArray(logoData) ? logoData[0] : logoData
+          const logoObj = logo?.attributes || logo
+          const url =
+            logoObj?.url ||
+            logoObj?.formats?.small?.url ||
+            logoObj?.formats?.thumbnail?.url ||
+            logoObj?.formats?.medium?.url ||
+            logoObj?.formats?.large?.url ||
+            ""
 
-        const logo = Array.isArray(logoData) ? logoData[0] : logoData
-
-        // Logo object may have attributes or be direct
-        const logoObj = logo?.attributes || logo
-        const url =
-          logoObj?.url ||
-          logoObj?.formats?.small?.url ||
-          logoObj?.formats?.thumbnail?.url ||
-          logoObj?.formats?.medium?.url ||
-          logoObj?.formats?.large?.url ||
-          ""
-
-        if (url) {
-          // Get base URL for constructing absolute URLs if needed
-          const baseUrl = process.env.NEXT_PUBLIC_STRAPI_BASE_URL || "http://160.187.167.213"
-          // Ensure HTTPS to prevent Mixed Content errors
-          const absolute = ensureHttpsImageUrl(url, baseUrl)
-          if (absolute) {
-            setLogoUrl(absolute)
+          if (url) {
+            const baseUrl = process.env.NEXT_PUBLIC_STRAPI_BASE_URL || "http://160.187.167.213"
+            const absolute = ensureHttpsImageUrl(url, baseUrl)
+            if (absolute) {
+              setLogoUrl(absolute)
+            }
           }
         }
+
+        // Handle nav items
+        const options = json?.data?.Navbar_option || json?.data?.attributes?.Navbar_option
+        if (options && Array.isArray(options) && options.length > 0) {
+          const fetchedItems: NavItem[] = []
+          
+          options.forEach((opt: any) => {
+            const title = opt.Titel || ""
+            if (!title) return
+            
+            const label = title.trim()
+            const href = getHref(label)
+            
+            const lowerLabel = label.toLowerCase()
+            const isOurLeaders = lowerLabel.includes("our leaders") || lowerLabel.includes("leaders")
+            
+            // Reconstruct the "About Us -> Our Leaders" hierarchy if both are present
+            if (isOurLeaders) {
+              const aboutUs = fetchedItems.find(item => item.label.toLowerCase().includes("about us") || item.label.toLowerCase().includes("about"))
+              if (aboutUs) {
+                aboutUs.subItems = aboutUs.subItems || []
+                aboutUs.subItems.push({ label, href })
+              } else {
+                fetchedItems.push({ label, href })
+              }
+            } else {
+              fetchedItems.push({ label, href })
+            }
+          })
+          
+          setNavItems(fetchedItems)
+        }
       } catch (err) {
-        console.warn("Error loading logo from Strapi, using local logo:", err)
-        // Keep default local logo
+        console.warn("Error loading navbar data from Strapi:", err)
       }
     }
-    loadLogo()
+    
+    loadNavbar()
   }, [])
 
   return (
