@@ -81,7 +81,7 @@ export default function SupportSection() {
                     </div>
                     <div className="space-y-4">
                         <p className="text-sm text-[#525252]">Mon-Fri From 9am to 6pm.</p>
-                        <p className="text-sm font-semibold text-[#353535]">+91 9311898971</p>
+                        <p className="text-sm font-semibold text-[#353535]">+91 9311898992</p>
                     </div>
                 </div>
             </div>
