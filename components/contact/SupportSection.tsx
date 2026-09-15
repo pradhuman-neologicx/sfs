@@ -1,6 +1,58 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useState } from "react";
 
 export default function SupportSection() {
+    const [contactData, setContactData] = useState({
+        email: "info@schoolforschools.ai",
+        address: "Unit No. SH/3F/03 III Floor, Pacific Outlet Mall, Jasola Apollo Metro Station, Mathura Road, South East Delhi",
+        phone: "+91 9311898992"
+    });
+
+    useEffect(() => {
+        const fetchContactData = async () => {
+            try {
+                const res = await fetch("/api/footer");
+                const json = await res.json();
+                
+                if (json?.data?.columns) {
+                    // Look for the Contact column
+                    const contactCol = json.data.columns.find((col: any) => 
+                        col.title?.toLowerCase().includes("contact")
+                    );
+                    
+                    if (contactCol && contactCol.links) {
+                        let newEmail = "";
+                        let newPhone = "";
+                        let newAddress = "";
+                        
+                        contactCol.links.forEach((link: any) => {
+                            const label = link.label || "";
+                            if (label.includes("@")) {
+                                newEmail = label;
+                            } else if (label.includes("+") || (/^\d/.test(label) && label.length < 20)) {
+                                newPhone = label;
+                            } else {
+                                // Assume anything else in the contact column is the address
+                                newAddress = label;
+                            }
+                        });
+                        
+                        setContactData(prev => ({
+                            email: newEmail || prev.email,
+                            phone: newPhone || prev.phone,
+                            address: newAddress || prev.address
+                        }));
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to load contact data:", err);
+            }
+        };
+        fetchContactData();
+    }, []);
+
     return (
         <section className="bg-white py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 lg:px-24">
             <div className="max-w-7xl mx-auto text-center mb-10 sm:mb-16">
@@ -30,7 +82,7 @@ export default function SupportSection() {
                     </div>
                     <div className="space-y-1">
                         <p className="text-sm font-semibold text-[#353535]">Email:</p>
-                        <p className="text-sm text-[#525252]">info@schoolforschools.ai</p>
+                        <p className="text-sm text-[#525252] break-all">{contactData.email}</p>
                     </div>
                 </div>
 
@@ -52,13 +104,7 @@ export default function SupportSection() {
                         <h3 className="text-lg sm:text-xl font-bold text-[#353535]">Visit Us</h3>
                     </div>
                     <p className="text-sm text-[#525252] leading-relaxed">
-                        Unit No. SH/3F/03
-                        <br />
-                        III Floor, Pacific Outlet Mall,
-                        <br />
-                        Jasola Apollo Metro Station,
-                        <br />
-                        Mathura Road, South East Delhi
+                        {contactData.address}
                     </p>
                 </div>
 
@@ -81,7 +127,7 @@ export default function SupportSection() {
                     </div>
                     <div className="space-y-4">
                         <p className="text-sm text-[#525252]">Mon-Fri From 9am to 6pm.</p>
-                        <p className="text-sm font-semibold text-[#353535]">+91 9311898992</p>
+                        <p className="text-sm font-semibold text-[#353535]">{contactData.phone}</p>
                     </div>
                 </div>
             </div>

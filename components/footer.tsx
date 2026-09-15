@@ -70,11 +70,10 @@ export default function Footer() {
                 <div className="flex flex-col items-start gap-2 md:gap-3 lg:gap-4">
                     {footerData.logoUrl && (
                         <div className="relative w-[180px]" style={{ minHeight: "48px" }}>
-                            <Image
+                            <img
                                 src={footerData.logoUrl}
                                 alt="School For Schools"
-                                fill
-                                className="object-contain object-left border-0"
+                                className="object-contain object-left border-0 w-full h-full absolute inset-0"
                             />
                         </div>
                     )}
@@ -144,7 +143,7 @@ export default function Footer() {
                                         rel={href !== "#" ? "noopener noreferrer" : undefined}
                                         className="flex items-center justify-center hover:opacity-80 transition-opacity duration-200"
                                     >
-                                        <Image
+                                        <img
                                             src={iconUrl}
                                             alt="Social"
                                             width={24}
