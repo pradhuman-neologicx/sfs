@@ -76,24 +76,24 @@ export default function VouchingSection() {
         <section className="w-full bg-[#4A4A4A] py-10 lg:py-24 overflow-hidden">
             <div className="container mx-auto px-4 lg:px-8">
 
-                {/* Stacked layout for tablet, side-by-side for laptop/desktop */}
-                <div className="flex flex-col lg:grid lg:grid-cols-[30%_70%] xl:grid-cols-[35%_65%] lg:items-center gap-6 lg:gap-0">
+                {/* Stacked layout for tablet/small desktop, side-by-side for xl+ */}
+                <div className="flex flex-col xl:grid xl:grid-cols-[35%_65%] xl:items-center gap-10 xl:gap-0">
 
-                    {/* Part 1: Header (Top on tablet/laptop, Left on lg+) */}
-                    <div className="text-center lg:text-left z-10 w-full lg:w-auto">
+                    {/* Part 1: Header (Top on tablet/laptop, Left on xl+) */}
+                    <div className="text-center xl:text-left z-10 w-full xl:w-auto">
                         <h2
-                            className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[52px] font-semibold text-white mb-4 lg:mb-6 leading-tight"
+                            className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[52px] font-semibold text-white mb-4 xl:mb-6 leading-tight"
                             dangerouslySetInnerHTML={{
                                 __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
                             }}
                         />
-                        <p className="text-base sm:text-lg lg:text-[20px] xl:text-[24px] font-normal text-gray-300 max-w-xl leading-relaxed mx-auto lg:mx-0">
+                        <p className="text-base sm:text-lg lg:text-[20px] xl:text-[24px] font-normal text-gray-300 max-w-2xl leading-relaxed mx-auto xl:mx-0">
                             {sectionData.sectionDescription}
                         </p>
                     </div>
 
-                    {/* Part 2 & 3: Cards and Navigation (Below on tablet/laptop, Right on lg+) */}
-                    <div className="flex flex-col items-center lg:items-start gap-6 w-full">
+                    {/* Part 2 & 3: Cards and Navigation (Below on tablet/laptop, Right on xl+) */}
+                    <div className="flex flex-col items-center xl:items-start gap-6 w-full">
 
                         {/* ── MOBILE: 1 card at a time, horizontal slide ── */}
                         <div className="sm:hidden w-full">
@@ -134,7 +134,7 @@ export default function VouchingSection() {
                                                 >&quot;{testimonial.quote}&quot;</p>
                                                 <button
                                                     onClick={() => setSelectedTestimonial(testimonial)}
-                                                    className="text-[#F48120] text-xs font-semibold hover:underline mt-auto mb-14"
+                                                    className="text-[#F48120] text-xs font-semibold hover:underline mt-auto mb-6"
                                                 >
                                                     Read More
                                                 </button>
@@ -165,7 +165,7 @@ export default function VouchingSection() {
                         </div>
 
                         {/* ── SM+: 2 cards per row, vertical scroll ── */}
-                        <div className="hidden sm:flex items-center justify-center lg:justify-start gap-4 w-full">
+                        <div className="hidden sm:flex items-center justify-center xl:justify-start gap-4 w-full">
                             <div className="overflow-hidden" style={{ maxWidth: '100%', height: `${CARD_HEIGHT + 40}px`, paddingTop: '20px', paddingBottom: '20px' }}>
                                 <div
                                     className="flex flex-col gap-6"
@@ -204,7 +204,7 @@ export default function VouchingSection() {
                                                                 e.stopPropagation();
                                                                 setSelectedTestimonial(testimonial);
                                                             }}
-                                                            className="text-[#F48120] text-[13px] font-semibold hover:underline mt-auto mb-20 z-30"
+                                                            className="text-[#F48120] text-[13px] font-semibold hover:underline mt-auto mb-8 z-30"
                                                         >
                                                             Read More
                                                         </button>
