@@ -29,8 +29,8 @@ export function ensureHttpsImageUrl(url: string, baseUrl?: string): string {
   // Identify video URLs (avoid proxying video files since proxying doesn't support streaming range requests)
   const isVideo = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url)
   
-  // If not on HTTPS or if it is a video, return the URL as-is (no proxy needed)
-  if (!isHttps || isVideo) {
+  // If not on HTTPS, if it is a video, or if the URL is already HTTPS, return the URL as-is (no proxy needed)
+  if (!isHttps || isVideo || url.startsWith("https://")) {
     // Construct absolute URL if relative
     if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("//")) {
       const strapiBaseUrl = baseUrl || process.env.NEXT_PUBLIC_STRAPI_BASE_URL || "http://160.187.167.213"
