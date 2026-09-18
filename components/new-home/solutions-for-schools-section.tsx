@@ -204,15 +204,27 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                     <div className={`${activeTabId !== tabs[0]?.tabId ? 'col-span-1 lg:col-span-3' : 'col-span-1 lg:col-span-1'} flex justify-center items-start pt-0 lg:pt-10 z-20 self-start transition-all duration-500 order-2 lg:order-none w-full`}>
                         <div className={`relative ${activeTabId !== tabs[0]?.tabId ? 'w-full max-w-[900px] h-[300px] sm:h-[400px] lg:h-[600px] mt-0 lg:-mt-20' : 'w-[280px] h-[560px] lg:w-[320px] lg:h-[640px] mt-0 lg:-mt-32'} transition-all duration-500`}>
                             {currentContent.centerMedia && currentContent.centerMedia !== '' ? (
-                                <Image
-                                    src={currentContent.centerMedia}
-                                    alt="Demo"
-                                    fill
-                                    sizes="(max-width: 1024px) 100vw, 400px"
-                                    className="object-contain"
-                                    style={{ mixBlendMode: 'multiply' }}
-                                    loading="lazy"
-                                />
+                                /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(currentContent.centerMedia) ? (
+                                    <video
+                                        key={currentContent.centerMedia}
+                                        src={currentContent.centerMedia}
+                                        autoPlay
+                                        muted
+                                        playsInline
+                                        className="w-full h-full object-contain"
+                                        style={{ mixBlendMode: 'multiply' }}
+                                    />
+                                ) : (
+                                    <Image
+                                        src={currentContent.centerMedia}
+                                        alt="Demo"
+                                        fill
+                                        sizes="(max-width: 1024px) 100vw, 400px"
+                                        className="object-contain"
+                                        style={{ mixBlendMode: 'multiply' }}
+                                        loading="lazy"
+                                    />
+                                )
                             ) : (
                                 <div className="w-full h-full bg-gray-100 rounded-3xl" />
                             )}
