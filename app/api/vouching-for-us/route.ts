@@ -35,6 +35,8 @@ export async function GET() {
                 id: item.id || idx + 1,
                 name: item.name || "",
                 quote: item.description || "",
+                designation: item.Designation || item.designation || "",
+                branch: item.Branch || item.branch || "",
                 image: getStrapiMediaUrl(item.profile_image?.data?.attributes?.url || item.profile_image?.url) || ""
             }))
         }

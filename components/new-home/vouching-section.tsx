@@ -10,10 +10,12 @@ import {
 } from "@/components/ui/dialog"
 
 interface Testimonial {
-    id: string | number
+    id: number
     name: string
     quote: string
     image: string
+    designation?: string
+    branch?: string
 }
 
 interface SectionData {
@@ -22,7 +24,7 @@ interface SectionData {
     testimonials: Testimonial[]
 }
 
-const CARD_HEIGHT = 350
+const CARD_HEIGHT = 395
 const ROW_GAP = 24
 
 export default function VouchingSection() {
@@ -31,6 +33,34 @@ export default function VouchingSection() {
     const [sectionData, setSectionData] = useState<SectionData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [selectedTestimonial, setSelectedTestimonial] = useState<Testimonial | null>(null)
+
+    // Touch swipe states for mobile/tablet carousel
+    const [touchStart, setTouchStart] = useState<number | null>(null)
+    const [touchEnd, setTouchEnd] = useState<number | null>(null)
+
+    const minSwipeDistance = 40
+
+    const handleTouchStart = (e: React.TouchEvent) => {
+        setTouchEnd(null)
+        setTouchStart(e.targetTouches[0].clientX)
+    }
+
+    const handleTouchMove = (e: React.TouchEvent) => {
+        setTouchEnd(e.targetTouches[0].clientX)
+    }
+
+    const handleTouchEnd = (testimonialsLength: number) => {
+        if (!touchStart || !touchEnd) return
+        const distance = touchStart - touchEnd
+        const isLeftSwipe = distance > minSwipeDistance
+        const isRightSwipe = distance < -minSwipeDistance
+        if (isLeftSwipe && mobileIndex < testimonialsLength - 1) {
+            setMobileIndex(prev => prev + 1)
+        }
+        if (isRightSwipe && mobileIndex > 0) {
+            setMobileIndex(prev => prev - 1)
+        }
+    }
 
     useEffect(() => {
         const fetchData = async () => {
@@ -61,43 +91,48 @@ export default function VouchingSection() {
     }
 
     const testimonials = sectionData.testimonials || []
-    const NUM_ROWS = Math.ceil(testimonials.length / 2)
+    const NUM_ROWS = Math.ceil(testimonials.length / 3)
 
     const cardStyle = (isActive: boolean, isMobile: boolean = false) => ({
-        height: isMobile ? '300px' : `${CARD_HEIGHT}px`,
+        height: isMobile ? '320px' : `${CARD_HEIGHT}px`,
+        border: '1px solid transparent',
         backgroundImage: isActive
-            ? 'linear-gradient(180deg, rgba(244, 129, 32, 0.48) 0%, rgba(35, 31, 32, 0.54) 100%), linear-gradient(180deg, rgba(244, 129, 32, 0.36) 0%, rgba(244, 129, 32, 0.24) 81%)'
-            : 'linear-gradient(180deg, rgba(96, 96, 96, 0.36) 0%, rgba(74, 74, 74, 0.48) 100%)',
-        backgroundOrigin: isActive ? 'border-box' as const : undefined,
-        backgroundClip: isActive ? 'padding-box, border-box' as const : undefined,
+            ? 'linear-gradient(180deg, rgba(244, 129, 32, 0.15) 0%, rgba(35, 31, 32, 0) 100%), linear-gradient(#4A4A4A, #4A4A4A), linear-gradient(180deg, #F48120 0%, #545656 80.8%)'
+            : 'linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(35, 31, 32, 0) 100%), linear-gradient(#4A4A4A, #4A4A4A), linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(84, 86, 86, 0) 100%)',
+        backgroundOrigin: 'border-box',
+        backgroundClip: isActive ? 'padding-box, padding-box, border-box' : 'padding-box, padding-box, border-box',
     })
 
     return (
-        <section className="w-full bg-[#4A4A4A] py-10 lg:py-24 overflow-hidden">
-            <div className="container mx-auto px-4 lg:px-8">
+        <section className="w-full bg-[#4A4A4A] py-10 sm:py-14 md:py-16 lg:py-24 overflow-hidden">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
 
-                {/* Stacked layout for tablet/small desktop, side-by-side for xl+ */}
-                <div className="flex flex-col xl:grid xl:grid-cols-[35%_65%] xl:items-center gap-10 xl:gap-0">
+                {/* Part 1: Header (Centered at the top) */}
+                <div className="flex flex-col items-center justify-center text-center z-10 w-full mb-8 sm:mb-12 lg:mb-16">
+                    <h2
+                        className="font-montserrat font-extrabold text-[28px] xs:text-[32px] sm:text-[36px] md:text-[42px] lg:text-[48px] leading-[110%] sm:leading-[100%] tracking-normal text-center capitalize w-full max-w-[90vw] sm:max-w-[480px] lg:max-w-[550px] text-white mb-3 sm:mb-4 xl:mb-6 mx-auto"
+                        dangerouslySetInnerHTML={{
+                            __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
+                        }}
+                    />
+                    <p className="font-montserrat font-medium text-[15px] sm:text-[18px] md:text-[20px] lg:text-[24px] leading-[22px] sm:leading-[28px] md:leading-[32px] lg:leading-[36px] tracking-normal text-center text-white w-full max-w-[90vw] sm:max-w-[646px] mx-auto mt-3 sm:mt-4 lg:mt-6">
+                        {sectionData.sectionDescription}
+                    </p>
+                </div>
 
-                    {/* Part 1: Header (Top on tablet/laptop, Left on xl+) */}
-                    <div className="text-center xl:text-left z-10 w-full xl:w-auto">
-                        <h2
-                            className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[52px] font-semibold text-white mb-4 xl:mb-6 leading-tight"
-                            dangerouslySetInnerHTML={{
-                                __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
-                            }}
-                        />
-                        <p className="text-base sm:text-lg lg:text-[20px] xl:text-[24px] font-normal text-gray-300 max-w-2xl leading-relaxed mx-auto xl:mx-0">
-                            {sectionData.sectionDescription}
-                        </p>
-                    </div>
-
-                    {/* Part 2 & 3: Cards and Navigation (Below on tablet/laptop, Right on xl+) */}
+                {/* Content block: Testimonials */}
+                <div className="flex flex-col items-center gap-6 sm:gap-10">
                     <div className="flex flex-col items-center xl:items-start gap-6 w-full">
 
-                        {/* ── MOBILE: 1 card at a time, horizontal slide ── */}
-                        <div className="sm:hidden w-full">
-                            <div className="overflow-hidden w-full" style={{ height: `${CARD_HEIGHT + 40}px`, paddingTop: '20px', paddingBottom: '20px' }}>
+                        {/* ── MOBILE & SMALL TABLET (< md): 1 card at a time, horizontal slide with touch swipe ── */}
+                        <div className="md:hidden w-full">
+                            <div 
+                                className="overflow-hidden w-full" 
+                                style={{ height: `${CARD_HEIGHT + 20}px`, paddingTop: '20px', paddingBottom: '20px' }}
+                                onTouchStart={handleTouchStart}
+                                onTouchMove={handleTouchMove}
+                                onTouchEnd={() => handleTouchEnd(testimonials.length)}
+                            >
                                 <div
                                     className="flex"
                                     style={{
@@ -111,33 +146,50 @@ export default function VouchingSection() {
                                         return (
                                             <div
                                                 key={testimonial.id}
-                                                className={`flex-shrink-0 rounded-[32px] flex flex-col items-center pt-6 transition-all duration-500 ${isActive ? 'scale-100' : 'scale-90'}`}
-                                                style={{
-                                                    width: `${100 / testimonials.length}%`,
-                                                    ...cardStyle(isActive, true)
-                                                }}
+                                                style={{ width: `${100 / testimonials.length}%` }}
+                                                className="flex justify-center items-center px-3 sm:px-6"
                                             >
-                                                {(testimonial.image && testimonial.image !== "") ? (
-                                                    <Image src={testimonial.image} alt={testimonial.name || "Profile Placeholder"} width={65} height={65} className="object-contain mb-2 -mt-6 rounded-full" />
-                                                ) : (
-                                                    <div className="w-[65px] h-[65px] bg-gray-200 rounded-full mb-2 -mt-6 flex items-center justify-center"></div>
-                                                )}
-                                                <h3 className="text-[14px] font-bold text-[#F07521] text-center mb-1 px-4">{testimonial.name}</h3>
-                                                <p
-                                                    className="text-white/80 text-center text-[12px] font-normal leading-relaxed px-4"
+                                                <div
+                                                    onClick={() => setMobileIndex(idx)}
+                                                    className={`flex-shrink-0 rounded-[24px] flex flex-col items-center pt-6 transition-all duration-300 ease-out cursor-pointer w-full max-w-[310px] xs:max-w-[340px] sm:max-w-[380px] ${isActive ? 'scale-100' : 'scale-95'}`}
                                                     style={{
-                                                        display: '-webkit-box',
-                                                        WebkitLineClamp: 5,
-                                                        WebkitBoxOrient: 'vertical',
-                                                        overflow: 'hidden'
+                                                        ...cardStyle(isActive, true)
                                                     }}
-                                                >&quot;{testimonial.quote}&quot;</p>
-                                                <button
-                                                    onClick={() => setSelectedTestimonial(testimonial)}
-                                                    className="text-[#F48120] text-xs font-semibold hover:underline mt-auto mb-6"
                                                 >
-                                                    Read More
-                                                </button>
+                                                    {(testimonial.image && testimonial.image !== "") ? (
+                                                        <Image src={testimonial.image} alt={testimonial.name || "Profile Placeholder"} width={100} height={100} className={`object-cover mb-2 -mt-6 rounded-[100px] w-[90px] h-[90px] sm:w-[100px] sm:h-[100px] border-2 transition-colors duration-300 ${isActive ? 'border-[#F48120]' : 'border-transparent'}`} />
+                                                    ) : (
+                                                        <div className={`w-[90px] h-[90px] sm:w-[100px] sm:h-[100px] bg-gray-200 rounded-[100px] mb-2 -mt-6 flex items-center justify-center border-2 transition-colors duration-300 ${isActive ? 'border-[#F48120]' : 'border-transparent'}`}></div>
+                                                    )}
+                                                    <h3 className="font-montserrat font-semibold text-[16px] sm:text-[18px] leading-[100%] tracking-normal text-[#DDC28B] text-center w-full mx-auto mb-2 px-4">
+                                                        {testimonial.name}
+                                                        {testimonial.designation && (
+                                                            <span className="block font-medium text-[14px] sm:text-[16px] leading-[20px] sm:leading-[24px] mt-1 text-white">
+                                                                {testimonial.designation}
+                                                            </span>
+                                                        )}
+                                                        {testimonial.branch && (
+                                                            <span className="block font-normal italic text-[13px] sm:text-[14px] leading-[20px] sm:leading-[24px] text-white">
+                                                                {testimonial.branch}
+                                                            </span>
+                                                        )}
+                                                    </h3>
+                                                    <p
+                                                        className="text-white/80 text-center text-[13px] sm:text-[14px] font-normal leading-relaxed px-4"
+                                                        style={{
+                                                            display: '-webkit-box',
+                                                            WebkitLineClamp: 5,
+                                                            WebkitBoxOrient: 'vertical',
+                                                            overflow: 'hidden'
+                                                        }}
+                                                    >&quot;{testimonial.quote}&quot;</p>
+                                                    <button
+                                                        onClick={() => setSelectedTestimonial(testimonial)}
+                                                        className="text-[#F48120] text-xs sm:text-sm font-semibold hover:underline mt-auto mb-6"
+                                                    >
+                                                        Read More
+                                                    </button>
+                                                </div>
                                             </div>
                                         )
                                     })}
@@ -164,9 +216,9 @@ export default function VouchingSection() {
                             </div>
                         </div>
 
-                        {/* ── SM+: 2 cards per row, vertical scroll ── */}
-                        <div className="hidden sm:flex items-center justify-center xl:justify-start gap-4 w-full">
-                            <div className="overflow-hidden" style={{ maxWidth: '100%', height: `${CARD_HEIGHT + 40}px`, paddingTop: '20px', paddingBottom: '20px' }}>
+                        {/* ── TABLET / LAPTOP / DESKTOP (>= md): 3 cards per row, vertical scroll ── */}
+                        <div className="hidden md:flex flex-col items-center justify-center w-full mt-4">
+                            <div className="overflow-hidden w-full flex justify-center" style={{ height: `${CARD_HEIGHT + 40}px`, paddingTop: '20px', paddingBottom: '20px' }}>
                                 <div
                                     className="flex flex-col gap-6"
                                     style={{
@@ -175,23 +227,36 @@ export default function VouchingSection() {
                                     }}
                                 >
                                     {Array.from({ length: NUM_ROWS }).map((_, rIdx) => (
-                                        <div key={rIdx} className="flex gap-6">
-                                            {testimonials.slice(rIdx * 2, rIdx * 2 + 2).map((testimonial, colIndex) => {
-                                                const isActive = rIdx === rowIndex && colIndex === 0
+                                        <div key={rIdx} className="flex gap-3 lg:gap-6 justify-center w-full">
+                                            {testimonials.slice(rIdx * 3, rIdx * 3 + 3).map((testimonial, colIndex) => {
+                                                const isActive = rIdx === rowIndex && colIndex === mobileIndex // Repurposing mobileIndex as activeColIndex for desktop
                                                 return (
                                                     <div
                                                         key={testimonial.id}
-                                                        className={`flex-shrink-0 rounded-[42px] flex flex-col items-center pt-8 transition-all duration-500 ${isActive ? 'scale-100' : 'scale-95'} w-[300px] xl:w-[345.12px]`}
+                                                        onClick={() => setMobileIndex(colIndex)}
+                                                        className={`flex-shrink-0 rounded-[24px] flex flex-col items-center pt-8 transition-all duration-300 ease-out cursor-pointer ${isActive ? 'scale-100' : 'scale-95'} w-[224px] lg:w-[300px] xl:w-[410.67px]`}
                                                         style={{ ...cardStyle(isActive) }}
                                                     >
                                                         {(testimonial.image && testimonial.image !== "") ? (
-                                                            <Image src={testimonial.image} alt={testimonial.name || "Profile Placeholder"} width={70} height={70} className="object-contain mb-2 -mt-6 rounded-full" />
+                                                            <Image src={testimonial.image} alt={testimonial.name || "Profile Placeholder"} width={100} height={100} className={`object-cover mb-2 -mt-6 rounded-[100px] w-[80px] h-[80px] lg:w-[100px] lg:h-[100px] border-2 transition-colors duration-300 ${isActive ? 'border-[#F48120]' : 'border-transparent'}`} />
                                                         ) : (
-                                                            <div className="w-[70px] h-[70px] bg-gray-200 rounded-full mb-2 -mt-6 flex items-center justify-center"></div>
+                                                            <div className={`w-[80px] h-[80px] lg:w-[100px] lg:h-[100px] bg-gray-200 rounded-[100px] mb-2 -mt-6 flex items-center justify-center border-2 transition-colors duration-300 ${isActive ? 'border-[#F48120]' : 'border-transparent'}`}></div>
                                                         )}
-                                                        <h3 className="text-[16px] font-bold text-[#F07521] text-center mb-1 px-4">{testimonial.name}</h3>
+                                                        <h3 className="font-montserrat font-semibold text-[15px] lg:text-[18px] leading-[100%] tracking-normal text-[#DDC28B] text-center w-full mx-auto mb-3 lg:mb-4 px-3 lg:px-6">
+                                                            {testimonial.name}
+                                                            {testimonial.designation && (
+                                                                <span className="block font-medium text-[13px] lg:text-[16px] leading-[20px] lg:leading-[24px] mt-1 text-white">
+                                                                    {testimonial.designation}
+                                                                </span>
+                                                            )}
+                                                            {testimonial.branch && (
+                                                                <span className="block font-normal italic text-[12px] lg:text-[14px] leading-[20px] lg:leading-[24px] text-white">
+                                                                    {testimonial.branch}
+                                                                </span>
+                                                            )}
+                                                        </h3>
                                                         <p
-                                                            className="text-white/80 text-center text-[15px] font-normal leading-relaxed px-6 mb-2"
+                                                            className="text-white/80 text-center text-[13px] lg:text-[15px] font-normal leading-relaxed px-3 lg:px-6 mb-2"
                                                             style={{
                                                                 display: '-webkit-box',
                                                                 WebkitLineClamp: 5,
@@ -204,7 +269,7 @@ export default function VouchingSection() {
                                                                 e.stopPropagation();
                                                                 setSelectedTestimonial(testimonial);
                                                             }}
-                                                            className="text-[#F48120] text-[13px] font-semibold hover:underline mt-auto mb-8 z-30"
+                                                            className="text-[#F48120] text-[12px] lg:text-[13px] font-semibold hover:underline mt-auto mb-6 lg:mb-8 z-30"
                                                         >
                                                             Read More
                                                         </button>
@@ -216,26 +281,34 @@ export default function VouchingSection() {
                                 </div>
                             </div>
 
-                            {/* Side dots: 1 per row
-                            <div className="flex flex-col gap-4 ml-2 z-20 relative">
-                                {Array.from({ length: NUM_ROWS }).map((_, idx) => (
+                            {/* Center bottom dots (Controls active card highlight) */}
+                            <div className="flex flex-row justify-center items-center gap-2 mt-8 z-20 w-full">
+                                {testimonials.slice(rowIndex * 3, rowIndex * 3 + 3).map((_, colIndex) => (
                                     <button
-                                        key={idx}
-                                        onClick={() => setRowIndex(idx)}
-                                        className="relative flex items-center justify-center w-6 h-6"
-                                        aria-label={`View testimonial row ${idx + 1}`}
+                                        key={colIndex}
+                                        onClick={() => setMobileIndex(colIndex)}
+                                        className="relative flex items-center justify-center cursor-pointer"
+                                        style={{
+                                            width: colIndex === mobileIndex ? '19.76px' : '5px',
+                                            height: colIndex === mobileIndex ? '19.76px' : '5px',
+                                            transition: 'width 0.3s ease, height 0.3s ease'
+                                        }}
+                                        aria-label={`Highlight card ${colIndex + 1}`}
                                     >
-                                        {idx === rowIndex && (
-                                            <div className="absolute rounded-full ring-2 ring-[#F48120] animate-pulse" style={{ width: '19.76px', height: '19.76px' }} />
-                                        )}
                                         <div
-                                            className={`rounded-full transition-all duration-300 ${idx === rowIndex ? 'bg-[#F48120]' : 'bg-gray-400 hover:bg-gray-300'}`}
-                                            style={{ width: '4.94px', height: '4.94px' }}
+                                            className={`rounded-full transition-all duration-300 ${colIndex === mobileIndex ? 'bg-transparent border border-[#F48120]' : 'bg-[#D9D9D9] hover:bg-gray-300'}`}
+                                            style={{
+                                                width: '100%',
+                                                height: '100%',
+                                                borderWidth: colIndex === mobileIndex ? '1.24px' : '0px'
+                                            }}
                                         />
+                                        {colIndex === mobileIndex && (
+                                            <div className="absolute rounded-full bg-[#F48120]" style={{ width: '5px', height: '5px' }} />
+                                        )}
                                     </button>
                                 ))}
                             </div>
-                            */}
                         </div>
 
                     </div>
