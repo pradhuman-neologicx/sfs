@@ -1,6 +1,7 @@
 import ErpHeroSection from "./erp-hero-section"
 import UpgradeToSfsSection from "./upgrade-to-sfs-section"
 import ManagesItAllSection from "./manages-it-all-section"
+import TraditionalErpVsSchoolOsSection from "./traditional-erp-vs-school-os-section"
 import ErpHeroImageSection from "./erp-hero-image-section"
 import ErpWhatIsSection from "./erp-what-is-section"
 import ErpWhySection from "./erp-why-section"
@@ -22,7 +23,8 @@ export default function ErpContent() {
     <main className="relative w-full" style={{ fontFamily: "'Inter', sans-serif" }}>
       <ErpHeroSection />
       <UpgradeToSfsSection />
-      <ManagesItAllSection />
+      {/* <ManagesItAllSection /> */}
+      <TraditionalErpVsSchoolOsSection />
       <ErpPlatformInActionSection />
       <ErpAiChatbotSection />
       <ErpWhatYouGainSection />
