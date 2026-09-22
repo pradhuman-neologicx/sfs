@@ -138,3 +138,28 @@
     overflow-x: hidden;
   }
 }
+
+@layer utilities {
+  .sidebar-scrollbar {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--color-orange) transparent !important;
+  }
+  
+  .sidebar-scrollbar::-webkit-scrollbar {
+    display: block !important;
+    width: 4px !important;
+  }
+  
+  .sidebar-scrollbar::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+  
+  .sidebar-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--color-orange) !important;
+    border-radius: 9999px !important;
+    border-top: 150px solid transparent !important;
+    border-bottom: 150px solid transparent !important;
+    background-clip: padding-box !important;
+    min-height: 350px !important;
+  }
+}

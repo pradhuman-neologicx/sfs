@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform, useInView, useMotionValue, AnimatePresence } from "framer-motion"
 import { useState, useEffect, useRef } from "react"
 import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 interface SidebarItem {
   id: string
@@ -74,7 +75,6 @@ function SidebarItemComponent({
     >
       <motion.button
         onClick={() => onItemClick(item.id, index)}
-        onMouseEnter={() => onItemClick(item.id, index)}
         className={`w-full lg:w-full text-left py-2 sm:py-2.5 md:py-3 px-3 lg:px-4 transition-all duration-300 text-sm sm:text-base md:text-[18px] lg:text-[18px] xl:text-[20px] font-semibold whitespace-normal lg:whitespace-normal overflow-visible ${isActive
           ? "text-[#F48120] bg-gradient-to-b from-[#F48120]/30 to-transparent rounded-t-2xl"
           : "text-gray-800 hover:text-[#F48120] hover:bg-gray-50"
@@ -175,10 +175,10 @@ function DeviceMockupComponent({
   }
 
   return (
-    <div className="flex flex-row gap-3 sm:gap-4 md:gap-3 lg:gap-4 xl:gap-3 mt-3 items-center lg:items-end xl:items-center justify-center">
+    <div className="flex flex-row gap-2 xs:gap-3 sm:gap-4 md:gap-5 lg:gap-4 xl:gap-6 2xl:gap-8 mt-2 sm:mt-3 lg:mt-0 items-center lg:items-end xl:items-center justify-center w-full max-w-full overflow-hidden">
       {/* Desktop/Tablet Mockup - Using SVG Frame */}
       <motion.div
-        className="flex justify-center lg:items-end xl:items-center flex-shrink-0 w-full lg:w-full xl:w-full h-[200px] sm:h-[250px] md:h-[300px] lg:h-[450px] xl:h-[550px] max-w-[200px] sm:max-w-[250px] md:max-w-[300px] lg:max-w-[520px] xl:max-w-[650px]"
+        className="flex justify-center lg:items-end xl:items-center flex-shrink-0 w-full lg:w-full xl:w-full h-[150px] xs:h-[190px] sm:h-[250px] md:h-[330px] lg:h-[430px] xl:h-[530px] 2xl:h-[620px] max-w-[160px] xs:max-w-[210px] sm:max-w-[290px] md:max-w-[410px] lg:max-w-[510px] xl:max-w-[650px] 2xl:max-w-[760px]"
         animate={{
           opacity: targetOpacity, // Apply opacity animation on all screen sizes
         }}
@@ -229,7 +229,7 @@ function DeviceMockupComponent({
       {/* Mobile Mockup Container with Chevron - Wrapped for mobile layout */}
       <div className="flex-shrink-0 flex flex-row lg:flex-col items-center lg:items-end xl:items-center gap-0 lg:gap-0">
         <motion.div
-          className="w-20 sm:w-24 md:w-32 lg:w-36 xl:w-56 flex justify-center lg:items-end xl:items-center h-[200px] pt-2 md:pt-0 sm:h-[250px] md:h-[300px] lg:h-[350px] xl:h-[450px] mt-0 sm:mt-0 md:mt-0 max-w-[120px] sm:max-w-[150px] md:max-w-[180px] lg:max-w-[200px] xl:max-w-[250px]"
+          className="w-14 xs:w-18 sm:w-24 md:w-32 lg:w-36 xl:w-48 2xl:w-56 flex justify-center lg:items-end xl:items-center h-[150px] xs:h-[190px] sm:h-[250px] md:h-[330px] lg:h-[350px] xl:h-[440px] 2xl:h-[510px] max-w-[75px] xs:max-w-[100px] sm:max-w-[140px] md:max-w-[180px] lg:max-w-[200px] xl:max-w-[250px] 2xl:max-w-[290px]"
           animate={{
             opacity: targetOpacity,
           }}
@@ -403,23 +403,45 @@ export default function ErpPlatformInActionSection() {
     offset: ["start 0.8", "end 0.2"],
   })
 
-  useEffect(() => {
-    if (!isInView) return
-
-    const unsubscribe = activeIndex.on("change", (latest) => {
-      if (sidebarItems.length === 0) return;
-      const index = Math.min(
-        Math.max(0, Math.round(latest)),
-        sidebarItems.length - 1
-      )
-      setActiveItem(sidebarItems[index].id)
-    })
-    return () => unsubscribe()
-  }, [activeIndex, isInView])
-
-  // Handle sidebar item click - simply update active item
+  // Handle sidebar item click - update active item and scroll containers
   const handleSidebarItemClick = (id: string, index: number) => {
     setActiveItem(id)
+    
+    // Scroll the sidebar container to center the selected item
+    const container = scrollableContainerRef.current
+    if (container) {
+      isScrollingSidebar.current = true
+      if (isMobile) {
+        const itemWidth = container.scrollWidth / sidebarItems.length
+        const targetScrollLeft = index * itemWidth + itemWidth / 2 - container.clientWidth / 2
+        container.scrollTo({ left: targetScrollLeft, behavior: 'smooth' })
+      } else {
+        const itemHeight = container.scrollHeight / sidebarItems.length
+        const targetScrollTop = index * itemHeight + itemHeight / 2 - container.clientHeight / 2
+        container.scrollTo({ top: targetScrollTop, behavior: 'smooth' })
+      }
+      setTimeout(() => {
+        isScrollingSidebar.current = false
+      }, 500)
+    }
+
+    // Scroll the device container to match the selected item
+    const deviceContainer = deviceScrollableContainerRef.current
+    if (deviceContainer) {
+      isScrollingDevice.current = true
+      if (isMobile) {
+        const itemWidth = deviceContainer.scrollWidth / sidebarItems.length
+        const targetScrollLeft = index * itemWidth + itemWidth / 2 - deviceContainer.clientWidth / 2
+        deviceContainer.scrollTo({ left: targetScrollLeft, behavior: 'smooth' })
+      } else {
+        const itemHeight = deviceContainer.scrollHeight / sidebarItems.length
+        const targetScrollTop = index * itemHeight + itemHeight / 2 - deviceContainer.clientHeight / 2
+        deviceContainer.scrollTo({ top: targetScrollTop, behavior: 'smooth' })
+      }
+      setTimeout(() => {
+        isScrollingDevice.current = false
+      }, 500)
+    }
   }
 
   // Handle next sidebar item (for mobile chevron) - cycles to next item
@@ -917,52 +939,58 @@ export default function ErpPlatformInActionSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full bg-white py-8 sm:py-14 md:py-18 lg:py-24 xl:py-32 overflow-hidden"
+      className="relative w-full bg-white py-6 xs:py-8 sm:py-12 md:py-16 lg:py-24 xl:py-32 overflow-hidden"
     >
-      <div className="w-full max-w-[1400px] xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
+      <div className="w-full max-w-[1400px] xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16">
         {/* Title */}
         {/* Header Section with Title, Description and Navigation Buttons */}
-        <div className="flex flex-col lg:flex-row justify-between items-end mb-8 sm:mb-10 md:mb-14 lg:mb-20 mx-2 sm:mx-4 md:mx-6 lg:mx-12 xl:mx-16">
+        <div className="relative flex flex-col items-center w-full mb-6 sm:mb-10 md:mb-14 lg:mb-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6 }}
-            className="text-left max-w-3xl"
+            className="flex flex-col items-center max-w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl text-center px-2 sm:px-0"
           >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-800 leading-tight">
-              {heading}
+            <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-[48px] font-extrabold leading-tight sm:leading-snug lg:leading-[64px] capitalize max-w-full sm:max-w-lg lg:max-w-[517px] font-montserrat text-gray-800 text-center">
+              {heading.split(/\b(in)\b/gi).map((part, index) => 
+                part.toLowerCase() === 'in' ? (
+                  <span key={index} className="text-[#F37521]">{part}</span>
+                ) : (
+                  part
+                )
+              )}
             </h2>
-            <p className="mt-4 text-lg sm:text-xl md:text-2xl font-normal text-gray-600 whitespace-pre-wrap">
+            <p className="mt-2 xs:mt-3 sm:mt-4 text-xs xs:text-sm sm:text-base md:text-xl lg:text-[24px] font-medium leading-normal sm:leading-relaxed lg:leading-[36px] font-montserrat text-[#4A4A4A] whitespace-pre-wrap text-center max-w-full sm:max-w-xl lg:max-w-[564px] align-middle">
               {description}
             </p>
           </motion.div>
 
-          {/* Navigation Buttons */}
-          <div className="flex gap-4 mt-6 lg:mt-0 shrink-0">
+          {/* Navigation Buttons - Always positioned on the right */}
+          <div className="flex gap-2.5 sm:gap-3 md:gap-4 mt-4 sm:mt-6 lg:mt-0 shrink-0 w-full lg:w-auto justify-end lg:absolute lg:right-0 lg:bottom-0">
             <button
               onClick={handlePrevSidebarItem}
-              className="w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none hover:bg-gray-50"
+              className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full bg-white shadow-md flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none hover:bg-gray-50 border border-gray-100"
               aria-label="Previous item"
             >
-              <img src="/images/left.svg" alt="Previous" className="w-[24px] h-[14.1px]" />
+              <img src="/images/left.svg" alt="Previous" className="w-[18px] sm:w-[22px] md:w-[24px] h-[11px] sm:h-[13px] md:h-[14px]" />
             </button>
             <button
               onClick={handleNextSidebarItem}
-              className="w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none hover:bg-gray-50"
+              className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full bg-white shadow-md flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none hover:bg-gray-50 border border-gray-100"
               aria-label="Next item"
             >
-              <img src="/images/Righ.svg" alt="Next" className="w-[24px] h-[14.1px]" />
+              <img src="/images/Righ.svg" alt="Next" className="w-[18px] sm:w-[22px] md:w-[24px] h-[11px] sm:h-[13px] md:h-[14px]" />
             </button>
           </div>
         </div>
 
         {/* Main Content: Devices on top (mobile), Sidebar at bottom (mobile) */}
-        <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 md:gap-6 lg:gap-8 xl:gap-12 items-start mx-2 sm:mx-4 md:mx-6 lg:mx-12 xl:mx-16">
+        <div className="flex flex-col lg:flex-row gap-6 sm:gap-8 lg:gap-6 xl:gap-10 2xl:gap-14 items-start justify-between w-full">
           {/* Left Sidebar - Bottom on mobile, Left on desktop */}
           <div
             ref={sidebarRef}
-            className="w-full lg:w-48 xl:w-72 flex-shrink-0 overflow-visible order-2 lg:order-1"
+            className="w-full lg:w-56 xl:w-72 2xl:w-80 flex-shrink-0 overflow-visible order-2 lg:order-1"
           >
             <div className="bg-white lg:sticky lg:top-24">
               {/* Arrow Icon - Hidden on mobile */}
@@ -980,30 +1008,19 @@ export default function ErpPlatformInActionSection() {
                 </motion.div>
               </div>
 
-              {/* Sidebar Items - Grid on mobile, vertical list on desktop */}
-              <div
-                ref={scrollableContainerRef}
-                className="lg:max-h-[600px] xl:max-h-[700px] overflow-y-auto lg:overflow-y-auto overflow-x-hidden lg:overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-                style={{
-                  scrollbarWidth: 'none',
-                  msOverflowStyle: 'none',
-                }}
+              {/* Sidebar Items - Grid on mobile/tablet, vertical list on desktop */}
+              <ScrollArea
+                className="lg:h-[460px] xl:h-[560px] 2xl:h-[640px] pr-2"
+                viewportRef={scrollableContainerRef} 
+                viewportClassName="scroll-smooth"
+                thumbClassName="!bg-transparent before:absolute before:inset-x-0 before:top-0 before:h-[50px] before:bg-[#F48120] before:rounded-full"
+                scrollbarClassName="w-[5px] bg-[#EBE3DD4D] rounded-full"
               >
-                {/* Mobile: Grid Layout - 3 columns, 5 rows (15 items) */}
-                <div className="lg:hidden bg-white">
-                  <nav className="grid grid-cols-3 min-w-0">
+                {/* Mobile & Tablet: Responsive Grid Layout */}
+                <div className="lg:hidden bg-[#EBE3DD] border border-[#EBE3DD] rounded-xl overflow-hidden shadow-sm my-2">
+                  <nav className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 min-w-0 gap-[1px] bg-[#EBE3DD]">
                     {sidebarItems.map((item, index) => {
                       const isActive = activeItem === item.id
-
-                      // Calculate row and column position (3 columns, 5 rows)
-                      const row = Math.floor(index / 3)
-                      const col = index % 3
-                      const isLastRow = row === 4 // 5 rows (0-4), last row is row 4
-                      const isLastCol = col === 2
-
-                      // Add dividers: right border except for last column, bottom border except for last row
-                      const showRightDivider = !isLastCol
-                      const showBottomDivider = !isLastRow
 
                       return (
                         <div
@@ -1012,22 +1029,14 @@ export default function ErpPlatformInActionSection() {
                             sidebarItemRefs.current[index] = el
                           }}
                           data-sidebar-item={index}
-                          className={`${showBottomDivider ? 'border-b border-[#EBE3DD]' : ''
-                            } relative overflow-hidden min-w-0`}
+                          className="bg-white min-w-0 flex items-center justify-center min-h-[48px] xs:min-h-[52px] sm:min-h-[56px]"
                           style={{ minWidth: 0 }}
                         >
-                          {/* Column divider with vertical padding to not touch row lines */}
-                          {showRightDivider && (
-                            <div
-                              className="absolute right-0 w-px bg-[#EBE3DD] top-3 bottom-3 sm:top-4 sm:bottom-4 z-10"
-                            />
-                          )}
                           <motion.button
                             onClick={() => handleSidebarItemClick(item.id, index)}
-                            onMouseEnter={() => handleSidebarItemClick(item.id, index)}
-                            className={`w-full h-full text-center py-3 sm:py-4 px-2 sm:px-3 transition-all duration-300 text-xs sm:text-sm font-semibold whitespace-normal break-words ${isActive
-                              ? "text-[#F48120] bg-gradient-to-b from-[#F48120]/25 to-transparent rounded-t-2xl"
-                              : "text-gray-800 hover:text-[#F48120] hover:bg-gray-50 border-b border-[#EBE3DD]"
+                            className={`w-full h-full text-center py-2 xs:py-2.5 sm:py-3 px-1.5 xs:px-2 sm:px-3 transition-all duration-300 text-[11px] xs:text-xs sm:text-sm font-semibold flex items-center justify-center whitespace-normal break-words ${isActive
+                              ? "text-[#F48120] bg-gradient-to-b from-[#F48120]/20 to-white font-bold"
+                              : "text-gray-800 hover:text-[#F48120] hover:bg-gray-50 bg-white"
                               }`}
                             style={{
                               wordBreak: 'break-word',
@@ -1074,12 +1083,12 @@ export default function ErpPlatformInActionSection() {
                     )
                   })}
                 </nav>
-              </div>
+              </ScrollArea>
             </div>
           </div>
 
           {/* Right Side: Device Mockup - Top on mobile, Right on desktop */}
-          <div className="flex-1 w-full order-1 lg:order-2">
+          <div className="flex-1 w-full order-1 lg:order-2 flex justify-center items-center">
             <DeviceMockupComponent
               device={devices[sidebarItems.findIndex(item => item.id === activeItem)]}
               index={sidebarItems.findIndex(item => item.id === activeItem)}
