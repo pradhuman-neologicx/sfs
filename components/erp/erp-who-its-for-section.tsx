@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from "react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 import { useSearchParams } from "next/navigation"
+import { LeftVector, RightVector } from "@/components/ui/vectors"
 
 interface PointItem {
     name: string
@@ -92,6 +93,21 @@ function WhoItsForContent() {
                 ])
 
                 if (whoJson?.data) {
+                    // Process role feature icons with ensureHttpsImageUrl for HTTPS proxying
+                    const processedRoles: any = {}
+                    if (whoJson.data.roles) {
+                        Object.keys(whoJson.data.roles).forEach((roleKey) => {
+                            const role = whoJson.data.roles[roleKey]
+                            processedRoles[roleKey] = {
+                                ...role,
+                                features: (role.features || []).map((f: any) => ({
+                                    ...f,
+                                    icon: ensureHttpsImageUrl(f.icon)
+                                }))
+                            }
+                        })
+                    }
+
                     setData({
                         title: whoJson.data.title,
                         points: whoJson.data.points.map((p: any) => ({
@@ -102,7 +118,7 @@ function WhoItsForContent() {
                             title: b.title,
                             icon: ensureHttpsImageUrl(b.icon)
                         })),
-                        roles: whoJson.data.roles,
+                        roles: Object.keys(processedRoles).length > 0 ? processedRoles : whoJson.data.roles,
                     })
                 }
 
@@ -232,16 +248,18 @@ function WhoItsForContent() {
                                     isActive ? 'bg-[#F48120]' : 'bg-[#232323]'
                                 } hover:bg-[#F48120] rounded-[8px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center p-4 sm:p-5 xl:p-[24px] gap-2.5 sm:gap-3 xl:gap-[10px] cursor-pointer`}
                             >
-                                <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center flex-shrink-0">
+                                <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center flex-shrink-0">
+                                    <LeftVector className="absolute left-0 h-[80%] w-auto text-white/35 pointer-events-none" />
                                     {btn.icon ? (
                                         <img 
                                             src={ensureHttpsImageUrl(btn.icon)} 
                                             alt={btn.title} 
-                                            className={`w-full h-full object-contain ${!isActive && 'brightness-0 invert'} group-hover:brightness-100 group-hover:invert-0 transition-all duration-300`} 
+                                            className="w-5 h-5 sm:w-6 sm:h-6 object-contain z-10 brightness-0 invert transition-all duration-300" 
                                         />
                                     ) : (
-                                        <div className="w-8 h-8 rounded-full bg-white/20"></div>
+                                        <div className="w-5 h-5 rounded-full bg-white/20 z-10"></div>
                                     )}
+                                    <RightVector className="absolute right-0 h-[80%] w-auto text-white/35 pointer-events-none" />
                                 </div>
                                 <span className="text-white font-medium text-sm sm:text-base xl:text-[16px] leading-tight text-left flex-grow line-clamp-2">
                                     {btn.title}
@@ -275,11 +293,17 @@ function WhoItsForContent() {
                                     index % 2 === 0 ? 'md:pr-6 lg:pr-8' : 'md:pl-6 lg:pl-8'
                                 }`}
                             >
-                                {/* Icon Container */}
-                                <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] lg:w-[88px] lg:h-[88px] bg-white rounded-[12px] sm:rounded-[16px] flex items-center justify-center shadow-md border border-gray-100">
+                                {/* Icon Container - Orange with Left & Right Vectors */}
+                                <div className="relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 lg:w-[84px] lg:h-[84px] bg-[#F48120] rounded-[16px] flex items-center justify-center shadow-md overflow-hidden">
+                                    <LeftVector className="absolute left-1 sm:left-1.5 h-[75%] w-auto text-white/40 pointer-events-none z-0" />
                                     {feature.icon && (
-                                        <img src={feature.icon} alt={feature.title} className="w-[70%] h-[70%] object-contain" />
+                                        <img 
+                                            src={ensureHttpsImageUrl(feature.icon)} 
+                                            alt={feature.title} 
+                                            className="relative z-10 w-7 h-7 sm:w-9 sm:h-9 object-contain brightness-0" 
+                                        />
                                     )}
+                                    <RightVector className="absolute right-1 sm:right-1.5 h-[75%] w-auto text-white/40 pointer-events-none z-0" />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <h4 className="text-[#333333] font-medium text-base sm:text-lg lg:text-xl mb-1.5 sm:mb-2.5">

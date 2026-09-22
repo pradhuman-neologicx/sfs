@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Footer from "@/components/new-home/footer"
 import { Maximize2 } from "lucide-react"
+import ErpGetDemoSection from "@/components/new-home/erp-get-demo-section"
 
 export default function ResourcesPage() {
     const [isRotated, setIsRotated] = useState(false)
@@ -32,7 +33,7 @@ export default function ResourcesPage() {
                     Coming Soon!
                 </h1>
                 <p className="text-base sm:text-[20px] font-normal text-gray-500 max-w-2xl mx-auto mb-8 md:mb-10 lg:mb-12 transition-all leading-relaxed">
-                    We’ve been working on something exciting... and it’s coming soon. Stay tuned!
+                    We’ve been working on something exciting. Stay Tuned!
                 </p>
 
                 {/* Subscription Form */}
@@ -55,6 +56,7 @@ export default function ResourcesPage() {
                 </div>
             </div>
 
+            <ErpGetDemoSection />
             <Footer />
         </main>
     )
