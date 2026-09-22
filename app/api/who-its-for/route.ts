@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server'
 import { fetchStrapi, getStrapiMediaUrl } from '@/lib/strapi'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
     try {
-        const query = 'populate[points][populate]=*&populate[Button][populate]=*&populate[Cards][populate]=*&populate[Features][populate][feature_images][populate]=*&populate[ParentCard][populate]=*&populate[AdminCard][populate]=*'
+        const query = 'populate[points][populate]=*&populate[Button][populate]=*&populate[Cards][populate]=*&populate[Features][populate][feature_images][populate]=*&populate[ParentCard][populate]=*&populate[AdminCard][populate]=*&populate[Management_Card][populate]=*'
         const endpoint = `/api/who-its-for-section?${query}`
         const json = await fetchStrapi(endpoint)
 
@@ -39,7 +41,7 @@ export async function GET() {
         const mapRoleFeatures = (list: any[]) => {
             if (!Array.isArray(list)) return []
             return list.map((item: any) => {
-                const iconRes = item.icon || item.Icon
+                const iconRes = item.icon || item.Icon || item.Icons
                 const iconData = iconRes?.data || iconRes
                 let iconUrl = ""
                 if (Array.isArray(iconData) && iconData.length > 0) {
@@ -103,16 +105,17 @@ export async function GET() {
                         title: itemData.Title_Admin || "",
                         description: itemData.Discription_Admin || "",
                         features: mapRoleFeatures(itemData.AdminCard)
+                    },
+                    management: {
+                        title: itemData.Title_Management || "",
+                        description: itemData.Discription_Management || "",
+                        features: mapRoleFeatures(itemData.Management_Card)
                     }
                 },
                 keyFeatures: keyFeaturesCards,
                 keyFeaturesTitle: firstFeatureGroup?.title || "Key Features",
                 keyFeaturesDescription: firstFeatureGroup?.Description || ""
             }
-        }, {
-            headers: {
-                'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-            },
         })
     } catch (error) {
         console.error('Error fetching Who Its For Section data:', error)

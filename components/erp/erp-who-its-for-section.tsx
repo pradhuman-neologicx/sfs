@@ -60,7 +60,7 @@ function WhoItsForContent() {
 
     useEffect(() => {
         const role = searchParams.get('role')
-        if (role && ['teachers', 'parents', 'admin'].includes(role)) {
+        if (role && ['teachers', 'parents', 'admin', 'management'].includes(role)) {
             setActiveRole(role)
         }
     }, [searchParams])
@@ -135,13 +135,14 @@ function WhoItsForContent() {
     const list2 = data.points.slice(midIndex)
 
     return (
-        <section className="w-full pt-16 md:pt-24 pb-8 md:pb-12 bg-[#FAF9F6]">
-            <div className="container mx-auto px-4">
+        <section className="w-full pt-10 sm:pt-16 md:pt-24 pb-10 sm:pb-14 md:pb-16 bg-[#FAF9F6]">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Header Section */}
                 <div className="flex flex-col lg:flex-row items-start justify-between gap-6 lg:gap-10 w-full text-left">
 
                     {/* Column 1: Title */}
-                    <div className="w-full lg:w-1/3 mb-8 lg:mb-0">
-                        <h2 className="text-[#333333] font-bold text-3xl sm:text-4xl lg:text-[44px] leading-tight">
+                    <div className="w-full lg:w-1/3 mb-2 sm:mb-4 lg:mb-0">
+                        <h2 className="text-[#333333] font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[44px] leading-tight sm:leading-snug lg:leading-tight">
                             {data.title.includes("For") ? (
                                 <>
                                     {data.title.split("For")[0]} <span className="text-[#F48120]">For</span>
@@ -152,14 +153,16 @@ function WhoItsForContent() {
                         </h2>
                     </div>
 
-                    {/* Divider 1 (Desktop) */}
-                    <div className="hidden lg:block w-[1px] bg-[#EBE3DD] self-stretch min-h-[200px]"></div>
+                    {/* Divider 1 (Desktop Vertical) */}
+                    <div className="hidden lg:block w-[1px] bg-[#EBE3DD] self-stretch min-h-[180px]"></div>
+                    {/* Divider 1 (Mobile Horizontal) */}
+                    <div className="block lg:hidden w-full h-[1px] bg-[#EBE3DD] my-1 sm:my-2"></div>
 
                     {/* Column 2 & 3 Container */}
-                    <div className="w-full lg:w-2/3 flex flex-col sm:flex-row md:flex-row gap-8 lg:gap-12 text-left">
+                    <div className="w-full lg:w-2/3 flex flex-col sm:flex-row gap-6 sm:gap-8 lg:gap-12 text-left">
                         {/* List 1 */}
-                        <div className="w-full lg:w-1/2">
-                            <ul className="grid grid-cols-2 lg:flex lg:flex-col gap-x-4 gap-y-4 lg:gap-4">
+                        <div className="w-full sm:w-1/2">
+                            <ul className="flex flex-col gap-3 sm:gap-4">
                                 {list1.map((item, index) => (
                                     <li key={index} className="flex items-start gap-3 sm:gap-4">
                                         <div className="flex-shrink-0 w-[14.22px] h-[14.22px] flex items-center justify-center mt-1">
@@ -171,18 +174,20 @@ function WhoItsForContent() {
                                                 />
                                             )}
                                         </div>
-                                        <span className="text-[#4A4A4A] text-sm sm:text-base lg:text-[18px] font-normal">{item.name}</span>
+                                        <span className="text-[#4A4A4A] text-sm sm:text-base lg:text-[18px] font-normal leading-snug">{item.name}</span>
                                     </li>
                                 ))}
                             </ul>
                         </div>
 
-                        {/* Divider 2 (Tablet & Desktop) */}
-                        <div className="hidden sm:block w-[1px] bg-[#EBE3DD] self-stretch min-h-[200px]"></div>
+                        {/* Divider 2 (Tablet & Desktop Vertical) */}
+                        <div className="hidden sm:block w-[1px] bg-[#EBE3DD] self-stretch min-h-[160px]"></div>
+                        {/* Divider 2 (Mobile Horizontal) */}
+                        <div className="block sm:hidden w-full h-[1px] bg-[#EBE3DD] my-1"></div>
 
                         {/* List 2 */}
-                        <div className="w-full lg:w-1/2">
-                            <ul className="grid grid-cols-2 lg:flex lg:flex-col gap-x-4 gap-y-4 lg:gap-4">
+                        <div className="w-full sm:w-1/2">
+                            <ul className="flex flex-col gap-3 sm:gap-4">
                                 {list2.map((item, index) => (
                                     <li key={index} className="flex items-start gap-3 sm:gap-4">
                                         <div className="flex-shrink-0 w-[14.22px] h-[14.22px] flex items-center justify-center mt-1">
@@ -194,7 +199,7 @@ function WhoItsForContent() {
                                                 />
                                             )}
                                         </div>
-                                        <span className="text-[#4A4A4A] text-sm sm:text-base lg:text-[18px] font-normal">{item.name}</span>
+                                        <span className="text-[#4A4A4A] text-sm sm:text-base lg:text-[18px] font-normal leading-snug">{item.name}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -202,18 +207,18 @@ function WhoItsForContent() {
                     </div>
                 </div>
 
-
                 {/* Separator Line */}
-                <div className="w-full h-[1px] bg-[#EBE3DD] mt-16 mb-12"></div>
+                <div className="w-full h-[1px] bg-[#EBE3DD] my-8 sm:my-12 lg:my-16"></div>
 
-                {/* Bottom Buttons */}
-                <div id="role-selection" className="flex flex-col md:flex-row md:flex-wrap md:justify-center lg:flex-nowrap lg:justify-between gap-4 sm:gap-6 lg:gap-8 w-full scroll-mt-24">
+                {/* Bottom Role Selection Buttons */}
+                <div id="role-selection" className="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:flex-row xl:justify-between gap-4 sm:gap-5 xl:gap-6 w-full scroll-mt-24">
                     {data.focusButtons.map((btn, index) => {
                         const getRoleKey = (title: string) => {
                             const t = title.toLowerCase();
                             if (t.includes('teacher')) return 'teachers';
                             if (t.includes('parent')) return 'parents';
                             if (t.includes('admin')) return 'admin';
+                            if (t.includes('management')) return 'management';
                             return 'teachers';
                         }
                         const roleKey = getRoleKey(btn.title)
@@ -223,21 +228,27 @@ function WhoItsForContent() {
                             <button
                                 key={index}
                                 onClick={() => setActiveRole(roleKey)}
-                                className={`relative group w-full md:w-[45%] lg:w-[32%] h-auto min-h-[88px] sm:min-h-[104px] md:order-${index + 1} lg:order-none ${isActive ? 'bg-[#F48120]' : 'bg-[#232323]'} hover:bg-[#F48120] rounded-[16px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center px-6 sm:px-8 py-4`}
+                                className={`relative group w-full xl:w-[308px] xl:flex-none min-h-[96px] sm:min-h-[104px] xl:h-[112px] ${
+                                    isActive ? 'bg-[#F48120]' : 'bg-[#232323]'
+                                } hover:bg-[#F48120] rounded-[8px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center p-4 sm:p-5 xl:p-[24px] gap-2.5 sm:gap-3 xl:gap-[10px] cursor-pointer`}
                             >
-                                <div className="w-12 h-12 flex items-center justify-center mr-4">
+                                <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center flex-shrink-0">
                                     {btn.icon ? (
-                                        <img src={btn.icon} alt={btn.title} className="w-full h-full object-contain" />
-                                    ) : null}
+                                        <img 
+                                            src={ensureHttpsImageUrl(btn.icon)} 
+                                            alt={btn.title} 
+                                            className={`w-full h-full object-contain ${!isActive && 'brightness-0 invert'} group-hover:brightness-100 group-hover:invert-0 transition-all duration-300`} 
+                                        />
+                                    ) : (
+                                        <div className="w-8 h-8 rounded-full bg-white/20"></div>
+                                    )}
                                 </div>
-                                <div className="flex-1 text-left">
-                                    <span className="text-white text-base sm:text-[20px] font-medium leading-tight block">
-                                        {btn.title}
-                                    </span>
-                                </div>
-                                <div className={`w-10 h-10 ${isActive ? 'bg-white/20' : 'bg-[#F48120]'} group-hover:bg-white/20 transition-colors duration-300 rounded-lg flex items-center justify-center ml-4 group-hover:translate-x-1 transition-transform`}>
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                <span className="text-white font-medium text-sm sm:text-base xl:text-[16px] leading-tight text-left flex-grow pr-8 line-clamp-2">
+                                    {btn.title}
+                                </span>
+                                <div className="absolute right-4 sm:right-5 xl:right-[24px] top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-colors flex-shrink-0">
+                                    <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M1 7H13M13 7L7 1M13 7L7 13" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                     </svg>
                                 </div>
                             </button>
@@ -246,10 +257,10 @@ function WhoItsForContent() {
                 </div>
 
                 {/* Content Section Below Buttons */}
-                <div className="w-full mt-16 md:mt-20">
+                <div className="w-full mt-10 sm:mt-14 lg:mt-20">
                     {/* Title and Description */}
-                    <div className="max-w-4xl mb-12">
-                        <h3 className="text-[#333333] font-semibold text-xl sm:text-2xl lg:text-[32px] leading-tight mb-4">
+                    <div className="max-w-4xl mb-8 sm:mb-10 lg:mb-12">
+                        <h3 className="text-[#333333] font-semibold text-xl sm:text-2xl lg:text-[32px] leading-tight mb-3 sm:mb-4">
                             {data.roles[activeRole]?.title}
                         </h3>
                         <p className="text-[#4A4A4A] font-medium text-sm sm:text-base lg:text-[18px] leading-relaxed">
@@ -258,20 +269,25 @@ function WhoItsForContent() {
                     </div>
 
                     {/* Feature Cards Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-6 lg:gap-10 relative">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 relative">
                         {/* Vertical Separator Line (Tablet & Desktop) */}
                         <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#EBE3DD] -translate-x-1/2"></div>
 
                         {(data.roles[activeRole]?.features || []).map((feature, index) => (
-                            <div key={index} className="flex flex-col sm:flex-row gap-3 sm:gap-4 md:gap-6">
+                            <div 
+                                key={index} 
+                                className={`flex flex-row items-start gap-4 sm:gap-5 md:gap-6 ${
+                                    index % 2 === 0 ? 'md:pr-6 lg:pr-8' : 'md:pl-6 lg:pl-8'
+                                }`}
+                            >
                                 {/* Icon Container */}
-                                <div className="flex-shrink-0 w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] bg-white rounded-[16px] flex items-center justify-center shadow-lg border border-gray-100">
+                                <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] lg:w-[88px] lg:h-[88px] bg-white rounded-[12px] sm:rounded-[16px] flex items-center justify-center shadow-md border border-gray-100">
                                     {feature.icon && (
-                                        <img src={feature.icon} alt={feature.title} className="w-[72%] h-[72%] object-contain" />
+                                        <img src={feature.icon} alt={feature.title} className="w-[70%] h-[70%] object-contain" />
                                     )}
                                 </div>
-                                <div className="flex-1">
-                                    <h4 className="text-[#333333] font-medium text-sm sm:text-lg lg:text-xl mb-2 sm:mb-3">
+                                <div className="flex-1 min-w-0">
+                                    <h4 className="text-[#333333] font-medium text-base sm:text-lg lg:text-xl mb-1.5 sm:mb-2.5">
                                         {feature.title}
                                     </h4>
                                     <p className="text-[#4A4A4A] font-normal text-xs sm:text-sm leading-relaxed whitespace-pre-line">
@@ -285,25 +301,25 @@ function WhoItsForContent() {
 
                 {/* Key Features Section */}
                 {kfData && (
-                    <div className="w-full mt-20 md:mt-24">
+                    <div className="w-full mt-14 sm:mt-20 md:mt-24">
                         {/* Section Title and Description */}
-                        <div className="mb-12">
-                            <div className="flex items-center gap-4 mb-4">
-                                <h2 className="text-[#333333] font-bold text-3xl sm:text-4xl lg:text-[40px] leading-tight">
+                        <div className="mb-8 sm:mb-10 lg:mb-12">
+                            <div className="flex items-center gap-4 mb-3 sm:mb-4">
+                                <h2 className="text-[#333333] font-bold text-2xl sm:text-3xl lg:text-[40px] leading-tight">
                                     {kfData.heading}
                                 </h2>
                             </div>
                             {kfData.description && (
-                                <p className="text-[#4A4A4A] font-normal text-base sm:text-lg leading-relaxed max-w-4xl">
+                                <p className="text-[#4A4A4A] font-normal text-sm sm:text-base lg:text-lg leading-relaxed max-w-4xl">
                                     {kfData.description}
                                 </p>
                             )}
                         </div>
 
                         {/* Features Grid - SVG Based Cards */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
                             {kfData.images.map((img, index) => (
-                                <div key={index} className="relative w-full group overflow-hidden rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
+                                <div key={index} className="relative w-full group overflow-hidden rounded-xl sm:rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 bg-white">
                                     <div className="relative w-full aspect-[411/463] flex items-center justify-center overflow-hidden">
                                         {img.url ? (
                                             <img
