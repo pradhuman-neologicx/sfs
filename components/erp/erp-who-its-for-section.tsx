@@ -243,14 +243,9 @@ function WhoItsForContent() {
                                         <div className="w-8 h-8 rounded-full bg-white/20"></div>
                                     )}
                                 </div>
-                                <span className="text-white font-medium text-sm sm:text-base xl:text-[16px] leading-tight text-left flex-grow pr-8 line-clamp-2">
+                                <span className="text-white font-medium text-sm sm:text-base xl:text-[16px] leading-tight text-left flex-grow line-clamp-2">
                                     {btn.title}
                                 </span>
-                                <div className="absolute right-4 sm:right-5 xl:right-[24px] top-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-colors flex-shrink-0">
-                                    <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M1 7H13M13 7L7 1M13 7L7 13" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                    </svg>
-                                </div>
                             </button>
                         )
                     })}

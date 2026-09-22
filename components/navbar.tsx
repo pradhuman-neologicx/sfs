@@ -91,18 +91,12 @@ export default function Navbar() {
             const lowerLabel = label.toLowerCase()
             const isOurLeaders = lowerLabel.includes("our leaders") || lowerLabel.includes("leaders")
             
-            // Reconstruct the "About Us -> Our Leaders" hierarchy if both are present
+            // User requested to completely remove "Our Leaders" from the navbar
             if (isOurLeaders) {
-              const aboutUs = fetchedItems.find(item => item.label.toLowerCase().includes("about us") || item.label.toLowerCase().includes("about"))
-              if (aboutUs) {
-                aboutUs.subItems = aboutUs.subItems || []
-                aboutUs.subItems.push({ label, href })
-              } else {
-                fetchedItems.push({ label, href })
-              }
-            } else {
-              fetchedItems.push({ label, href })
+              return
             }
+            
+            fetchedItems.push({ label, href })
           })
           
           setNavItems(fetchedItems)

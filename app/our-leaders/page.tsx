@@ -56,29 +56,39 @@ const SocialMediaLinks = ({ socialMedia }: { socialMedia: any[] }) => {
 
 export default function OurLeadersPage() {
   const [data, setData] = useState<any>(null);
+  const [awardsData, setAwardsData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchOurLeaders = async () => {
+    const fetchPageData = async () => {
         try {
-            const response = await fetch('https://strapi.schoolforschools.ai/api/our-leaders-aboutuss?populate[Leader_ProfileCard][populate]=*');
-            const result = await response.json();
-            if (result.data && result.data.length > 0) {
-                setData(result.data[0]);
+            const [leadersResponse, awardsResponse] = await Promise.all([
+                fetch('https://strapi.schoolforschools.ai/api/our-leaders-aboutuss?populate[Leader_ProfileCard][populate]=*'),
+                fetch('https://strapi.schoolforschools.ai/api/awardsandachievementss?populate[Blog][populate]=*')
+            ]);
+            const [leadersResult, awardsResult] = await Promise.all([
+                leadersResponse.json(),
+                awardsResponse.json()
+            ]);
+            if (leadersResult?.data?.[0]) {
+                setData(leadersResult.data[0]);
+            }
+            if (awardsResult?.data?.[0]) {
+                setAwardsData(awardsResult.data[0]);
             }
         } catch (error) {
-            console.error("Failed to fetch our leaders data:", error);
+            console.error("Failed to fetch page data:", error);
         } finally {
             setLoading(false);
         }
     };
 
-    fetchOurLeaders();
+    fetchPageData();
   }, []);
 
   if (loading) {
       return (
-          <main className="min-h-screen bg-gradient-to-b from-[#FF6B4A15] to-[#4A90D900] animate-pulse">
+          <main className="min-h-screen bg-[#FDF8F3] animate-pulse">
               {/* Hero Section Skeleton */}
               <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
                   <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -155,36 +165,37 @@ export default function OurLeadersPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-[#FF6B4A15] to-[#4A90D900]">
+    <main className="min-h-screen bg-[#FDF8F3]">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+      <section className="relative pt-24 pb-12 sm:pt-32 sm:pb-20 md:pt-40 md:pb-28 overflow-hidden">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center justify-center text-center">
-            
-            {/* Badge */}
-            <div className="animate-fade-in-up mb-8 inline-flex items-center justify-center px-6 py-2.5 rounded-full border border-[#FF6B4A]/30 bg-[#FF6B4A]/10 text-[#FF6B4A] font-bold text-sm tracking-wide shadow-[0_0_15px_rgba(255,107,74,0.15)] backdrop-blur-md transition-all duration-300 hover:shadow-[0_0_25px_rgba(255,107,74,0.3)]">
-              {data?.Badge || "Our Leaders"}
-            </div>
-
-            {/* Main Heading Text */}
-            <h1 className="animate-fade-in-up animation-delay-100 max-w-4xl text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#353535] leading-tight md:leading-tight">
-              {data?.Heading || "The minds shaping the future of schools"}
-            </h1>
-            
+          <div className="flex flex-col items-center justify-center text-center w-full max-w-[1280px] mx-auto animate-fade-in-up">
+              <h1 
+                  className="text-[#333535] text-[28px] sm:text-[36px] md:text-[48px] leading-tight md:leading-none capitalize text-center w-full"
+                  style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 800 }}
+              >
+                  {data?.Badge || "Our Leaders"}
+              </h1>
+              <p 
+                  className="text-[#4A4A4A] text-[15px] sm:text-[18px] md:text-[24px] leading-normal md:leading-[36px] text-center w-full mt-3 sm:mt-4 md:mt-6 animation-delay-100"
+                  style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 500 }}
+              >
+                  {data?.Heading || "The minds shaping the future of schools"}
+              </p>
           </div>
         </div>
       </section>
 
       {/* Profile Card Section */}
-      <section className="relative px-4 sm:px-6 lg:px-8 pb-32">
-        <div className="max-w-[1280px] mx-auto w-full flex flex-col gap-[64px]">
+      <section className="relative px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24 md:pb-32">
+        <div className="max-w-[1280px] mx-auto w-full flex flex-col gap-8 sm:gap-12 md:gap-[64px]">
           
           {data.Leader_ProfileCard?.map((leader: any, index: number) => {
             const isReverse = index % 2 !== 0;
             return (
-              <div key={leader.id} className={`w-full bg-[#FFFFFF] rounded-[24px] md:rounded-[48px] p-6 sm:p-12 xl:p-[64px] flex flex-col ${isReverse ? 'lg:flex-row-reverse' : 'lg:flex-row'} items-center gap-8 xl:gap-[64px] shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1`}>
+              <div key={leader.id} className={`w-full bg-[#FFFFFF] rounded-[20px] sm:rounded-[32px] md:rounded-[48px] p-5 sm:p-10 xl:p-[64px] flex flex-col ${isReverse ? 'lg:flex-row-reverse' : 'lg:flex-row'} items-center gap-6 sm:gap-8 xl:gap-[64px] shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border border-gray-100/80`}>
                 {/* Circular Image Container */}
-                <div className="w-[240px] h-[240px] sm:w-[320px] sm:h-[320px] xl:w-[400px] xl:h-[400px] rounded-full bg-gray-100 shrink-0 overflow-hidden relative">
+                <div className="w-[160px] h-[160px] sm:w-[260px] sm:h-[260px] xl:w-[400px] xl:h-[400px] rounded-full bg-gray-100 shrink-0 overflow-hidden relative shadow-md">
                   <img 
                     src={leader.Profile_Picture?.url ? `https://strapi.schoolforschools.ai${leader.Profile_Picture.url}` : "/images/placeholder.svg"} 
                     alt={leader.Name || "Leader Profile"} 
@@ -194,15 +205,15 @@ export default function OurLeadersPage() {
 
                 {/* Text Content Container */}
                 <div className={`flex flex-col w-full max-w-[688px] min-w-0 items-center lg:items-start text-center lg:text-left`}>
-                  <h2 className="text-[#2D3436] font-['Figtree',_sans-serif] font-black text-[20px] sm:text-[32px] xl:text-[48px] leading-none tracking-normal uppercase w-full whitespace-nowrap mb-[12px]">
+                  <h2 className="text-[#2D3436] font-['Figtree',_sans-serif] font-black text-[22px] sm:text-[32px] xl:text-[48px] leading-tight xl:leading-none tracking-normal uppercase w-full break-words mb-[8px] sm:mb-[12px]">
                     {leader.Name}
                   </h2>
-                  <h3 className="inline-flex items-center justify-center bg-[#FDF8F3] text-[#F37521] px-5 py-2 rounded-full text-sm sm:text-lg font-semibold w-fit mb-6 sm:mb-8 border border-[#F37521]/10">
+                  <h3 className="inline-flex items-center justify-center bg-[#FDF8F3] text-[#F37521] px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-base xl:text-lg font-semibold w-fit mb-4 sm:mb-8 border border-[#F37521]/10 text-center">
                     {leader.designation}
                   </h3>
                   
                   {/* Description */}
-                  <div className="font-['Figtree',_sans-serif] font-normal text-[16px] md:text-[18px] leading-[1.7] tracking-normal text-[#636E72] space-y-6">
+                  <div className="font-['Figtree',_sans-serif] font-normal text-[14px] sm:text-[16px] md:text-[18px] leading-[1.7] tracking-normal text-[#636E72] space-y-4 sm:space-y-6">
                     {renderRichText(leader.Details)}
                   </div>
 
@@ -215,6 +226,64 @@ export default function OurLeadersPage() {
 
         </div>
       </section>
+
+      {/* Awards and Achievement Section */}
+      {awardsData && (
+        <section className="w-full bg-[#FFFFFF] py-10 sm:py-16 md:py-[80px]">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-6 sm:gap-8 md:gap-12">
+              {awardsData.Heading && (
+                  <h3 
+                      className="text-[#333535] text-[24px] sm:text-[36px] md:text-[48px] leading-tight md:leading-none capitalize text-center w-full max-w-[624px]"
+                      style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 800 }}
+                  >
+                      {awardsData.Heading}
+                  </h3>
+              )}
+              
+              {awardsData.Blog?.map((blogItem: any, index: number) => (
+                  <div 
+                      key={blogItem.id || index}
+                      className="w-full max-w-[1280px] flex flex-col items-start text-left"
+                  >
+                      <div className="flex flex-col items-start justify-center pt-4 sm:pt-8 md:pt-12 px-0 pb-4 sm:pb-6 gap-4 sm:gap-6 md:gap-[36px] w-full max-w-[1158px]">
+                          {/* Badge */}
+                          {blogItem.Badge_Text && (
+                              <span 
+                                  className="text-[#F37521] uppercase text-[12px] sm:text-[14px] leading-tight tracking-normal"
+                                  style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 700 }}
+                              >
+                                  {blogItem.Badge_Text}
+                              </span>
+                          )}
+
+                          {/* Description */}
+                          {blogItem.Discription && (
+                              <div 
+                                  className="text-[#636E72] text-[15px] sm:text-[18px] md:text-[24px] leading-relaxed md:leading-[42px] w-full"
+                                  style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 400 }}
+                              >
+                                  {typeof blogItem.Discription === 'string'
+                                      ? blogItem.Discription
+                                      : renderRichText(blogItem.Discription)}
+                              </div>
+                          )}
+                      </div>
+
+                      {/* Image */}
+                      {blogItem.Image?.url && (
+                          <div className="w-full h-auto aspect-[16/9] sm:aspect-[1280/563] mt-2 sm:mt-4 md:mt-auto relative rounded-[16px] sm:rounded-[24px] overflow-hidden">
+                              <img 
+                                  src={blogItem.Image.url.startsWith('http') ? blogItem.Image.url : `https://strapi.schoolforschools.ai${blogItem.Image.url}`} 
+                                  alt={blogItem.Badge_Text || awardsData.Heading || "Awards and Achievements"} 
+                                  className="w-full h-full object-cover" 
+                              />
+                          </div>
+                      )}
+                  </div>
+              ))}
+          </div>
+        </section>
+      )}
 
       {/* Reach Us For More Section */}
       <ErpGetDemoSection bgStyle={{ background: '#FFFFFF' }} />
