@@ -90,7 +90,7 @@ export default function ErpWorksSection() {
                 <div className="flex flex-col items-center justify-center w-full">
                     <div
                         ref={scrollContainerRef}
-                        className="flex md:flex-wrap items-center overflow-x-auto md:overflow-visible gap-4 sm:gap-6 xl:gap-8 p-3 sm:p-6 scrollbar-hide no-scrollbar w-full max-w-7xl justify-start md:justify-center snap-x snap-mandatory"
+                        className="flex md:flex-wrap xl:flex-nowrap items-center overflow-x-auto md:overflow-visible gap-4 sm:gap-6 xl:gap-8 p-3 sm:p-6 scrollbar-hide no-scrollbar w-full max-w-[1440px] justify-start md:justify-center snap-x snap-mandatory"
                     >
                         {cards.map((card, idx) => {
                             const isHovered = hoveredCardIndex === idx
@@ -104,7 +104,7 @@ export default function ErpWorksSection() {
                                         flex flex-col items-center text-center 
                                         px-4 xs:px-[31px] py-6 xs:py-[38px] gap-4 xs:gap-[30px] rounded-[24px] 
                                         shadow-lg hover:shadow-2xl transition-all duration-300 cursor-pointer
-                                        w-[280px] xs:w-[302px] min-h-[520px] xs:min-h-[586px]
+                                        w-[280px] xs:w-[302px] xl:w-[290px] 2xl:w-[302px] min-h-[520px] xs:min-h-[586px]
                                     `}
                                     style={{
                                         border: '1px solid transparent',
