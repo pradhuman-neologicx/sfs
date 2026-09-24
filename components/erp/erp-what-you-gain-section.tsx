@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
+import { LeftVector, RightVector } from "@/components/ui/vectors"
 
 interface GainItem {
     title: string
@@ -56,33 +57,36 @@ export default function ErpWhatYouGainSection() {
 
     return (
         <section
-            className="w-full relative bg-cover bg-center bg-no-repeat"
+            className="w-full relative bg-cover bg-center bg-no-repeat py-10 sm:py-14 md:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 font-montserrat"
             style={{
                 backgroundImage: `url('${data.backgroundImage}')`,
-                minHeight: '400px', // Flexible height
-                paddingBottom: '80px' // Add padding for content
             }}
         >
-            <div className="w-full h-full flex flex-col items-center justify-start pt-16 px-4">
-                <h2 className="text-white font-semibold text-3xl sm:text-4xl md:text-5xl lg:text-[52px] leading-tight mb-12 text-center">
-                    {data.title}
-                </h2>
+            <div className="w-full h-full flex flex-col items-center justify-center max-w-6xl mx-auto">
+                <h2 
+                    className="text-white font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[48px] leading-tight lg:leading-[64px] tracking-normal mb-8 sm:mb-10 md:mb-12 text-center capitalize font-montserrat"
+                    dangerouslySetInnerHTML={{ __html: data.title.replace(/\b(You)\b/g, '<span class="text-[#F48120]">$1</span>') }}
+                />
 
-                <div className="flex flex-col items-center gap-4 sm:gap-6 w-full max-w-5xl">
-                    <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-3 sm:gap-4 lg:gap-6 w-full">
+                <div className="w-full flex justify-center items-center">
+                    <div className="flex flex-row flex-wrap justify-center items-center gap-[20px] w-full max-w-[960px]">
                         {data.items.map((item, index) => (
                             <div
                                 key={index}
-                                className="bg-white/20 rounded-xl flex items-center justify-center px-4 sm:px-6 gap-3 shadow-lg hover:bg-[#F48120] hover:scale-105 transition-all duration-300 cursor-default group w-full sm:w-auto h-auto min-h-[50px] sm:min-h-[60px] py-2 sm:py-0 min-w-0 sm:min-w-[220px]"
+                                className="bg-[#00000040] backdrop-blur-md rounded-[16px] flex items-center justify-center pt-[12px] pr-[21px] pb-[12px] pl-[21px] gap-[15px] w-full sm:w-[292.5px] min-h-[87.75px] sm:h-[87.75px] shadow-[0px_5px_18px_0px_#1810100D] transition-all duration-300 hover:scale-[1.02] cursor-default"
                             >
                                 {item.icon ? (
-                                    <img
-                                        src={item.icon}
-                                        alt={item.title}
-                                        className="w-5 h-5 sm:w-6 sm:h-6 object-contain filter brightness-0 invert"
-                                    />
+                                    <div className="relative w-12 h-12 flex items-center justify-center flex-shrink-0">
+                                        <LeftVector className="absolute left-0 h-[90%] w-auto text-[#F48120] pointer-events-none z-0" />
+                                        <img
+                                            src={item.icon}
+                                            alt={item.title}
+                                            className="w-6 h-6 object-contain filter brightness-0 invert relative z-10"
+                                        />
+                                        <RightVector className="absolute right-0 h-[90%] w-auto text-[#F48120] pointer-events-none z-0" />
+                                    </div>
                                 ) : null}
-                                <span className={`text-white font-medium text-base sm:text-lg text-center leading-tight ${item.title.length > 20 ? 'max-w-[250px]' : ''}`}>
+                                <span className="text-white font-montserrat font-medium text-base sm:text-[18px] leading-tight text-center">
                                     {item.title}
                                 </span>
                             </div>

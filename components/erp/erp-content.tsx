@@ -20,7 +20,7 @@ import Testimonials from "../testimonials"
 
 export default function ErpContent() {
   return (
-    <main className="relative w-full" style={{ fontFamily: "'Inter', sans-serif" }}>
+    <main className="relative w-full font-montserrat">
       <ErpHeroSection />
       <UpgradeToSfsSection />
       {/* <ManagesItAllSection /> */}

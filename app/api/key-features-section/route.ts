@@ -13,18 +13,22 @@ export async function GET() {
 
         const itemData = json.data.attributes || json.data
 
-        const images = Array.isArray(itemData.Images_section)
-            ? itemData.Images_section.flatMap((section: any) => {
+        const features = Array.isArray(itemData.Images_section)
+            ? itemData.Images_section.map((section: any) => {
                 const imgList = section.Images?.data || section.Images
-                if (Array.isArray(imgList)) {
-                    return imgList.map((img: any) => {
-                        const imgAttributes = img.attributes || img
-                        return {
-                            url: getStrapiMediaUrl(imgAttributes?.url) || ""
-                        }
-                    })
+                let imageUrl = ""
+                if (Array.isArray(imgList) && imgList.length > 0) {
+                    const imgAttributes = imgList[0].attributes || imgList[0]
+                    imageUrl = getStrapiMediaUrl(imgAttributes?.url) || ""
+                } else if (imgList && !Array.isArray(imgList)) {
+                    const imgAttributes = imgList.attributes || imgList
+                    imageUrl = getStrapiMediaUrl(imgAttributes?.url) || ""
                 }
-                return []
+                return {
+                    url: imageUrl,
+                    heading: section.Heading || "",
+                    points: section.Points || []
+                }
             })
             : []
 
@@ -32,7 +36,7 @@ export async function GET() {
             data: {
                 heading: itemData.Heading || "Key Features",
                 description: itemData.Description || "",
-                images: images
+                features: features
             }
         }, {
             headers: {

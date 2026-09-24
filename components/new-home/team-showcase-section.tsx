@@ -63,13 +63,13 @@ export default function TeamShowcaseSection() {
             <div className="container mx-auto px-4 lg:px-8 mb-16 lg:mb-32">
                 <div className="text-center">
                     <h2
-                        className="font-montserrat font-extrabold text-[32px] sm:text-[40px] lg:text-[48px] leading-[100%] tracking-normal text-center capitalize text-[#333535] mb-4 lg:mb-6 mx-auto"
+                        className="font-montserrat font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[48px] leading-tight lg:leading-[100%] tracking-normal text-center capitalize text-[#333535] mb-4 lg:mb-6 mx-auto"
                         dangerouslySetInnerHTML={{
                             __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
                         }}
                     />
                     {sectionData.sectionDescription && (
-                        <p className="font-montserrat font-medium text-[18px] sm:text-[20px] lg:text-[24px] leading-[28px] sm:leading-[34px] lg:leading-[42px] tracking-normal text-center text-[#333535] w-full max-w-[794px] mx-auto">
+                        <p className="font-montserrat font-medium text-sm sm:text-base md:text-xl lg:text-[24px] leading-relaxed lg:leading-[36px] tracking-normal text-center align-middle text-[#333535] w-full max-w-[794px] mx-auto">
                             {sectionData.sectionDescription}
                         </p>
                     )}
@@ -113,10 +113,10 @@ export default function TeamShowcaseSection() {
                             {/* Content / Info Frame (width: 347.3px, height: 233px, gap: 16px, bg-transparent) */}
                             <div className="mt-[200px] lg:mt-[220px] w-full max-w-[347.3px] min-h-[233px] text-center flex flex-col items-center justify-start gap-[16px] bg-transparent pt-12 lg:pt-[45px] px-2 sm:px-0">
                                 <div className="flex flex-col items-center gap-1">
-                                    <h3 className="font-montserrat font-semibold text-[18px] lg:text-[24px] leading-[32px] tracking-[-0.5px] text-center text-[#333535]">{member.name}</h3>
+                                    <h3 className="font-montserrat font-extrabold text-[18px] lg:text-[24px] leading-[32px] tracking-[-0.5px] text-center text-[#333535]">{member.name}</h3>
                                     <p className="font-montserrat text-[#E05300] font-medium text-base lg:text-[18px]">{member.designation}</p>
                                 </div>
-                                <p className="font-montserrat text-gray-600 text-sm lg:text-[14px] leading-relaxed tracking-tight">
+                                <p className="font-montserrat font-medium text-gray-600 text-sm lg:text-[14px] leading-relaxed tracking-tight">
                                     {member.description}
                                 </p>
                             </div>

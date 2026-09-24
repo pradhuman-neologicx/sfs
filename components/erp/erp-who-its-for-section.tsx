@@ -23,12 +23,14 @@ interface FeatureItem {
 
 interface KeyFeature {
     url: string
+    heading?: string
+    points?: any[]
 }
 
 interface KeyFeaturesSectionData {
     heading: string
     description: string
-    images: KeyFeature[]
+    features: KeyFeature[]
 }
 
 interface WhoItsForData {
@@ -145,20 +147,55 @@ function WhoItsForContent() {
 
     if (!data) return null
 
+    const renderPoints = (points: any[]) => {
+        if (!points || !Array.isArray(points)) return null;
+        return (
+            <div className="flex flex-col gap-2">
+                {points.map((block: any, idx: number) => {
+                    if (block.type === 'list') {
+                        return (
+                            <ul key={idx} className="flex flex-col gap-2 list-none p-0 m-0">
+                                {block.children?.map((item: any, i: number) => {
+                                    const text = item.children?.map((c: any) => c.text).join('') || "";
+                                    if (!text) return null;
+                                    return (
+                                        <li key={i} className="flex items-start gap-2.5">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-[#F48120] mt-[7px] flex-shrink-0"></span>
+                                            <span className="text-[#666666] text-xs sm:text-sm lg:text-base leading-relaxed font-montserrat">{text}</span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        );
+                    } else if (block.type === 'paragraph') {
+                        const text = block.children?.map((c: any) => c.text).join('') || "";
+                        if (!text) return null;
+                        return (
+                            <p key={idx} className="text-xs sm:text-sm lg:text-base leading-relaxed text-[#666666] font-montserrat">
+                                {text}
+                            </p>
+                        );
+                    }
+                    return null;
+                })}
+            </div>
+        );
+    };
+
     // Split points into two columns for the header layout
     const midIndex = Math.ceil(data.points.length / 2)
     const list1 = data.points.slice(0, midIndex)
     const list2 = data.points.slice(midIndex)
 
     return (
-        <section className="w-full pt-10 sm:pt-16 md:pt-24 pb-10 sm:pb-14 md:pb-16 bg-[#FAF9F6]">
+        <section className="w-full pt-10 sm:pt-16 md:pt-24 bg-[#FAF9F6]">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Header Section */}
                 <div className="flex flex-col lg:flex-row items-start justify-between gap-6 lg:gap-10 w-full text-left">
 
                     {/* Column 1: Title */}
                     <div className="w-full lg:w-1/3 mb-2 sm:mb-4 lg:mb-0">
-                        <h2 className="text-[#333333] font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[44px] leading-tight sm:leading-snug lg:leading-tight">
+                        <h2 className="text-[#333333] font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[48px] leading-tight sm:leading-snug lg:leading-[64px] tracking-normal capitalize font-montserrat">
                             {data.title.includes("For") ? (
                                 <>
                                     {data.title.split("For")[0]} <span className="text-[#F48120]">For</span>
@@ -318,10 +355,12 @@ function WhoItsForContent() {
                     </div>
                 </div>
 
+            </div> {/* Close the constrained container here */}
+
                 {/* Key Features Section */}
+                {/* OLD DESIGN COMMENTED OUT 
                 {kfData && (
                     <div className="w-full mt-14 sm:mt-20 md:mt-24">
-                        {/* Section Title and Description */}
                         <div className="mb-8 sm:mb-10 lg:mb-12">
                             <div className="flex items-center gap-4 mb-3 sm:mb-4">
                                 <h2 className="text-[#333333] font-bold text-2xl sm:text-3xl lg:text-[40px] leading-tight">
@@ -335,7 +374,6 @@ function WhoItsForContent() {
                             )}
                         </div>
 
-                        {/* Features Grid - SVG Based Cards */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
                             {kfData.images.map((img, index) => (
                                 <div key={index} className="relative w-full group overflow-hidden rounded-xl sm:rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 bg-white">
@@ -361,8 +399,72 @@ function WhoItsForContent() {
                         </div>
                     </div>
                 )}
+                */}
+                <div className="w-full mt-10 sm:mt-16 md:mt-24">
+                    <div className="w-full bg-[#444444] flex flex-col items-center px-4 sm:px-6 md:px-10 lg:px-16 py-12 sm:py-16 md:py-20 lg:py-24 box-border">
+                        <div className="w-full max-w-[1440px] flex flex-col gap-8 sm:gap-10 lg:gap-12">
+                        {kfData && (
+                            <>
+                                {/* Header Section */}
+                                <div className="flex flex-col items-center justify-center text-center w-full max-w-[1280px] mx-auto gap-3 sm:gap-4 px-2">
+                                    <h2 
+                                        className="text-white capitalize font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[48px] leading-tight sm:leading-snug lg:leading-[64px] tracking-normal font-montserrat"
+                                    >
+                                        {kfData.heading}
+                                    </h2>
+                                    {kfData.description && (
+                                        <p 
+                                            className="text-white font-medium text-sm sm:text-lg md:text-xl lg:text-[24px] leading-relaxed sm:leading-normal lg:leading-[36px] tracking-normal font-montserrat max-w-4xl mx-auto"
+                                        >
+                                            {kfData.description}
+                                        </p>
+                                    )}
+                                </div>
 
-            </div>
+                                {/* Features Grid */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full items-stretch">
+                                    {kfData.features?.map((feature, index) => (
+                                        <div 
+                                            key={index} 
+                                            className="w-full max-w-md md:max-w-none mx-auto flex flex-col relative overflow-hidden rounded-xl bg-white shadow-md hover:shadow-xl transition-all duration-300 h-full"
+                                        >
+                                            {/* Image Frame */}
+                                            <div 
+                                                className="w-full h-48 sm:h-56 lg:h-64 bg-white flex items-center justify-center relative flex-shrink-0 rounded-t-xl p-4 overflow-hidden"
+                                            >
+                                                {feature.url ? (
+                                                    <img 
+                                                        src={feature.url} 
+                                                        alt={feature.heading || `Feature ${index + 1}`} 
+                                                        className="w-full h-full object-contain transition-transform duration-300 hover:scale-105"
+                                                    />
+                                                ) : (
+                                                    <span className="text-gray-400 text-sm">Image Frame</span>
+                                                )}
+                                            </div>
+
+                                            {/* Text Frame */}
+                                            <div 
+                                                className="w-full flex-1 flex flex-col p-5 sm:p-6 lg:p-7 gap-3 sm:gap-4 bg-[#FFF7ED] rounded-b-xl"
+                                            >
+                                                <h3 
+                                                    className="text-[#333333] font-semibold text-lg sm:text-xl lg:text-[22px] leading-snug tracking-normal font-montserrat w-full"
+                                                >
+                                                    {feature.heading || `Card ${index + 1} Heading`}
+                                                </h3>
+                                                <div className="text-gray-600 text-xs sm:text-sm lg:text-base flex-1">
+                                                    {feature.points ? renderPoints(feature.points) : <p>Text description goes here.</p>}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                        </div>
+                    </div>
+                </div>
+
         </section>
     )
 }

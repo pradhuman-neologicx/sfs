@@ -17,7 +17,7 @@ export default function HomeContent() {
   const [activeTabId, setActiveTabId] = useState<string>("")
 
   return (
-    <main className="w-full">
+    <main className="w-full font-montserrat">
       <MainHero />
       <WhyGoForUsSection />
       <SolutionsForSchoolsSection onTabChange={setActiveTabId} />

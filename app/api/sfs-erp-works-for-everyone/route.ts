@@ -29,13 +29,27 @@ export async function GET() {
             })
         }
 
+        const getMediaUrlFromObj = (media: any): string => {
+            if (!media) return ""
+            if (typeof media === 'string') return getStrapiMediaUrl(media) || ""
+            if (Array.isArray(media)) {
+                return getMediaUrlFromObj(media[0])
+            }
+            if (Array.isArray(media.data)) {
+                return getMediaUrlFromObj(media.data[0])
+            }
+            const url = media.data?.attributes?.url || media.attributes?.url || media.url
+            return getStrapiMediaUrl(url) || ""
+        }
+
         const mapCards = (cardsList: any[]) => {
             if (!Array.isArray(cardsList)) return []
             return cardsList.map((item: any) => ({
                 title: item.title || "",
                 desc: item.description || "",
                 button_text: item.button_text || "",
-                illustration: getStrapiMediaUrl(item.image?.data?.attributes?.url || item.image?.url) || ""
+                illustration: getMediaUrlFromObj(item.image),
+                onHoverIllustration: getMediaUrlFromObj(item.OnHover || item.onHover || item.on_hover)
             }))
         }
 

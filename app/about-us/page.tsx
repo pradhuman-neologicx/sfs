@@ -16,7 +16,7 @@ const socialIcons: Record<string, any> = {
 };
 
 const SocialMediaLinks = ({ socialMedia }: { socialMedia: any[] }) => {
-  if (!socialMedia || !Array.isArray(socialMedia) || socialMedia.length === 0) return null;
+  return null;
 
   return (
     <div className="flex items-center gap-4 mt-6 sm:mt-8 justify-center lg:justify-start relative z-20">
@@ -167,7 +167,7 @@ export default function AboutUsPage() {
                 <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4 md:mt-6 lg:mt-8 mb-8 sm:mb-12 flex justify-center">
                     <div
                         className="relative w-full max-w-[1600px] h-auto min-h-[260px] sm:min-h-[350px] md:h-[486px] rounded-2xl sm:rounded-3xl md:rounded-[2.5rem] overflow-hidden flex items-center justify-center shadow-lg transition-all duration-300"
-                        style={{ fontFamily: "'Poppins', sans-serif" }}
+                        style={{ fontFamily: "'Montserrat', sans-serif" }}
                     >
                         {/* Background Image */}
                         <div
@@ -177,7 +177,7 @@ export default function AboutUsPage() {
 
                         {/* Text Content */}
                         <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-8 md:px-12 text-white w-full py-8 sm:py-10 md:py-0">
-                            <h1 className="text-2xl sm:text-4xl md:text-[60px] font-semibold mb-2 md:mb-6 tracking-tight drop-shadow-md leading-tight">
+                            <h1 className="text-2xl sm:text-4xl md:text-[64px] font-extrabold capitalize mb-2 md:mb-6 tracking-normal drop-shadow-md md:leading-[64px]">
                                 {data.HeroSectionAboutus?.Title || "About Us"}
                             </h1>
                             <div className="text-base sm:text-xl md:text-[40px] leading-normal md:leading-[1.2] font-medium drop-shadow">
@@ -201,7 +201,7 @@ export default function AboutUsPage() {
                                         {/* Text Left */}
                                         <div
                                             className="w-full lg:w-1/2 flex flex-col space-y-4 sm:space-y-6 lg:space-y-8"
-                                            style={{ fontFamily: "'Poppins', sans-serif" }}
+                                            style={{ fontFamily: "'Montserrat', sans-serif" }}
                                         >
                                             <h2 className="text-2xl sm:text-3xl md:text-[40px] leading-[1.2] font-semibold text-black tracking-tight">
                                                 {section.Heading}
@@ -246,7 +246,7 @@ export default function AboutUsPage() {
                                 {/* Text Right */}
                                 <div
                                     className="w-full lg:w-1/2 flex flex-col space-y-4 sm:space-y-6 lg:space-y-8"
-                                    style={{ fontFamily: "'Poppins', sans-serif" }}
+                                    style={{ fontFamily: "'Montserrat', sans-serif" }}
                                 >
                                     <h2 className="text-2xl sm:text-3xl md:text-[40px] leading-[1.2] font-semibold text-black tracking-tight">
                                         {section.Heading}
@@ -302,7 +302,7 @@ export default function AboutUsPage() {
 
                                             {/* Text Content Container */}
                                             <div className="flex flex-col w-full max-w-[688px] min-w-0 items-center lg:items-start text-center lg:text-left">
-                                                <h3 className="text-[#2D3436] font-['Figtree',_sans-serif] font-black text-[22px] sm:text-[32px] xl:text-[44px] leading-tight xl:leading-none tracking-normal uppercase w-full mb-[8px] sm:mb-[12px] break-words">
+                                                <h3 className="text-[#2D3436] font-['Montserrat',_sans-serif] font-black text-[22px] sm:text-[32px] xl:text-[44px] leading-tight xl:leading-none tracking-normal uppercase w-full mb-[8px] sm:mb-[12px] break-words">
                                                     {leader.Name}
                                                 </h3>
                                                 <span className="inline-flex items-center justify-center bg-[#FDF8F3] text-[#F37521] px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-base xl:text-lg font-semibold w-fit mb-4 sm:mb-8 border border-[#F37521]/10 text-center">
@@ -310,11 +310,11 @@ export default function AboutUsPage() {
                                                 </span>
                                                 
                                                 {/* Description */}
-                                                <div className="font-['Figtree',_sans-serif] font-normal text-[14px] sm:text-[16px] md:text-[18px] leading-[1.7] tracking-normal text-[#636E72] space-y-4 sm:space-y-6">
+                                                <div className="font-['Montserrat',_sans-serif] font-normal text-[14px] sm:text-[16px] md:text-[18px] leading-[1.7] tracking-normal text-[#636E72] space-y-4 sm:space-y-6">
                                                     {renderParagraphs(leader.Details)}
                                                 </div>
 
-                                                <SocialMediaLinks socialMedia={leader.Social_Media} />
+                                                {/* <SocialMediaLinks socialMedia={leader.Social_Media} /> */}
                                             </div>
                                         </div>
                                     );

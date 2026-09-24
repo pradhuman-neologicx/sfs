@@ -15,7 +15,7 @@ const socialIcons: Record<string, any> = {
 };
 
 const SocialMediaLinks = ({ socialMedia }: { socialMedia: any[] }) => {
-  if (!socialMedia || !Array.isArray(socialMedia) || socialMedia.length === 0) return null;
+  return null;
 
   return (
     <div className="flex items-center gap-4 mt-8 justify-center lg:justify-start relative z-20">
@@ -205,7 +205,7 @@ export default function OurLeadersPage() {
 
                 {/* Text Content Container */}
                 <div className={`flex flex-col w-full max-w-[688px] min-w-0 items-center lg:items-start text-center lg:text-left`}>
-                  <h2 className="text-[#2D3436] font-['Figtree',_sans-serif] font-black text-[22px] sm:text-[32px] xl:text-[48px] leading-tight xl:leading-none tracking-normal uppercase w-full break-words mb-[8px] sm:mb-[12px]">
+                  <h2 className="text-[#2D3436] font-['Montserrat',_sans-serif] font-black text-[22px] sm:text-[32px] xl:text-[48px] leading-tight xl:leading-none tracking-normal uppercase w-full break-words mb-[8px] sm:mb-[12px]">
                     {leader.Name}
                   </h2>
                   <h3 className="inline-flex items-center justify-center bg-[#FDF8F3] text-[#F37521] px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-base xl:text-lg font-semibold w-fit mb-4 sm:mb-8 border border-[#F37521]/10 text-center">
@@ -213,12 +213,12 @@ export default function OurLeadersPage() {
                   </h3>
                   
                   {/* Description */}
-                  <div className="font-['Figtree',_sans-serif] font-normal text-[14px] sm:text-[16px] md:text-[18px] leading-[1.7] tracking-normal text-[#636E72] space-y-4 sm:space-y-6">
+                  <div className="font-['Montserrat',_sans-serif] font-normal text-[14px] sm:text-[16px] md:text-[18px] leading-[1.7] tracking-normal text-[#636E72] space-y-4 sm:space-y-6">
                     {renderRichText(leader.Details)}
                   </div>
 
                   {/* Social Icons */}
-                  <SocialMediaLinks socialMedia={leader.Social_Media} />
+                  {/* <SocialMediaLinks socialMedia={leader.Social_Media} /> */}
                 </div>
               </div>
             );

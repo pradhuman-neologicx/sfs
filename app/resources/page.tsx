@@ -9,7 +9,7 @@ export default function ResourcesPage() {
     const [isRotated, setIsRotated] = useState(false)
 
     return (
-        <main className="w-full pt-16 md:pt-20 bg-white">
+        <main className="w-full pt-16 md:pt-20 bg-white" style={{ fontFamily: "'Montserrat', sans-serif" }}>
             {/* Standard Game Container */}
             <div className={`mx-auto transition-all duration-700 ease-in-out w-full max-w-[1600px] px-0 sm:px-4 md:px-12 py-2 lg:pb-0 relative`}>
                 <div
@@ -36,24 +36,7 @@ export default function ResourcesPage() {
                     We’ve been working on something exciting. Stay Tuned!
                 </p>
 
-                {/* Subscription Form */}
-                <div className="flex flex-col items-center w-full">
-                    <div className="flex flex-col items-start w-full max-w-[513px]">
-                        <label className="text-sm font-medium text-[#353535] mb-2 ml-1">
-                            Email
-                        </label>
-                        <div className="flex flex-col sm:flex-row items-center gap-4 w-full">
-                            <input
-                                type="email"
-                                placeholder="Enter your email"
-                                className="w-full sm:w-[350px] md:w-[400px] lg:w-[513px] h-[46px] px-6 border border-gray-200 rounded-[8px] focus:outline-none focus:ring-2 focus:ring-[#F48120] bg-gray-50/50 transition-all duration-300 text-base"
-                            />
-                            <button className="w-full sm:w-auto h-[46px] px-10 bg-[#F48120] text-white font-bold rounded-[8px] hover:bg-[#E0721B] transition-all transform active:scale-95 shadow-lg shadow-orange-500/10 whitespace-nowrap">
-                                Submit
-                            </button>
-                        </div>
-                    </div>
-                </div>
+
             </div>
 
             <ErpGetDemoSection />

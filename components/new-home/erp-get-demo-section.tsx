@@ -78,8 +78,12 @@ export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = 
             transition={{ duration: 0.6 }}
             className="w-full max-w-[1200px] mx-auto text-center"
           >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-[#353535] leading-tight break-words">
-              {pageData.Heading}
+            <h2 className="font-montserrat font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[48px] text-[#353535] leading-tight lg:leading-[100%] tracking-normal text-center capitalize break-words">
+              {pageData.Heading?.split(' ').map((word: string, i: number) => (
+                <span key={i} className={word === 'Our' ? 'text-[#F48120]' : ''}>
+                  {word}{' '}
+                </span>
+              ))}
             </h2>
             <div className="mt-4">
                 {pageData.Description?.map((block: any, idx: number) => {
@@ -87,7 +91,7 @@ export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = 
                         const text = block.children?.map((c: any) => c.text).join('') || "";
                         if (!text) return null;
                         return (
-                            <p key={idx} className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-[#353535] leading-relaxed font-normal break-words px-2 text-center" style={{ fontFamily: '"Inter", sans-serif', fontWeight: 400, letterSpacing: '0.1em', wordBreak: 'break-word', overflowWrap: 'break-word' }}>
+                            <p key={idx} className="font-montserrat font-medium text-sm sm:text-base md:text-xl lg:text-[24px] text-[#353535] leading-relaxed lg:leading-[36px] tracking-normal text-center align-middle break-words px-2">
                                 {text}
                             </p>
                         );

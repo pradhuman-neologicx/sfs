@@ -56,7 +56,7 @@ export default function ErpWhoSection() {
   }, [])
 
   return (
-    <section className="relative w-full bg-[#353535] py-6 sm:py-7 md:py-7 lg:py-10 xl:py-12 2xl:py-14 overflow-hidden">
+    <section className="relative w-full bg-[#353535] py-6 sm:py-7 md:py-7 lg:py-10 xl:py-12 2xl:py-14 overflow-hidden font-montserrat">
       <div className="w-full max-w-[1400px] xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 md:px-8 lg:px-8 xl:px-20 2xl:px-20">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

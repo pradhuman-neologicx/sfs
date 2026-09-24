@@ -118,16 +118,16 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                 {/* Part 1: Content (Title/Desc) */}
                 <div className="flex flex-col space-y-6 max-w-3xl">
                     <h2
-                        className="text-4xl lg:text-5xl font-bold leading-tight text-black"
+                        className="font-montserrat font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[48px] text-black leading-tight lg:leading-[100%] tracking-normal text-center capitalize"
                         dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(for|For)\b/gi, '<span class="text-[#E05300]">$1</span>') }}
                     />
-                    <p className="text-[#4A4A4A] text-xl leading-relaxed font-medium">
+                    <p className="font-montserrat font-medium text-sm sm:text-base md:text-xl lg:text-[24px] text-[#4A4A4A] leading-relaxed lg:leading-[36px] tracking-normal text-center align-middle">
                         {sectionData.sectionDescription}
                     </p>
                 </div>
 
                 {/* Part 2: Navigation - Segmented Toggle */}
-                <div className="flex justify-center pt-2">
+                <div className="flex justify-center pt-2 relative z-30">
                     <SegmentedToggle
                         tabs={tabs}
                         activeTabId={activeTabId}
@@ -139,10 +139,10 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                 </div>
 
                 {/* Part 3: Feature Complex Layout - 5 Columns */}
-                <div className="w-full mt-12 grid grid-cols-1 lg:grid-cols-5 gap-4 items-start relative min-h-[500px]">
+                <div className="w-full mt-6 lg:mt-8 grid grid-cols-1 lg:grid-cols-5 gap-6 items-start relative">
 
                     {/* Col 1: Left Features */}
-                    <div className={`flex flex-col ${activeTabId !== tabs[0]?.tabId ? 'space-y-12' : 'space-y-6'} text-left z-10 self-start pt-10 transition-transform duration-500 ${activeTabId !== tabs[0]?.tabId ? 'lg:translate-x-12' : ''} order-1 lg:order-none`}>
+                    <div className="flex flex-col space-y-6 text-left z-10 self-start pt-2 lg:pt-4 transition-transform duration-500 order-1 lg:order-none">
                         {currentContent.leftFeatures && currentContent.leftFeatures.map((feature, i) => (
                             <div
                                 key={`left-${i}`}
@@ -162,8 +162,8 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                     )}
                                 </div>
                                 <div className="flex-1">
-                                    <h3 className="font-bold text-gray-900 text-base mb-1">{feature.title}</h3>
-                                    <p className="text-sm text-gray-500 leading-relaxed">{feature.desc}</p>
+                                    <h3 className="font-montserrat font-extrabold text-gray-900 text-base mb-1">{feature.title}</h3>
+                                    <p className="font-montserrat font-medium text-sm text-gray-500 leading-relaxed">{feature.desc}</p>
                                 </div>
                             </div>
                         ))}
@@ -201,34 +201,64 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                     )}
 
                     {/* Col 3: Center Media (Mobile Mockup / Robot Arm) */}
-                    <div className={`${activeTabId !== tabs[0]?.tabId ? 'col-span-1 lg:col-span-3' : 'col-span-1 lg:col-span-1'} flex justify-center items-start pt-0 lg:pt-10 z-20 self-start transition-all duration-500 order-2 lg:order-none w-full`}>
-                        <div className={`relative ${activeTabId !== tabs[0]?.tabId ? 'w-full max-w-[900px] h-[300px] sm:h-[400px] lg:h-[600px] mt-0 lg:-mt-20' : 'w-[280px] h-[560px] lg:w-[320px] lg:h-[640px] mt-0 lg:-mt-32'} transition-all duration-500`}>
-                            {currentContent.centerMedia && currentContent.centerMedia !== '' ? (
-                                /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(currentContent.centerMedia) ? (
-                                    <video
-                                        key={currentContent.centerMedia}
-                                        src={currentContent.centerMedia}
-                                        autoPlay
-                                        muted
-                                        playsInline
-                                        className="w-full h-full object-contain"
-                                        style={{ mixBlendMode: 'multiply' }}
-                                    />
+                    <div className={`${activeTabId !== tabs[0]?.tabId ? 'col-span-1 lg:col-span-3' : 'col-span-1 lg:col-span-1'} flex justify-center items-center z-20 self-start transition-all duration-500 order-2 lg:order-none w-full`}>
+                        {activeTabId !== tabs[0]?.tabId ? (
+                            <div className="w-full flex justify-center items-center">
+                                {currentContent.centerMedia && currentContent.centerMedia !== '' ? (
+                                    /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(currentContent.centerMedia) ? (
+                                        <video
+                                            key={currentContent.centerMedia}
+                                            src={currentContent.centerMedia}
+                                            autoPlay
+                                            muted
+                                            loop
+                                            playsInline
+                                            className="max-w-full max-h-[480px] w-auto h-auto object-contain rounded-xl scale-[1.3]"
+                                        />
+                                    ) : (
+                                        <Image
+                                            src={currentContent.centerMedia}
+                                            alt="Demo"
+                                            width={850}
+                                            height={480}
+                                            className="max-w-full max-h-[480px] w-auto h-auto object-contain rounded-xl scale-[1.3]"
+                                            loading="lazy"
+                                        />
+                                    )
                                 ) : (
-                                    <Image
-                                        src={currentContent.centerMedia}
-                                        alt="Demo"
-                                        fill
-                                        sizes="(max-width: 1024px) 100vw, 400px"
-                                        className="object-contain"
-                                        style={{ mixBlendMode: 'multiply' }}
-                                        loading="lazy"
-                                    />
-                                )
-                            ) : (
-                                <div className="w-full h-full bg-gray-100 rounded-3xl" />
-                            )}
-                        </div>
+                                    <div className="w-full max-w-[700px] aspect-video bg-gray-100 rounded-3xl" />
+                                )}
+                            </div>
+                        ) : (
+                            <div className="relative w-[280px] h-[560px] lg:w-[320px] lg:h-[640px] mt-0 lg:-mt-32 transition-all duration-500">
+                                {currentContent.centerMedia && currentContent.centerMedia !== '' ? (
+                                    /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(currentContent.centerMedia) ? (
+                                        <video
+                                            key={currentContent.centerMedia}
+                                            src={currentContent.centerMedia}
+                                            autoPlay
+                                            muted
+                                            loop
+                                            playsInline
+                                            className="w-full h-full object-contain"
+                                            style={{ mixBlendMode: 'multiply' }}
+                                        />
+                                    ) : (
+                                        <Image
+                                            src={currentContent.centerMedia}
+                                            alt="Demo"
+                                            fill
+                                            sizes="(max-width: 1024px) 100vw, 800px"
+                                            className="object-contain"
+                                            style={{ mixBlendMode: 'multiply' }}
+                                            loading="lazy"
+                                        />
+                                    )
+                                ) : (
+                                    <div className="w-full h-full bg-gray-100 rounded-3xl" />
+                                )}
+                            </div>
+                        )}
                     </div>
 
                     {/* Col 4: Decorative Floating Card 2 */}
@@ -263,7 +293,7 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                     )}
 
                     {/* Col 5: Right Features */}
-                    <div className={`flex flex-col ${activeTabId !== tabs[0]?.tabId ? 'space-y-12' : 'space-y-6'} lg:text-right text-left z-10 lg:items-end items-start self-start pt-10 transition-transform duration-500 ${activeTabId !== tabs[0]?.tabId ? 'lg:-translate-x-12' : ''} order-5 lg:order-none`}>
+                    <div className="flex flex-col space-y-6 lg:text-right text-left z-10 lg:items-end items-start self-start pt-2 lg:pt-4 transition-transform duration-500 order-5 lg:order-none">
                         {currentContent.rightFeatures && currentContent.rightFeatures.map((feature, i) => (
                             <div key={`right-${i}`} className="flex items-start gap-4 lg:flex-row-reverse flex-row group">
                                 <div className="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0 mt-1">
@@ -280,8 +310,8 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                     )}
                                 </div>
                                 <div className="flex-1 lg:text-right text-left">
-                                    <h3 className="font-bold text-gray-900 text-base mb-1">{feature.title}</h3>
-                                    <p className="text-sm text-gray-500 leading-relaxed">{feature.desc}</p>
+                                    <h3 className="font-montserrat font-extrabold text-gray-900 text-base mb-1">{feature.title}</h3>
+                                    <p className="font-montserrat font-medium text-sm text-gray-500 leading-relaxed">{feature.desc}</p>
                                 </div>
                             </div>
                         ))}

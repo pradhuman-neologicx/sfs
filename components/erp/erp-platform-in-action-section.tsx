@@ -952,7 +952,7 @@ export default function ErpPlatformInActionSection() {
             transition={{ duration: 0.6 }}
             className="flex flex-col items-center max-w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl text-center px-2 sm:px-0"
           >
-            <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-[48px] font-extrabold leading-tight sm:leading-snug lg:leading-[64px] capitalize max-w-full sm:max-w-lg lg:max-w-[517px] font-montserrat text-gray-800 text-center">
+            <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-[48px] font-extrabold leading-tight sm:leading-snug lg:leading-[64px] capitalize tracking-normal max-w-full sm:max-w-lg lg:max-w-[517px] font-montserrat text-gray-800 text-center">
               {heading.split(/\b(in)\b/gi).map((part, index) => 
                 part.toLowerCase() === 'in' ? (
                   <span key={index} className="text-[#F37521]">{part}</span>
@@ -961,7 +961,7 @@ export default function ErpPlatformInActionSection() {
                 )
               )}
             </h2>
-            <p className="mt-2 xs:mt-3 sm:mt-4 text-xs xs:text-sm sm:text-base md:text-xl lg:text-[24px] font-medium leading-normal sm:leading-relaxed lg:leading-[36px] font-montserrat text-[#4A4A4A] whitespace-pre-wrap text-center max-w-full sm:max-w-xl lg:max-w-[564px] align-middle">
+            <p className="mt-2 xs:mt-3 sm:mt-4 text-xs xs:text-sm sm:text-base md:text-xl lg:text-[24px] font-medium leading-normal sm:leading-relaxed lg:leading-[36px] tracking-normal font-montserrat text-[#4A4A4A] whitespace-pre-wrap text-center max-w-full sm:max-w-xl lg:max-w-[564px] align-middle">
               {description}
             </p>
           </motion.div>
@@ -1021,6 +1021,32 @@ export default function ErpPlatformInActionSection() {
                   <nav className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 min-w-0 gap-[1px] bg-[#EBE3DD]">
                     {sidebarItems.map((item, index) => {
                       const isActive = activeItem === item.id
+                      const total = sidebarItems.length
+
+                      // Calculate dynamic col-span so the last row is fully filled with no empty cells
+                      let colSpan2 = "col-span-1"
+                      let colSpan3 = "xs:col-span-1 sm:col-span-1"
+                      let colSpan4 = "md:col-span-1"
+
+                      if (total % 2 === 1 && index === total - 1) {
+                        colSpan2 = "col-span-2"
+                      }
+                      const rem3 = total % 3
+                      if (rem3 === 1 && index === total - 1) {
+                        colSpan3 = "xs:col-span-3 sm:col-span-3"
+                      } else if (rem3 === 2 && index === total - 1) {
+                        colSpan3 = "xs:col-span-2 sm:col-span-2"
+                      }
+                      const rem4 = total % 4
+                      if (rem4 === 1 && index === total - 1) {
+                        colSpan4 = "md:col-span-4"
+                      } else if (rem4 === 2 && (index === total - 1 || index === total - 2)) {
+                        colSpan4 = "md:col-span-2"
+                      } else if (rem4 === 3 && index === total - 1) {
+                        colSpan4 = "md:col-span-2"
+                      }
+
+                      const colSpanClass = `${colSpan2} ${colSpan3} ${colSpan4}`
 
                       return (
                         <div
@@ -1029,7 +1055,7 @@ export default function ErpPlatformInActionSection() {
                             sidebarItemRefs.current[index] = el
                           }}
                           data-sidebar-item={index}
-                          className="bg-white min-w-0 flex items-center justify-center min-h-[48px] xs:min-h-[52px] sm:min-h-[56px]"
+                          className={`bg-white min-w-0 flex items-center justify-center min-h-[48px] xs:min-h-[52px] sm:min-h-[56px] ${colSpanClass}`}
                           style={{ minWidth: 0 }}
                         >
                           <motion.button

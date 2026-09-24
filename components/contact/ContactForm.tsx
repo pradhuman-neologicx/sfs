@@ -54,7 +54,11 @@ export default function ContactForm() {
         <div className="w-full lg:w-[50%] flex items-center justify-center p-6 md:p-10 lg:p-14 xl:p-20">
             <div className="w-full max-w-[600px]">
                 <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#353535] mb-3 leading-tight">
-                    {pageData.Heading}
+                    {pageData.Heading?.split(' ').map((word: string, i: number) => (
+                        <span key={i} className={word === 'Our' ? 'text-[#F48120]' : ''}>
+                            {word}{' '}
+                        </span>
+                    ))}
                 </h1>
                 
                 <div className="mb-8 lg:mb-10 space-y-2">

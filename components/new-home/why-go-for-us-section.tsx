@@ -78,11 +78,11 @@ export default function WhyGoForUsSection() {
                 {/* Part 1: Header Section */}
                 <div className="text-center mb-16">
                     <h2
-                        className="text-3xl md:text-4xl lg:text-[52px] font-semibold text-gray-900 mb-6 font-outfit"
+                        className="font-montserrat font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[48px] text-gray-900 leading-tight lg:leading-[100%] tracking-normal text-center capitalize mb-6"
                         dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(For|for)\b/g, '<span class="text-[#E05300]">$1</span>') }}
                     />
                     <p
-                        className="text-gray-600 text-base md:text-lg max-w-3xl mx-auto leading-relaxed"
+                        className="font-montserrat font-medium text-sm sm:text-base md:text-xl lg:text-[24px] text-gray-600 leading-relaxed lg:leading-[36px] tracking-normal text-center align-middle max-w-3xl mx-auto"
                         dangerouslySetInnerHTML={{ __html: sectionData.sectionDescription }}
                     />
                 </div>
@@ -122,10 +122,10 @@ export default function WhyGoForUsSection() {
                         <div className="flex flex-col justify-center h-full px-6 py-8 md:pl-16 lg:pl-32 lg:py-0">
                             <div className="max-w-xl animate-fade-in transition-all duration-300">
                                 <h3
-                                    className="text-2xl md:text-3xl lg:text-[40px] font-semibold leading-tight text-black"
+                                    className="font-montserrat font-extrabold text-2xl md:text-3xl lg:text-[40px] leading-tight text-black"
                                     dangerouslySetInnerHTML={{ __html: activeContent.title }}
                                 />
-                                <p className="text-base md:text-xl lg:text-[24px] font-normal text-gray-600 mt-6 leading-relaxed">
+                                <p className="font-montserrat font-medium text-base md:text-xl lg:text-[24px] text-gray-600 mt-6 leading-relaxed">
                                     {activeContent.description}
                                 </p>
                             </div>

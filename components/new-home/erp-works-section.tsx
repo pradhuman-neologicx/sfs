@@ -2,13 +2,14 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 
 interface ErpCard {
     title: string
     desc: string
     button_text: string
     illustration: string
+    onHoverIllustration?: string
 }
 
 interface SectionData {
@@ -18,9 +19,10 @@ interface SectionData {
 }
 
 export default function ErpWorksSection() {
-    const [selectedCard, setSelectedCard] = useState(0)
+    const [hoveredCardIndex, setHoveredCardIndex] = useState<number | null>(0)
     const [sectionData, setSectionData] = useState<SectionData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
+    const scrollContainerRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
         const fetchData = async () => {
@@ -39,17 +41,28 @@ export default function ErpWorksSection() {
         fetchData()
     }, [])
 
+    const handleHoverCard = (index: number) => {
+        setHoveredCardIndex(index)
+        if (scrollContainerRef.current) {
+            const container = scrollContainerRef.current
+            const cardElements = container.children
+            if (cardElements[index]) {
+                cardElements[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+            }
+        }
+    }
+
     if (isLoading || !sectionData) {
         return (
-            <section className="w-full bg-white py-16 lg:py-24 h-full">
+            <section className="w-full bg-white py-12 sm:py-16 lg:py-24 h-full">
                 <div className="container mx-auto px-4 lg:px-8 text-center animate-pulse">
-                    <div className="h-12 w-64 bg-gray-200 mx-auto rounded mb-6"></div>
-                    <div className="h-6 w-96 bg-gray-100 mx-auto rounded mb-16"></div>
-                    <div className="flex justify-center gap-[30px] hidden lg:flex">
-                        <div className="w-[302px] h-[586px] bg-gray-100 rounded-[24px]"></div>
-                        <div className="w-[302px] h-[586px] bg-gray-100 rounded-[24px]"></div>
-                        <div className="w-[302px] h-[586px] bg-gray-100 rounded-[24px]"></div>
-                        <div className="w-[302px] h-[586px] bg-gray-100 rounded-[24px]"></div>
+                    <div className="h-10 sm:h-12 w-64 sm:w-80 bg-gray-200 mx-auto rounded mb-4 sm:mb-6"></div>
+                    <div className="h-5 sm:h-6 w-72 sm:w-96 bg-gray-100 mx-auto rounded mb-10 sm:mb-16"></div>
+                    <div className="flex flex-wrap justify-center gap-6">
+                        <div className="w-[280px] sm:w-[302px] h-[520px] sm:h-[586px] bg-gray-100 rounded-[24px]"></div>
+                        <div className="w-[280px] sm:w-[302px] h-[520px] sm:h-[586px] bg-gray-100 rounded-[24px]"></div>
+                        <div className="w-[280px] sm:w-[302px] h-[520px] sm:h-[586px] bg-gray-100 rounded-[24px]"></div>
+                        <div className="w-[280px] sm:w-[302px] h-[520px] sm:h-[586px] bg-gray-100 rounded-[24px]"></div>
                     </div>
                 </div>
             </section>
@@ -59,35 +72,40 @@ export default function ErpWorksSection() {
     const cards = sectionData.cards || []
 
     return (
-        <section className="w-full bg-white py-16 lg:py-24">
-            <div className="container mx-auto px-4 lg:px-8">
+        <section className="w-full bg-white py-12 sm:py-16 lg:py-24 overflow-hidden">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* Part 1: Header */}
-                <div className="text-center max-w-4xl mx-auto mb-16">
+                <div className="text-center max-w-4xl mx-auto mb-10 sm:mb-14 lg:mb-16">
                     <h2
-                        className="text-3xl lg:text-5xl font-bold mb-6 text-gray-900"
-                        dangerouslySetInnerHTML={{ __html: sectionData.sectionTitle.replace(/\b(for|For)\b/gi, '<span class="text-[#E05300]">$1</span>') }}
+                        className="font-montserrat font-extrabold text-2xl xs:text-3xl sm:text-4xl lg:text-[48px] mb-4 sm:mb-6 text-gray-900 leading-tight lg:leading-[64px] tracking-normal text-center capitalize"
+                        dangerouslySetInnerHTML={{ __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#E05300]">$1</span>') }}
                     />
-                    <p className="text-lg lg:text-xl text-gray-600 leading-relaxed">
+                    <p className="font-montserrat font-medium text-base sm:text-lg md:text-xl lg:text-[24px] text-gray-600 leading-relaxed lg:leading-[36px] tracking-normal max-w-3xl mx-auto text-center align-middle">
                         {sectionData.sectionDescription}
                     </p>
                 </div>
 
-                {/* Part 2: Cards Grid */}
-                <div className="flex justify-center">
-                    <div className="flex flex-nowrap overflow-x-auto gap-4 md:gap-8 p-4 md:p-10 scrollbar-hide no-scrollbar max-w-full snap-x snap-mandatory">
+                {/* Part 2: Cards Container */}
+                <div className="flex flex-col items-center justify-center w-full">
+                    <div
+                        ref={scrollContainerRef}
+                        className="flex md:flex-wrap items-center overflow-x-auto md:overflow-visible gap-4 sm:gap-6 xl:gap-8 p-3 sm:p-6 scrollbar-hide no-scrollbar w-full max-w-7xl justify-start md:justify-center snap-x snap-mandatory"
+                    >
                         {cards.map((card, idx) => {
-                            const isSelected = selectedCard === idx
+                            const isHovered = hoveredCardIndex === idx
                             return (
                                 <div
                                     key={idx}
-                                    onClick={() => setSelectedCard(idx)}
+                                    onMouseEnter={() => handleHoverCard(idx)}
+                                    onTouchStart={() => handleHoverCard(idx)}
                                     className={`
-                  relative flex-shrink-0 snap-center
-                  flex flex-col items-center text-center 
-                  px-[31px] py-[38px] gap-[30px] rounded-[24px] shadow-lg hover:shadow-2xl transition-all duration-300 cursor-pointer
-                  w-[302px] h-[586px]
-                `}
+                                        relative flex-shrink-0 snap-center
+                                        flex flex-col items-center text-center 
+                                        px-4 xs:px-[31px] py-6 xs:py-[38px] gap-4 xs:gap-[30px] rounded-[24px] 
+                                        shadow-lg hover:shadow-2xl transition-all duration-300 cursor-pointer
+                                        w-[280px] xs:w-[302px] min-h-[520px] xs:min-h-[586px]
+                                    `}
                                     style={{
                                         border: '1px solid transparent',
                                         backgroundImage: 'linear-gradient(#FFFFFF, #FFFFFF), linear-gradient(180deg, rgba(162, 158, 149, 0.25) 52.75%, rgba(255, 255, 255, 0) 100%)',
@@ -95,9 +113,9 @@ export default function ErpWorksSection() {
                                         backgroundClip: 'padding-box, border-box',
                                     }}
                                 >
-                                    {/* Selected State Overlay for Smooth Transition */}
+                                    {/* Hover State Overlay for Smooth Transition */}
                                     <div 
-                                        className={`absolute inset-[-1px] rounded-[24px] pointer-events-none transition-opacity duration-500 ease-in-out z-0 ${isSelected ? 'opacity-100' : 'opacity-0'}`}
+                                        className={`absolute inset-[-1px] rounded-[24px] pointer-events-none transition-opacity duration-500 ease-in-out z-0 ${isHovered ? 'opacity-100' : 'opacity-0'}`}
                                         style={{
                                             border: '1px solid transparent',
                                             backgroundImage: 'linear-gradient(180deg, rgba(244, 129, 32, 0.25) 0%, rgba(255, 255, 255, 0.25) 100%), linear-gradient(180deg, #F48120 52.75%, rgba(255, 255, 255, 0) 100%)',
@@ -106,30 +124,42 @@ export default function ErpWorksSection() {
                                         }}
                                     />
 
-                                    {/* Illustration */}
-                                    <div className="w-[220px] h-[180px] flex items-center justify-center gap-[10px] relative z-10">
+                                    {/* Illustration Container with Hover Cross-fade */}
+                                    <div className="w-[180px] xs:w-[220px] h-[150px] xs:h-[180px] flex items-center justify-center gap-[10px] relative z-10">
                                         <div className="relative w-full h-full">
-                                            {(card.illustration && card.illustration !== '') ? (
+                                            {/* Default Illustration */}
+                                            {card.illustration && card.illustration !== '' && (
                                                 <Image
                                                     src={card.illustration}
                                                     alt={card.title}
                                                     fill
-                                                    className="object-contain"
+                                                    className={`object-contain transition-opacity duration-300 ${isHovered && card.onHoverIllustration ? 'opacity-0' : 'opacity-100'}`}
                                                 />
-                                            ) : (
+                                            )}
+                                            {/* OnHover Illustration */}
+                                            {card.onHoverIllustration && card.onHoverIllustration !== '' && (
+                                                <Image
+                                                    src={card.onHoverIllustration}
+                                                    alt={`${card.title} hover`}
+                                                    fill
+                                                    className={`object-contain transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`}
+                                                />
+                                            )}
+                                            {/* Fallback if no images are present */}
+                                            {!card.illustration && !card.onHoverIllustration && (
                                                 <div className="w-full h-full bg-gray-200 rounded-lg"></div>
                                             )}
                                         </div>
                                     </div>
 
                                     <h3 
-                                        className={`font-montserrat font-bold text-[24px] leading-[34px] tracking-[-0.5px] text-center w-[210px] transition-colors duration-300 relative z-10 ${isSelected ? 'text-black' : 'text-[#F48120]'}`}
+                                        className={`font-montserrat font-extrabold text-[20px] xs:text-[24px] leading-[28px] xs:leading-[34px] tracking-[-0.5px] text-center w-[210px] transition-colors duration-300 relative z-10 ${isHovered ? 'text-black' : 'text-[#F48120]'}`}
                                     >
-                                        For <span className="text-black">{card.title.replace("For ", "")}</span>
+                                        For <span className="text-black">{card.title.replace(/^for\s+/i, "")}</span>
                                     </h3>
 
                                     <p 
-                                        className={`font-montserrat font-normal text-[16px] leading-[24px] tracking-[-0.2px] text-center w-[240px] h-[144px] opacity-75 text-black relative z-10`}
+                                        className={`font-montserrat font-medium text-[14px] xs:text-[16px] leading-[22px] xs:leading-[24px] tracking-[-0.2px] text-center w-full max-w-[240px] opacity-75 text-black relative z-10`}
                                     >
                                         {card.desc}
                                     </p>
@@ -148,8 +178,8 @@ export default function ErpWorksSection() {
                                             return (
                                                 <Link
                                                     href={`/SchoolsOS?role=${targetRole}#role-selection`}
-                                                    aria-label={`${card.button_text} about SchoolsOS for ${card.title.replace("For ", "")}`}
-                                                    className={`flex items-center justify-center gap-2 font-semibold transition-all duration-500 ease-in-out rounded-xl w-[176px] h-[56px] ${isSelected
+                                                    aria-label={`${card.button_text} about SchoolsOS for ${card.title.replace(/^for\s+/i, "")}`}
+                                                    className={`flex items-center justify-center gap-2 font-semibold transition-all duration-500 ease-in-out rounded-xl w-[150px] xs:w-[176px] h-[48px] xs:h-[56px] text-sm xs:text-base ${isHovered
                                                         ? "text-white bg-[#F48120] shadow-lg hover:bg-[#E05300]"
                                                         : "text-[#E05300] bg-transparent hover:text-[#E67010]"
                                                         }`}
@@ -166,6 +196,20 @@ export default function ErpWorksSection() {
                             )
                         })}
                     </div>
+
+                    {/* Dots indicator for Mobile / Small Screens */}
+                    {cards.length > 1 && (
+                        <div className="flex md:hidden flex-row justify-center items-center gap-2 mt-4 z-20">
+                            {cards.map((_, idx) => (
+                                <button
+                                    key={idx}
+                                    onClick={() => handleHoverCard(idx)}
+                                    className={`rounded-full transition-all duration-300 ${hoveredCardIndex === idx ? 'bg-[#F48120] w-6 h-2' : 'bg-gray-300 w-2 h-2'}`}
+                                    aria-label={`Go to card ${idx + 1}`}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </div>
 
             </div>
