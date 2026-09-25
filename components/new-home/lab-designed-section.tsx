@@ -117,7 +117,7 @@ export default function LabDesignedSection() {
                         </div>
 
                         {/* Part 2: Right Image */}
-                        <div className="relative w-full max-w-[485px] aspect-[485/487] min-h-[260px] sm:min-h-[350px] lg:min-h-[450px] flex justify-center items-center order-first lg:order-last">
+                        <div className="relative w-full max-w-[485px] lg:max-w-[500px] xl:max-w-[550px] 2xl:max-w-[600px] aspect-[485/487] min-h-[260px] sm:min-h-[350px] lg:min-h-[400px] xl:min-h-[450px] flex justify-center items-center order-first lg:order-last lg:-translate-x-12 xl:-translate-x-24 2xl:-translate-x-[120px]">
                             <div className="relative w-full h-full">
                                 {(sectionData.rightImage && sectionData.rightImage !== "") ? (
                                     <Image

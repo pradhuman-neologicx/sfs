@@ -40,19 +40,19 @@ function SegmentedToggle({ tabs, activeTabId, onTabChange }: SegmentedToggleProp
     if (!tabs || tabs.length === 0) return null
 
     return (
-        <div className="inline-flex items-center rounded-t-2xl border border-gray-300 bg-white overflow-hidden">
+        <div className="inline-flex items-stretch rounded-t-2xl border border-gray-300 bg-white overflow-hidden">
             {tabs.map((tab, idx) => (
-                <div key={tab.id} className="flex">
+                <div key={tab.id} className="flex items-stretch">
                     <button
                         onClick={() => onTabChange(tab.tabId)}
-                        className={`px-8 py-4 text-base font-semibold transition-colors duration-300 ${activeTabId === tab.tabId
+                        className={`h-full flex items-center justify-center px-8 py-4 text-base font-semibold transition-colors duration-300 ${activeTabId === tab.tabId
                             ? `bg-[#F48120] text-black ${idx === 0 ? 'rounded-tl-2xl' : ''} ${idx === tabs.length - 1 ? 'rounded-tr-2xl' : ''}`
                             : 'bg-white text-black hover:bg-gray-50'
                             }`}
                     >
                         {tab.tabTitle}
                     </button>
-                    {idx < tabs.length - 1 && <div className="w-[1px] h-full bg-gray-300" />}
+                    {idx < tabs.length - 1 && <div className="w-[1px] bg-gray-300 self-stretch" />}
                 </div>
             ))}
         </div>
@@ -201,9 +201,9 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                     )}
 
                     {/* Col 3: Center Media (Mobile Mockup / Robot Arm) */}
-                    <div className={`${activeTabId !== tabs[0]?.tabId ? 'col-span-1 lg:col-span-3' : 'col-span-1 lg:col-span-1'} flex justify-center items-center z-20 self-start transition-all duration-500 order-2 lg:order-none w-full`}>
+                    <div className={`${activeTabId !== tabs[0]?.tabId ? 'col-span-1 lg:col-span-3' : 'col-span-1 lg:col-span-1'} flex justify-center items-center z-20 self-start transition-all duration-500 order-2 lg:order-none w-full my-4 lg:my-0`}>
                         {activeTabId !== tabs[0]?.tabId ? (
-                            <div className="w-full flex justify-center items-center">
+                            <div className="w-full flex justify-center items-center py-2 lg:py-0">
                                 {currentContent.centerMedia && currentContent.centerMedia !== '' ? (
                                     /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(currentContent.centerMedia) ? (
                                         <video
@@ -211,9 +211,15 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                             src={currentContent.centerMedia}
                                             autoPlay
                                             muted
-                                            loop
                                             playsInline
-                                            className="max-w-full max-h-[480px] w-auto h-auto object-contain rounded-xl scale-[1.3]"
+                                            onEnded={(e) => {
+                                                const video = e.currentTarget;
+                                                video.pause();
+                                                if (video.duration) {
+                                                    video.currentTime = video.duration;
+                                                }
+                                            }}
+                                            className="max-w-full max-h-[280px] sm:max-h-[380px] lg:max-h-[480px] w-auto h-auto object-contain rounded-xl scale-100 lg:scale-[1.3]"
                                         />
                                     ) : (
                                         <Image
@@ -221,7 +227,7 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                             alt="Demo"
                                             width={850}
                                             height={480}
-                                            className="max-w-full max-h-[480px] w-auto h-auto object-contain rounded-xl scale-[1.3]"
+                                            className="max-w-full max-h-[280px] sm:max-h-[380px] lg:max-h-[480px] w-auto h-auto object-contain rounded-xl scale-100 lg:scale-[1.3]"
                                             loading="lazy"
                                         />
                                     )
@@ -230,7 +236,7 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                 )}
                             </div>
                         ) : (
-                            <div className="relative w-[280px] h-[560px] lg:w-[320px] lg:h-[640px] mt-0 lg:-mt-32 transition-all duration-500">
+                            <div className="relative w-[220px] h-[440px] sm:w-[280px] sm:h-[560px] lg:w-[320px] lg:h-[640px] mt-0 lg:-mt-32 transition-all duration-500">
                                 {currentContent.centerMedia && currentContent.centerMedia !== '' ? (
                                     /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(currentContent.centerMedia) ? (
                                         <video
@@ -238,8 +244,14 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                             src={currentContent.centerMedia}
                                             autoPlay
                                             muted
-                                            loop
                                             playsInline
+                                            onEnded={(e) => {
+                                                const video = e.currentTarget;
+                                                video.pause();
+                                                if (video.duration) {
+                                                    video.currentTime = video.duration;
+                                                }
+                                            }}
                                             className="w-full h-full object-contain"
                                             style={{ mixBlendMode: 'multiply' }}
                                         />

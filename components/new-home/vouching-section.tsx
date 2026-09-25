@@ -269,40 +269,7 @@ export default function VouchingSection() {
                         </div>
                     </div>
 
-                    {/* Pagination Dots (Always visible when testimonials > 1) */}
-                    {testimonials.length > 1 && (
-                        <div className="flex flex-row justify-center items-center gap-4 mt-8 sm:mt-10 z-20 w-full h-8">
-                            {testimonials.map((t, dotIdx) => {
-                                const isDotActive = activeCardId !== null
-                                    ? activeCardId === t.id
-                                    : dotIdx === currentIndex
 
-                                return (
-                                    <button
-                                        key={t.id || dotIdx}
-                                        onClick={() => {
-                                            setActiveCardId(t.id)
-                                            const targetSlide = Math.min(dotIdx, maxIndex)
-                                            setCurrentIndex(targetSlide)
-                                        }}
-                                        className="relative flex items-center justify-center cursor-pointer"
-                                        aria-label={`Go to slide ${dotIdx + 1}`}
-                                        style={{ width: '24px', height: '24px' }}
-                                    >
-                                        {isDotActive && (
-                                            <div
-                                                className="absolute rounded-full border-2 border-[#F48120] transition-all duration-300"
-                                                style={{ width: '22px', height: '22px' }}
-                                            />
-                                        )}
-                                        <div
-                                            className={`rounded-full transition-all duration-300 ${isDotActive ? 'bg-[#F48120] w-[7px] h-[7px]' : 'bg-[#A6A6A6] hover:bg-gray-300 w-[6px] h-[6px]'}`}
-                                        />
-                                    </button>
-                                )
-                            })}
-                        </div>
-                    )}
                 </div>
             </div>
 
@@ -310,17 +277,26 @@ export default function VouchingSection() {
             <Dialog open={!!selectedTestimonial} onOpenChange={(open) => !open && setSelectedTestimonial(null)}>
                 <DialogContent className="bg-[#4A4A4A] border-gray-600 text-white w-[95vw] sm:max-w-[600px] md:max-w-[700px] lg:max-w-2xl p-4 sm:p-6 overflow-hidden flex flex-col max-h-[90vh]">
                     <DialogHeader className="flex-shrink-0">
-                        <DialogTitle className="text-[#F07521] text-xl sm:text-2xl font-bold flex items-center gap-3 sm:gap-4">
+                        <DialogTitle className="flex items-center gap-3 sm:gap-4 text-left">
                             {selectedTestimonial?.image && (
                                 <Image
                                     src={selectedTestimonial.image}
                                     alt={selectedTestimonial.name || "Testimonial"}
                                     width={50}
                                     height={50}
-                                    className="rounded-full w-[40px] h-[40px] sm:w-[60px] sm:h-[60px] object-cover"
+                                    className="rounded-full w-[40px] h-[40px] sm:w-[60px] sm:h-[60px] object-cover flex-shrink-0"
                                 />
                             )}
-                            <span className="truncate">{selectedTestimonial?.name}</span>
+                            <div className="flex flex-col items-start overflow-hidden w-full">
+                                <span className="text-[#F07521] text-xl sm:text-2xl font-bold truncate w-full">{selectedTestimonial?.name}</span>
+                                {(selectedTestimonial?.designation || selectedTestimonial?.branch) && (
+                                    <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 text-sm sm:text-base font-normal text-white mt-1 w-full truncate">
+                                        {selectedTestimonial?.designation && <span className="truncate font-medium">{selectedTestimonial.designation}</span>}
+                                        {selectedTestimonial?.designation && selectedTestimonial?.branch && <span className="hidden sm:inline text-gray-400">•</span>}
+                                        {selectedTestimonial?.branch && <span className="italic text-gray-300 truncate">{selectedTestimonial.branch}</span>}
+                                    </div>
+                                )}
+                            </div>
                         </DialogTitle>
                     </DialogHeader>
                     <div className="mt-4 overflow-y-auto pr-2 custom-scrollbar">

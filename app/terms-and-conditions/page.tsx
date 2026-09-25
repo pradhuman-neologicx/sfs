@@ -76,12 +76,26 @@ export default function TermsAndConditions() {
 
     const sections: any[] = [];
 
+    const renderContentFallback = (item: any) => {
+        if (item.points && Array.isArray(item.points) && item.points.length > 0) {
+            return renderPoints(item.points);
+        }
+        if (item.Description || item.description) {
+            return (
+                <p className="text-xs sm:text-sm md:text-sm leading-relaxed text-gray-600 whitespace-pre-wrap">
+                    {item.Description || item.description}
+                </p>
+            );
+        }
+        return null;
+    };
+
     // Map Ponits_section (01, 02)
     data.Ponits_section?.forEach((item: any) => {
         sections.push({
             id: item.Number,
             title: item.Heading,
-            content: renderPoints(item.points)
+            content: renderContentFallback(item)
         });
     });
 
@@ -92,14 +106,7 @@ export default function TermsAndConditions() {
             title: item.Heading,
             content: (
                 <div className="space-y-4">
-                    {renderPoints(item.points)}
-                    {item.RefundPolicy_Card && (
-                        <div className="bg-[#231F20] text-white p-6 rounded-xl border-l-4 border-[#F48120] mt-6 shadow-lg">
-                            <p className="text-sm font-bold uppercase tracking-wider mb-2 text-[#F48120]">{item.RefundPolicy_Card.Title || item.RefundPolicy_Card.title}</p>
-                            {/* Render either Policypoints or policypoints if they contain rich text blocks */}
-                            {renderPoints(item.RefundPolicy_Card.Policypoints || item.RefundPolicy_Card.policypoints)}
-                        </div>
-                    )}
+                    {renderContentFallback(item)}
                 </div>
             )
         });
@@ -107,7 +114,7 @@ export default function TermsAndConditions() {
 
     // Map Terms_points (05 - 15)
     data.Terms_points?.forEach((item: any) => {
-        let content: any = renderPoints(item.points);
+        let content: any = renderContentFallback(item);
 
         // Special handling for Arbitration (13) if it contains the Seat/Language/Governing Law format
         const extractText = (node: any): string => {
@@ -117,7 +124,7 @@ export default function TermsAndConditions() {
             }
             return "";
         };
-        const allText = item.points?.map((block: any) => extractText(block)).join('\n\n') || "";
+        const allText = item.points ? (item.points.map((block: any) => extractText(block)).join('\n\n')) : (item.Description || item.description || "");
 
         if (item.Number === "13" && allText.includes("Seat :")) {
             const parts = allText.split("\n\n");
@@ -245,40 +252,60 @@ export default function TermsAndConditions() {
                                 </section>
                             ))}
 
-                            {data.ContactUs_Card?.[0] && (
-                                <section className="bg-white p-5 sm:p-8 rounded-2xl border border-gray-100 shadow-sm mt-12 sm:mt-16 overflow-hidden relative">
-                                    <div className="absolute top-0 right-0 w-32 h-32 bg-[#F48120]/5 rounded-full -mr-16 -mt-16"></div>
-                                    <h2 className="text-xl sm:text-2xl font-bold text-[#231F20] mb-6 relative z-10">
-                                        {data.ContactUs_Card[0].Title}
-                                    </h2>
-                                    <p className="text-gray-600 mb-8 leading-relaxed relative z-10 text-sm sm:text-base">
-                                        {data.ContactUs_Card[0].Description}
-                                    </p>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 relative z-10">
-                                        {data.ContactUs_Card[0].Detail_data?.map((detail: any, idx: number) => {
-                                            const isLastAndOdd = idx === data.ContactUs_Card[0].Detail_data.length - 1 && data.ContactUs_Card[0].Detail_data.length % 2 !== 0;
-                                            return (
-                                                <div key={idx} className={`flex gap-4 ${isLastAndOdd ? 'md:col-span-2' : ''}`}>
-                                                    <div className="w-10 h-10 rounded-lg bg-[#F48120]/10 flex items-center justify-center text-[#F48120] flex-shrink-0">
-                                                        {getContactIcon(detail.Title)}
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">{detail.Title}</p>
-                                                        <p className="text-[#231F20] font-medium text-sm leading-relaxed">
-                                                            {detail.Information?.trim().split('\n').map((line: string, i: number, arr: string[]) => (
-                                                                <span key={i}>
-                                                                    {line}
-                                                                    {i < arr.length - 1 && <br />}
-                                                                </span>
-                                                            ))}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </section>
-                            )}
+                            {data.ContactUs_Card?.[0] && (() => {
+                                const contactCard = data.ContactUs_Card[0];
+                                const details = contactCard.Detail_data || [];
+                                const acknowledgment = details.find((d: any) => d.Title?.toLowerCase().includes('acknowledgment'));
+                                const otherDetails = details.filter((d: any) => !d.Title?.toLowerCase().includes('acknowledgment'));
+
+                                return (
+                                    <>
+                                        <section className="bg-white p-5 sm:p-8 rounded-2xl border border-gray-100 shadow-sm mt-12 sm:mt-16 overflow-hidden relative">
+                                            <div className="absolute top-0 right-0 w-32 h-32 bg-[#F48120]/5 rounded-full -mr-16 -mt-16"></div>
+                                            <h2 className="text-xl sm:text-2xl font-bold text-[#231F20] mb-6 relative z-10">
+                                                {contactCard.Title}
+                                            </h2>
+                                            <p className="text-gray-600 mb-8 leading-relaxed relative z-10 text-sm sm:text-base">
+                                                {contactCard.Description}
+                                            </p>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 relative z-10">
+                                                {otherDetails.map((detail: any, idx: number) => {
+                                                    const isLastAndOdd = idx === otherDetails.length - 1 && otherDetails.length % 2 !== 0;
+                                                    return (
+                                                        <div key={idx} className={`flex gap-4 ${isLastAndOdd ? 'md:col-span-2' : ''}`}>
+                                                            <div className="w-10 h-10 rounded-lg bg-[#F48120]/10 flex items-center justify-center text-[#F48120] flex-shrink-0">
+                                                                {getContactIcon(detail.Title)}
+                                                            </div>
+                                                            <div>
+                                                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">{detail.Title}</p>
+                                                                <p className="text-[#231F20] font-medium text-sm leading-relaxed">
+                                                                    {detail.Information?.trim().split('\n').map((line: string, i: number, arr: string[]) => (
+                                                                        <span key={i}>
+                                                                            {line}
+                                                                            {i < arr.length - 1 && <br />}
+                                                                        </span>
+                                                                    ))}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </section>
+
+                                        {acknowledgment && (
+                                            <section className="mt-8 sm:mt-12 bg-white p-6 sm:p-8 rounded-2xl border-l-4 border-[#F48120] shadow-sm">
+                                                <h2 className="text-sm font-bold uppercase tracking-wider mb-3 text-[#F48120]">
+                                                    {acknowledgment.Title}
+                                                </h2>
+                                                <p className="text-gray-700 text-sm sm:text-base leading-relaxed whitespace-pre-wrap font-medium">
+                                                    {acknowledgment.Information}
+                                                </p>
+                                            </section>
+                                        )}
+                                    </>
+                                );
+                            })()}
 
                         </div>
                     </motion.div>

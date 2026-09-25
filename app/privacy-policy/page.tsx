@@ -122,19 +122,23 @@ export default function PrivacyPolicy() {
             title: data.Security_Controls.Heading,
             content: (
                 <div className="space-y-4">
-                    <p>{data.Security_Controls.SubHeading?.trim()}</p>
-                    <div className="flex flex-wrap gap-2">
+                    {data.Security_Controls.SubHeading?.trim() && (
+                        <p>{data.Security_Controls.SubHeading.trim()}</p>
+                    )}
+                    <div className="space-y-3">
                         {data.Security_Controls.points?.map((tag: any, idx: number) => {
                             const textContent = tag.children?.[0]?.text || "";
                             if (!textContent) return null;
                             return (
-                                <span key={idx} className="bg-[#DDC28B]/10 text-[#7a6438] px-3 py-1 rounded-full text-xs font-semibold border border-[#DDC28B]/20">
+                                <p key={idx} className="text-xs sm:text-sm md:text-sm leading-relaxed text-gray-600">
                                     {textContent}
-                                </span>
+                                </p>
                             );
                         })}
                     </div>
-                    <p className="text-sm italic">{data.Security_Controls.SubHeading2?.trim()}</p>
+                    {data.Security_Controls.SubHeading2?.trim() && (
+                        <p className="text-sm italic text-gray-500">{data.Security_Controls.SubHeading2.trim()}</p>
+                    )}
                 </div>
             )
         });
