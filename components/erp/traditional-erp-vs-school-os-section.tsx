@@ -44,7 +44,7 @@ export default function TraditionalErpVsSchoolOsSection() {
 
   if (isLoading) {
     return (
-      <section className="w-full bg-[#E5883A] flex flex-col items-center justify-center py-8 sm:py-12 md:py-14 lg:py-16 xl:py-[60px] min-h-[300px] sm:min-h-[450px] md:min-h-[600px] lg:min-h-[750px] xl:min-h-[847px] animate-pulse">
+      <section className="w-full bg-[#F48120] flex flex-col items-center justify-center py-8 sm:py-12 md:py-14 lg:py-16 xl:py-[60px] min-h-[300px] sm:min-h-[450px] md:min-h-[600px] lg:min-h-[750px] xl:min-h-[847px] animate-pulse">
         <div className="w-full max-w-[1288px] h-[300px] sm:h-[450px] md:h-[600px] xl:h-[727px] bg-orange-400/30 rounded-2xl mx-auto px-4" />
       </section>
     )
@@ -55,7 +55,7 @@ export default function TraditionalErpVsSchoolOsSection() {
   }
 
   return (
-    <section className="w-full bg-[#E5883A] flex flex-col items-center justify-center py-8 sm:py-12 md:py-14 lg:py-16 xl:py-[60px] min-h-[300px] sm:min-h-[450px] md:min-h-[600px] lg:min-h-[750px] xl:min-h-[847px] relative overflow-hidden">
+    <section className="w-full bg-[#F48120] flex flex-col items-center justify-center py-8 sm:py-12 md:py-14 lg:py-16 xl:py-[60px] min-h-[300px] sm:min-h-[450px] md:min-h-[600px] lg:min-h-[750px] xl:min-h-[847px] relative overflow-hidden">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col items-center justify-center gap-[10px]">
         <img
           src={data.image}
