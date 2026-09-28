@@ -264,7 +264,7 @@ function WhoItsForContent() {
                 <div className="w-full h-[1px] bg-[#EBE3DD] my-8 sm:my-12 lg:my-16"></div>
 
                 {/* Bottom Role Selection Buttons */}
-                <div id="role-selection" className="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:flex-row xl:justify-between gap-4 sm:gap-5 xl:gap-6 w-full scroll-mt-24">
+                <div id="role-selection" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 xl:gap-6 w-full scroll-mt-24">
                     {data.focusButtons.map((btn, index) => {
                         const getRoleKey = (title: string) => {
                             const t = title.toLowerCase();
@@ -281,24 +281,24 @@ function WhoItsForContent() {
                             <button
                                 key={index}
                                 onClick={() => setActiveRole(roleKey)}
-                                className={`relative group w-full xl:w-[308px] xl:flex-none min-h-[96px] sm:min-h-[104px] xl:h-[112px] ${
+                                className={`relative group w-full min-w-0 min-h-[88px] sm:min-h-[96px] lg:min-h-[104px] xl:h-[112px] ${
                                     isActive ? 'bg-[#F48120]' : 'bg-[#232323]'
-                                } hover:bg-[#F48120] rounded-[8px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center p-4 sm:p-5 xl:p-[24px] gap-2.5 sm:gap-3 xl:gap-[10px] cursor-pointer`}
+                                } hover:bg-[#F48120] rounded-[8px] shadow-lg hover:shadow-xl transition-all duration-300 flex items-center p-3 sm:p-4 lg:p-4 xl:p-[20px] gap-2 sm:gap-3 xl:gap-[10px] cursor-pointer`}
                             >
-                                <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center flex-shrink-0">
+                                <div className="relative w-10 h-10 sm:w-12 sm:h-12 lg:w-12 lg:h-12 xl:w-14 xl:h-14 flex items-center justify-center flex-shrink-0">
                                     <LeftVector className="absolute left-0 h-[80%] w-auto text-white/35 pointer-events-none" />
                                     {btn.icon ? (
                                         <img 
                                             src={ensureHttpsImageUrl(btn.icon)} 
                                             alt={btn.title} 
-                                            className="w-5 h-5 sm:w-6 sm:h-6 object-contain z-10 brightness-0 invert transition-all duration-300" 
+                                            className="w-4 h-4 sm:w-5 sm:h-5 lg:w-5 lg:h-5 xl:w-6 xl:h-6 object-contain z-10 brightness-0 invert transition-all duration-300" 
                                         />
                                     ) : (
                                         <div className="w-5 h-5 rounded-full bg-white/20 z-10"></div>
                                     )}
                                     <RightVector className="absolute right-0 h-[80%] w-auto text-white/35 pointer-events-none" />
                                 </div>
-                                <span className="text-white font-medium text-sm sm:text-base xl:text-[16px] leading-tight text-left flex-grow line-clamp-2">
+                                <span className="text-white font-medium text-xs sm:text-sm lg:text-sm xl:text-[16px] leading-tight text-left flex-grow line-clamp-2 min-w-0 break-words">
                                     {btn.title}
                                 </span>
                             </button>
@@ -319,25 +319,25 @@ function WhoItsForContent() {
                     </div>
 
                     {/* Feature Cards Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 relative">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 relative w-full max-w-full">
                         {/* Vertical Separator Line (Tablet & Desktop) */}
                         <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#EBE3DD] -translate-x-1/2"></div>
 
                         {(data.roles[activeRole]?.features || []).map((feature, index) => (
                             <div 
                                 key={index} 
-                                className={`flex flex-row items-start gap-4 sm:gap-5 md:gap-6 ${
+                                className={`flex flex-row items-start gap-3 sm:gap-4 md:gap-5 min-w-0 ${
                                     index % 2 === 0 ? 'md:pr-6 lg:pr-8' : 'md:pl-6 lg:pl-8'
                                 }`}
                             >
                                 {/* Icon Container - Orange with Left & Right Vectors */}
-                                <div className="relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 lg:w-[84px] lg:h-[84px] bg-[#F48120] rounded-[16px] flex items-center justify-center shadow-md overflow-hidden">
+                                <div className="relative flex-shrink-0 w-14 h-14 sm:w-18 sm:h-18 lg:w-[84px] lg:h-[84px] bg-[#F48120] rounded-[16px] flex items-center justify-center shadow-md overflow-hidden">
                                     <LeftVector className="absolute left-1 sm:left-1.5 h-[75%] w-auto text-white/40 pointer-events-none z-0" />
                                     {feature.icon && (
                                         <img 
                                             src={ensureHttpsImageUrl(feature.icon)} 
                                             alt={feature.title} 
-                                            className="relative z-10 w-7 h-7 sm:w-9 sm:h-9 object-contain brightness-0" 
+                                            className="relative z-10 w-6 h-6 sm:w-8 sm:h-8 lg:w-9 lg:h-9 object-contain brightness-0" 
                                         />
                                     )}
                                     <RightVector className="absolute right-1 sm:right-1.5 h-[75%] w-auto text-white/40 pointer-events-none z-0" />
@@ -346,7 +346,7 @@ function WhoItsForContent() {
                                     <h4 className="text-[#333333] font-medium text-base sm:text-lg lg:text-xl mb-1.5 sm:mb-2.5">
                                         {feature.title}
                                     </h4>
-                                    <p className="text-[#4A4A4A] font-normal text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                                    <p className="text-[#4A4A4A] font-normal text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words">
                                         {feature.description}
                                     </p>
                                 </div>
