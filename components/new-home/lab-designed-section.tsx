@@ -61,32 +61,32 @@ export default function LabDesignedSection() {
     return (
         <section className="w-full bg-white flex justify-center items-center py-6 sm:py-10">
             <div
-                className="w-full min-h-[600px] lg:min-h-[863px] flex items-center overflow-hidden rounded-[24px] sm:rounded-[36px] lg:rounded-[42px] py-8 sm:py-12 lg:py-16"
+                className="w-full min-h-fit rounded-[24px] sm:rounded-[36px] lg:rounded-[42px] py-8 sm:py-12 lg:py-14 px-4 sm:px-6 lg:px-8"
                 style={{ background: 'linear-gradient(180deg, rgba(255, 226, 202, 0.25) 0%, rgba(255, 255, 255, 0.25) 65%)' }}
             >
-                <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col w-full h-full">
+                <div className="container mx-auto flex flex-col w-full h-full">
 
                     {/* Part 1: Header (Centered at the top) */}
-                    <div className="w-full flex flex-col items-center mb-8 lg:mb-12 relative z-10">
+                    <div className="w-full flex flex-col items-center mb-6 sm:mb-8 lg:mb-10 relative z-10">
                         <h2
                             className="font-montserrat font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[48px] leading-tight lg:leading-[100%] tracking-normal text-center capitalize w-full max-w-none xl:whitespace-nowrap text-gray-900"
                             dangerouslySetInnerHTML={{
                                 __html: (sectionData.sectionTitle || "").replace(/\b(for|For)\b/gi, '<span class="text-[#F48120]">$1</span>')
                             }}
                         />
-                        <p className="font-montserrat font-medium text-sm sm:text-base md:text-xl lg:text-[24px] leading-relaxed lg:leading-[36px] tracking-normal text-center align-middle text-[#000000BF] w-full max-w-[1282px] mt-4 sm:mt-6">
+                        <p className="font-montserrat font-medium text-sm sm:text-base md:text-xl lg:text-[24px] leading-relaxed lg:leading-[36px] tracking-normal text-center align-middle text-[#000000BF] w-full max-w-[1282px] mt-3 sm:mt-5">
                             {sectionData.sectionDescription}
                         </p>
                     </div>
 
-                    <div className="flex flex-col lg:flex-row items-center justify-between w-full max-w-[1300px] gap-8 lg:gap-12 xl:gap-20 2xl:gap-[200px] mx-auto flex-grow relative z-0">
+                    <div className="flex flex-col lg:flex-row items-center justify-between w-full max-w-[1280px] gap-8 lg:gap-12 xl:gap-16 mx-auto flex-grow relative z-0 pb-2 sm:pb-4 lg:pb-6">
                         {/* Part 1.1: Left Content (Stages) */}
                         <div className="flex flex-col justify-center lg:items-start items-center w-full lg:w-auto">
 
                             {/* Part 1: Stages List */}
                             <div className="flex flex-col w-full max-w-[420px] gap-6 sm:gap-8">
                                 {stages.map((stage, idx) => (
-                                    <div key={idx} className="flex flex-row items-start sm:items-center w-full max-w-[399px] min-h-[90px] gap-3 sm:gap-4 text-left">
+                                    <div key={idx} className="flex flex-row items-start sm:items-center w-full max-w-[399px] min-h-[80px] gap-3 sm:gap-4 text-left">
                                         {/* Icon GIF */}
                                         <div className="w-12 h-12 sm:w-16 sm:h-16 flex-shrink-0 flex items-center justify-center">
                                             <div className="relative w-10 h-10 sm:w-14 sm:h-14">
@@ -117,7 +117,7 @@ export default function LabDesignedSection() {
                         </div>
 
                         {/* Part 2: Right Image */}
-                        <div className="relative w-full max-w-[485px] lg:max-w-[500px] xl:max-w-[550px] 2xl:max-w-[600px] aspect-[485/487] min-h-[260px] sm:min-h-[350px] lg:min-h-[400px] xl:min-h-[450px] flex justify-center items-center order-first lg:order-last lg:-translate-x-12 xl:-translate-x-24 2xl:-translate-x-[120px]">
+                        <div className="relative w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[460px] xl:max-w-[500px] aspect-[485/487] flex justify-center items-center order-first lg:order-last">
                             <div className="relative w-full h-full">
                                 {(sectionData.rightImage && sectionData.rightImage !== "") ? (
                                     <Image
