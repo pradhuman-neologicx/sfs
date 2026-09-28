@@ -46,17 +46,17 @@ export default function UpgradeToSfsSection() {
 
     return (
         <section
-            className="w-full bg-[#F48120] flex flex-col items-center justify-start pt-16 sm:pt-20 md:pt-24 pb-48 sm:pb-56 md:pb-64 lg:pb-72 relative mb-40 sm:mb-64 md:mb-80 lg:mb-96 font-montserrat"
+            className="w-full bg-[#F48120] flex flex-col items-center justify-start pt-10 sm:pt-16 md:pt-24 pb-20 sm:pb-32 md:pb-44 lg:pb-56 relative mb-8 xs:mb-12 sm:mb-24 md:mb-40 lg:mb-56 font-montserrat"
         >
-            <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-20 pb-16 sm:pb-24">
-                <h2 className="text-white text-2xl sm:text-3xl md:text-4xl lg:text-[48px] font-extrabold leading-tight lg:leading-[64px] tracking-normal text-center capitalize font-montserrat mb-6 md:mb-8">
+            <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-20 pb-8 sm:pb-16">
+                <h2 className="text-white text-2xl sm:text-3xl md:text-4xl lg:text-[48px] font-extrabold leading-tight lg:leading-[64px] tracking-normal text-center capitalize font-montserrat mb-4 sm:mb-6 md:mb-8">
                     {data.title}
                 </h2>
-                <p className="text-white text-base sm:text-lg md:text-xl lg:text-[24px] font-medium leading-relaxed lg:leading-[36px] tracking-normal text-center align-middle font-montserrat max-w-5xl mx-auto mb-12 md:mb-16">
+                <p className="text-white text-base sm:text-lg md:text-xl lg:text-[24px] font-medium leading-relaxed lg:leading-[36px] tracking-normal text-center align-middle font-montserrat max-w-5xl mx-auto mb-8 sm:mb-12 md:mb-16">
                     {data.description}
                 </p>
 
-                <div className="absolute left-0 right-0 w-full flex justify-center top-full sm:top-[98%] lg:top-[99%] z-10">
+                <div className="absolute left-0 right-0 w-full flex justify-center top-[90%] sm:top-[95%] lg:top-[98%] z-10">
                     <div className="relative w-[90%] sm:w-[85%] md:w-full max-w-[1280px]">
                         {data.section_image ? (
                             <img
