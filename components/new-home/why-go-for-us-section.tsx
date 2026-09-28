@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 
 interface TabContent {
@@ -21,6 +21,9 @@ export default function WhyGoForUsSection() {
     const [sectionData, setSectionData] = useState<SectionData | null>(null)
     const [activeTabId, setActiveTabId] = useState<number | null>(null)
     const [isLoading, setIsLoading] = useState(true)
+
+    const containerRef = useRef<HTMLDivElement | null>(null)
+    const tabRefs = useRef<{ [key: number]: HTMLButtonElement | null }>({})
 
     useEffect(() => {
         const fetchData = async () => {
@@ -45,6 +48,38 @@ export default function WhyGoForUsSection() {
     const tabs = sectionData?.tabs || []
     const activeIndex = tabs.findIndex(item => item.id === activeTabId)
     const activeContent = tabs[activeIndex]
+
+    // Auto rotate tabs every 5 seconds
+    useEffect(() => {
+        if (tabs.length <= 1) return
+
+        const interval = setInterval(() => {
+            setActiveTabId((prevId) => {
+                const currIndex = tabs.findIndex(item => item.id === prevId)
+                const nextIndex = (currIndex + 1) % tabs.length
+                return tabs[nextIndex].id
+            })
+        }, 5000)
+
+        return () => clearInterval(interval)
+    }, [tabs])
+
+    // Auto scroll tab container so active tab is always centered and visible
+    useEffect(() => {
+        if (activeTabId === null) return
+        const activeEl = tabRefs.current[activeTabId]
+        const containerEl = containerRef.current
+        if (activeEl && containerEl) {
+            const tabOffsetLeft = activeEl.offsetLeft
+            const tabWidth = activeEl.offsetWidth
+            const containerWidth = containerEl.offsetWidth
+            const targetScrollLeft = tabOffsetLeft - (containerWidth / 2) + (tabWidth / 2)
+            containerEl.scrollTo({
+                left: targetScrollLeft,
+                behavior: "smooth"
+            })
+        }
+    }, [activeTabId])
 
     const handlePrev = () => {
         if (tabs.length === 0) return
@@ -89,19 +124,23 @@ export default function WhyGoForUsSection() {
 
                 {/* Part 2: Tab Controller */}
                 <div className="flex justify-center mb-16 relative z-10">
-                    <div className="flex flex-nowrap overflow-x-auto gap-4 pb-4 scrollbar-hide no-scrollbar max-w-full">
+                    <div
+                        ref={containerRef}
+                        className="flex flex-nowrap overflow-x-auto gap-4 pb-4 scrollbar-hide no-scrollbar max-w-full scroll-smooth"
+                    >
                         {tabs.map((item) => {
                             const isActive = activeTabId === item.id
                             return (
                                 <button
                                     key={item.id}
+                                    ref={(el) => { tabRefs.current[item.id] = el }}
                                     onClick={() => setActiveTabId(item.id)}
                                     className={`
                                         relative px-6 py-3 text-sm font-semibold uppercase tracking-wide
                                         transition-all duration-300 rounded-lg border whitespace-nowrap
                                         ${isActive
-                                            ? "border-[#F48120] text-[#E05300] bg-white shadow-sm after:content-[''] after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-8 after:border-t-[#F48120] after:border-transparent after:pointer-events-none"
-                                            : "border-gray-100 text-gray-500 bg-white hover:border-gray-200 hover:text-gray-700"
+                                            ? "block border-[#F48120] text-[#E05300] bg-white shadow-sm after:content-[''] after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-8 after:border-t-[#F48120] after:border-transparent after:pointer-events-none"
+                                            : "hidden sm:block border-gray-100 text-gray-500 bg-white hover:border-gray-200 hover:text-gray-700"
                                         }
                                     `}
                                 >
