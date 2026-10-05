@@ -23,7 +23,10 @@ async function fetchOfferings(): Promise<Offering[]> {
             next: { revalidate: 300 },
         })
 
-        if (!res.ok) throw new Error(`Offerings API status ${res.status}`)
+        if (!res.ok) {
+            console.warn(`Offerings API status ${res.status}, using default fallback`)
+            return []
+        }
 
         const json = await res.json()
         const items = Array.isArray(json?.data) ? [...json.data].reverse() : []
@@ -45,8 +48,7 @@ async function fetchOfferings(): Promise<Offering[]> {
             } satisfies Offering
         })
     } catch (error) {
-        console.error("Failed to load offerings:", error)
-        // Fallback to empty array if API fails
+        console.warn("Failed to load offerings, using fallback:", error)
         return []
     }
 }
@@ -62,14 +64,17 @@ async function fetchOfferingHeading() {
             next: { revalidate: 300 },
         })
 
-        if (!res.ok) throw new Error(`Offering heading API status ${res.status}`)
+        if (!res.ok) {
+            console.warn(`Offering heading API status ${res.status}, using default heading`)
+            return "Our Offerings"
+        }
         const json = await res.json()
 
         // Handle both Strapi shapes (with or without attributes wrapper)
         const attrs = json?.data?.attributes ?? json?.data ?? {}
         return attrs?.offering || "Our Offerings"
     } catch (error) {
-        console.error("Failed to load offering heading:", error)
+        console.warn("Failed to load offering heading, using fallback:", error)
         return "Our Offerings"
     }
 }

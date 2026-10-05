@@ -1,12 +1,13 @@
 {
-  "name": "my-v0-project",
-  "version": "0.1.0",
+  "name": "sfs-ui",
+  "version": "1.0.0",
+  "description": "School for Schools (SFS) - Modern EdTech & School Operating System Web Platform built with Next.js 16, React 19, and Tailwind CSS.",
   "private": true,
   "scripts": {
-    "build": "next build",
     "dev": "next dev",
-    "lint": "eslint .",
+    "build": "next build",
     "start": "next start",
+    "type-check": "tsc --noEmit",
     "migrate:export": "node scripts/migrate-strapi.js export",
     "migrate:import": "node scripts/migrate-strapi.js import",
     "migrate": "node scripts/migrate-strapi.js migrate"

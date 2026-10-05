@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform, useInView, useMotionValue, AnimatePresence } from "framer-motion"
 import { useState, useEffect, useRef } from "react"
 import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
+import Link from "next/link"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
 interface SidebarItem {
@@ -938,6 +939,7 @@ export default function ErpPlatformInActionSection() {
 
   return (
     <section
+      id="schoolos-in-action"
       ref={sectionRef}
       className="relative w-full bg-white py-6 xs:py-8 sm:py-12 md:py-16 lg:py-24 xl:py-32 overflow-hidden"
     >
@@ -1114,7 +1116,7 @@ export default function ErpPlatformInActionSection() {
           </div>
 
           {/* Right Side: Device Mockup - Top on mobile, Right on desktop */}
-          <div className="flex-1 w-full order-1 lg:order-2 flex justify-center items-center">
+          <div className="flex-1 w-full order-1 lg:order-2 flex flex-col justify-center items-center gap-8 lg:gap-12">
             <DeviceMockupComponent
               device={devices[sidebarItems.findIndex(item => item.id === activeItem)]}
               index={sidebarItems.findIndex(item => item.id === activeItem)}
@@ -1125,6 +1127,32 @@ export default function ErpPlatformInActionSection() {
               isActive={true}
               onNextItem={handleNextSidebarItem}
             />
+            
+            <div className="flex justify-center w-full">
+              {(() => {
+                const activeSidebarItem = sidebarItems.find(item => item.id === activeItem);
+                const currentLabel = activeSidebarItem?.label?.toLowerCase() || "";
+                let targetSection = "dashboard";
+                if (currentLabel.includes("attendance")) {
+                  targetSection = "student-attendance";
+                } else if (currentLabel.includes("progress") || currentLabel.includes("course")) {
+                  targetSection = "course-progress";
+                } else if (currentLabel.includes("circular") || currentLabel.includes("message") || currentLabel.includes("messaging")) {
+                  targetSection = "circular-messages";
+                } else if (currentLabel.includes("poll") || currentLabel.includes("polls")) {
+                  targetSection = "school-polls";
+                } else if (currentLabel.includes("diary") || currentLabel.includes("teacher-diary")) {
+                  targetSection = "teacher-diary";
+                }
+                return (
+                  <Link href={`/framework?section=${targetSection}`}>
+                    <button className="px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-[#F48120] text-white font-semibold shadow-md hover:bg-[#d97018] transition-transform hover:scale-105 active:scale-95 text-sm sm:text-base lg:text-lg">
+                      Explore Comprehensive Framework
+                    </button>
+                  </Link>
+                );
+              })()}
+            </div>
           </div>
         </div>
       </div>
