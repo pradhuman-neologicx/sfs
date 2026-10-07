@@ -194,7 +194,7 @@ export default function WhyGoForUsSection({ initialData }: { initialData?: Secti
                                         src={activeContent.gifUrl}
                                         alt={`${activeContent.tabTitle} animation`}
                                         fill
-                                        sizes="(max-width: 768px) 80vw, 450px"
+                                        sizes="(max-width: 640px) 300px, (max-width: 1024px) 384px, 450px"
                                         className="object-contain mix-blend-multiply"
                                         style={{ mixBlendMode: 'multiply' }}
                                     />

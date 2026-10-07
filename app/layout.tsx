@@ -3,10 +3,12 @@ import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { Inter, Montserrat } from "next/font/google"
 import "./globals.css"
+import dynamic from "next/dynamic"
 import Navbar from "@/components/navbar"
-import ScrollToTop from "@/components/ScrollToTop"
 import GlobalPreloader from "@/components/global-preloader"
 import Script from "next/script"
+
+const ScrollToTop = dynamic(() => import("@/components/ScrollToTop"))
 
 import { getStrapiMediaUrl, getStrapiHeaders, getStrapiUrl, STRAPI_CONFIG } from "@/lib/strapi"
 
@@ -75,8 +77,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/images/banner vector.svg" as="image" fetchPriority="high" />
       </head>
       <body className="font-sans antialiased scrollbar-hide">
-        <Script strategy="afterInteractive" src="https://www.googletagmanager.com/gtag/js?id=G-DYD3SQ8J5W" />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script strategy="lazyOnload" src="https://www.googletagmanager.com/gtag/js?id=G-DYD3SQ8J5W" />
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
