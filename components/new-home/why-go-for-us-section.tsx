@@ -205,6 +205,8 @@ export default function WhyGoForUsSection({ initialData }: { initialData?: Secti
                                         sizes="(max-width: 640px) 300px, (max-width: 1024px) 384px, 450px"
                                         className="object-contain mix-blend-multiply"
                                         style={{ mixBlendMode: 'multiply' }}
+                                        priority={activeIndex === 0}
+                                        unoptimized
                                     />
                                 )}
                             </div>

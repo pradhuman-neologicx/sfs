@@ -75,7 +75,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href={STRAPI_CONFIG.baseUrl} />
         {/* Preconnect to Google Tag Manager origin for faster script load */}
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-        {/* Preload LCP-critical background image with highest priority */}
+        {/* Preload logo and LCP-critical background image with highest priority */}
+        <link rel="preload" href="/images/logo.png" as="image" fetchPriority="high" />
         <link rel="preload" href="/images/banner vector.svg" as="image" type="image/svg+xml" fetchPriority="high" />
       </head>
       <body className="font-sans antialiased scrollbar-hide">

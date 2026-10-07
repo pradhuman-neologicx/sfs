@@ -1,70 +1,39 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useState } from "react"
 
 export default function GlobalPreloader({ children }: { children: React.ReactNode }) {
-  const [fadeOut, setFadeOut] = useState(false)
-  const [visible, setVisible] = useState(true)
-
-  useEffect(() => {
-    // Smooth non-blocking branding splash that fades quickly to allow instant LCP render
-    const timer = setTimeout(() => {
-      setFadeOut(true)
-      setTimeout(() => {
-        setVisible(false)
-      }, 300) // smooth fade out duration
-    }, 100) // Quick smooth transition on mount
-
-    return () => clearTimeout(timer)
-  }, [])
-
-  useEffect(() => {
-    if (visible) {
-      document.body.style.overflow = "hidden"
-    } else {
-      document.body.style.overflow = ""
-    }
-    return () => {
-      document.body.style.overflow = ""
-    }
-  }, [visible])
-
   return (
     <>
-      {visible && (
-        <div
-          className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white transition-opacity duration-300 ease-in-out ${
-            fadeOut ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}
-          aria-hidden="true"
-        >
-          {/* Logo & Glow container */}
-          <div className="relative flex flex-col items-center justify-center p-8 text-center">
-            {/* Animated glowing background orb */}
-            <div className="absolute w-40 h-40 bg-[#F48120]/15 rounded-full blur-2xl animate-pulse"></div>
+      <div
+        className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white pointer-events-none animate-preloader-fade"
+        aria-hidden="true"
+      >
+        {/* Logo & Glow container */}
+        <div className="relative flex flex-col items-center justify-center p-8 text-center">
+          {/* Animated glowing background orb */}
+          <div className="absolute w-40 h-40 bg-[#F48120]/15 rounded-full blur-2xl animate-pulse"></div>
 
-            <div className="relative mb-8 transform transition-transform duration-500 hover:scale-105">
-              <Image
-                src="/images/logo.png"
-                width={240}
-                height={80}
-                alt="School for Schools"
-                className="h-12 sm:h-16 md:h-20 w-auto object-contain drop-shadow-sm"
-                priority
-              />
-            </div>
+          <div className="relative mb-8 transform transition-transform duration-500">
+            <Image
+              src="/images/logo.png"
+              width={240}
+              height={80}
+              alt="School for Schools"
+              className="h-12 sm:h-16 md:h-20 w-auto object-contain drop-shadow-sm"
+              priority
+            />
+          </div>
 
-            {/* Simple loading indicator — no fake progress bar */}
-            <div className="flex items-center gap-2 mt-2">
-              <span className="w-2 h-2 rounded-full bg-[#F48120] animate-ping"></span>
-              <p className="text-xs tracking-widest uppercase text-[#555555] font-semibold">
-                School For Schools
-              </p>
-            </div>
+          {/* Simple loading indicator */}
+          <div className="flex items-center gap-2 mt-2">
+            <span className="w-2 h-2 rounded-full bg-[#F48120] animate-ping"></span>
+            <p className="text-xs tracking-widest uppercase text-[#555555] font-semibold">
+              School For Schools
+            </p>
           </div>
         </div>
-      )}
+      </div>
 
       {/* Website Body — always rendered, never blocked */}
       <div>

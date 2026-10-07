@@ -185,3 +185,25 @@
     content-visibility: auto;
   }
 }
+
+@keyframes preloaderFadeOut {
+  0% {
+    opacity: 1;
+    visibility: visible;
+  }
+  70% {
+    opacity: 0.1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    display: none;
+    pointer-events: none;
+  }
+}
+
+.animate-preloader-fade {
+  animation: preloaderFadeOut 0.35s ease-out 0.15s forwards;
+  will-change: opacity, visibility;
+}

@@ -131,6 +131,7 @@ export default function Navbar() {
                 width={200}
                 height={40}
                 unoptimized
+                priority
                 alt="School for Schools"
                 className="h-7 md:h-10 w-auto object-contain"
                 style={{ maxWidth: "200px" }}

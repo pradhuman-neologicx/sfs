@@ -7,12 +7,12 @@ import WhyGoForUsSection from "@/components/new-home/why-go-for-us-section"
 const SolutionsForSchoolsSection = dynamic(() => import("@/components/new-home/solutions-for-schools-section"), { ssr: false })
 import type { WhyGoForUsSectionData } from "@/lib/homepage-data"
 
-const ErpWorksSection = dynamic(() => import("@/components/new-home/erp-works-section"))
-const LabDesignedSection = dynamic(() => import("@/components/new-home/lab-designed-section"))
-const VouchingSection = dynamic(() => import("@/components/new-home/vouching-section"))
-const TeamShowcaseSection = dynamic(() => import("@/components/new-home/team-showcase-section"))
-const ErpGetDemoSection = dynamic(() => import("@/components/new-home/erp-get-demo-section"))
-const Footer = dynamic(() => import("@/components/new-home/footer"))
+const ErpWorksSection = dynamic(() => import("@/components/new-home/erp-works-section"), { ssr: false })
+const LabDesignedSection = dynamic(() => import("@/components/new-home/lab-designed-section"), { ssr: false })
+const VouchingSection = dynamic(() => import("@/components/new-home/vouching-section"), { ssr: false })
+const TeamShowcaseSection = dynamic(() => import("@/components/new-home/team-showcase-section"), { ssr: false })
+const ErpGetDemoSection = dynamic(() => import("@/components/new-home/erp-get-demo-section"), { ssr: false })
+const Footer = dynamic(() => import("@/components/new-home/footer"), { ssr: false })
 
 interface HomeContentProps {
   initialHeroUrl?: string | null
