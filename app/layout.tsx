@@ -72,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href={STRAPI_CONFIG.baseUrl} crossOrigin="anonymous" />
         <link rel="dns-prefetch" href={STRAPI_CONFIG.baseUrl} />
+        <link rel="preload" href="/images/banner vector.svg" as="image" fetchPriority="high" />
       </head>
       <body className="font-sans antialiased scrollbar-hide">
         <Script strategy="afterInteractive" src="https://www.googletagmanager.com/gtag/js?id=G-DYD3SQ8J5W" />

@@ -201,14 +201,16 @@ export default function ErpWorksSection() {
 
                     {/* Dots indicator for Mobile / Small Screens */}
                     {cards.length > 1 && (
-                        <div className="flex md:hidden flex-row justify-center items-center gap-2 mt-4 z-20">
+                        <div className="flex md:hidden flex-row justify-center items-center gap-1 mt-4 z-20">
                             {cards.map((_, idx) => (
                                 <button
                                     key={idx}
                                     onClick={() => handleHoverCard(idx)}
-                                    className={`rounded-full transition-all duration-300 ${hoveredCardIndex === idx ? 'bg-[#F48120] w-6 h-2' : 'bg-gray-300 w-2 h-2'}`}
+                                    className="p-2 inline-flex items-center justify-center min-w-[28px] min-h-[28px]"
                                     aria-label={`Go to card ${idx + 1}`}
-                                />
+                                >
+                                    <span className={`rounded-full transition-all duration-300 block ${hoveredCardIndex === idx ? 'bg-[#F48120] w-6 h-2' : 'bg-gray-300 w-2 h-2'}`} />
+                                </button>
                             ))}
                         </div>
                     )}

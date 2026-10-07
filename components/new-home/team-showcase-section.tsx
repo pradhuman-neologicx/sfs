@@ -42,28 +42,68 @@ export default function TeamShowcaseSection() {
     if (isLoading || !sectionData) {
         return (
             <section className="w-full bg-white py-16 lg:py-24 font-montserrat">
-                {/* Skeleton matches real layout to prevent CLS */}
+                {/* Heading Skeleton */}
                 <div className="container mx-auto px-4 lg:px-8 mb-16 lg:mb-32">
                     <div className="text-center animate-pulse">
                         <div className="h-12 w-64 bg-gray-200 mx-auto rounded mb-4 lg:mb-6"></div>
                         <div className="h-6 w-96 max-w-full bg-gray-100 mx-auto rounded"></div>
                     </div>
                 </div>
+
+                {/* Background Boxes + Card Overlay Container */}
                 <div className="relative w-full mb-16 lg:mb-32">
-                    <div className="relative z-10 w-full max-w-[1280px] mx-auto flex flex-nowrap gap-0 sm:gap-8 lg:gap-10 xl:gap-12 px-0 sm:px-6 lg:px-8 justify-start lg:justify-center">
-                        <div className="flex-shrink-0 w-full min-w-full sm:w-[340px] sm:min-w-0 md:w-[350px] lg:w-[calc((100%-80px)/3)] xl:w-[410.67px] min-h-[557px] animate-pulse">
-                            <div className="w-[240px] h-[220px] lg:w-[287.5px] lg:h-[268px] bg-gray-200 rounded-full mx-auto"></div>
-                            <div className="mt-8 text-center space-y-4 px-4">
-                                <div className="h-6 w-40 bg-gray-200 rounded mx-auto"></div>
-                                <div className="h-4 w-28 bg-gray-100 rounded mx-auto"></div>
-                                <div className="h-16 w-full bg-gray-100 rounded"></div>
+                    {/* Background Boxes - EXACT same as real layout to avoid layout shift */}
+                    <div className="absolute top-[103px] lg:top-[151px] left-0 w-full z-0 pointer-events-none block">
+                        <div className="h-[117px] w-full bg-[#F48120]"></div>
+                        <div className="h-[275px] w-full" style={{ background: 'linear-gradient(180deg, rgba(217, 203, 186, 0.25) 0%, rgba(255, 255, 255, 0.25) 100%)' }}></div>
+                    </div>
+
+                    {/* Testimonial Profile Cards Skeleton */}
+                    <div 
+                        className="relative z-10 w-full max-w-[1280px] mx-auto flex flex-nowrap gap-0 sm:gap-8 lg:gap-10 xl:gap-12 overflow-x-auto lg:overflow-x-visible snap-x snap-mandatory scrollbar-hide no-scrollbar pb-10 lg:pb-0 px-0 sm:px-6 lg:px-8 justify-start lg:justify-center"
+                        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                    >
+                        <div className="flex-shrink-0 w-full min-w-full sm:w-[340px] sm:min-w-0 md:w-[350px] lg:w-[calc((100%-80px)/3)] xl:w-[410.67px] h-auto min-h-[557px] bg-transparent relative flex flex-col items-center snap-center pt-8 animate-pulse">
+                            {/* Image Placeholder */}
+                            <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10">
+                                <div className="relative w-[240px] h-[220px] lg:w-[287.5px] lg:h-[268px] bg-gray-200 rounded-full"></div>
+                            </div>
+
+                            {/* Content Placeholder */}
+                            <div className="mt-[200px] lg:mt-[220px] w-full max-w-[347.3px] min-h-[233px] text-center flex flex-col items-center justify-start gap-[16px] bg-transparent pt-12 lg:pt-[45px] px-2 sm:px-0">
+                                <div className="flex flex-col items-center gap-2 w-full">
+                                    <div className="h-6 w-40 bg-gray-200 rounded mx-auto"></div>
+                                    <div className="h-4 w-28 bg-gray-100 rounded mx-auto"></div>
+                                </div>
+                                <div className="h-16 w-full max-w-[280px] bg-gray-100 rounded mx-auto"></div>
                             </div>
                         </div>
-                        <div className="flex-shrink-0 w-[340px] md:w-[350px] lg:w-[calc((100%-80px)/3)] xl:w-[410.67px] min-h-[557px] animate-pulse hidden sm:block">
-                            <div className="w-[240px] h-[220px] lg:w-[287.5px] lg:h-[268px] bg-gray-200 rounded-full mx-auto"></div>
+
+                        {/* Additional card skeletons for larger screens */}
+                        <div className="flex-shrink-0 w-[340px] md:w-[350px] lg:w-[calc((100%-80px)/3)] xl:w-[410.67px] h-auto min-h-[557px] bg-transparent relative flex flex-col items-center pt-8 animate-pulse hidden sm:flex">
+                            <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10">
+                                <div className="relative w-[240px] h-[220px] lg:w-[287.5px] lg:h-[268px] bg-gray-200 rounded-full"></div>
+                            </div>
+                            <div className="mt-[200px] lg:mt-[220px] w-full max-w-[347.3px] min-h-[233px] text-center flex flex-col items-center justify-start gap-[16px] bg-transparent pt-12 lg:pt-[45px] px-2 sm:px-0">
+                                <div className="flex flex-col items-center gap-2 w-full">
+                                    <div className="h-6 w-40 bg-gray-200 rounded mx-auto"></div>
+                                    <div className="h-4 w-28 bg-gray-100 rounded mx-auto"></div>
+                                </div>
+                                <div className="h-16 w-full max-w-[280px] bg-gray-100 rounded mx-auto"></div>
+                            </div>
                         </div>
-                        <div className="flex-shrink-0 w-[340px] md:w-[350px] lg:w-[calc((100%-80px)/3)] xl:w-[410.67px] min-h-[557px] animate-pulse hidden lg:block">
-                            <div className="w-[240px] h-[220px] lg:w-[287.5px] lg:h-[268px] bg-gray-200 rounded-full mx-auto"></div>
+
+                        <div className="flex-shrink-0 w-[340px] md:w-[350px] lg:w-[calc((100%-80px)/3)] xl:w-[410.67px] h-auto min-h-[557px] bg-transparent relative flex flex-col items-center pt-8 animate-pulse hidden lg:flex">
+                            <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10">
+                                <div className="relative w-[240px] h-[220px] lg:w-[287.5px] lg:h-[268px] bg-gray-200 rounded-full"></div>
+                            </div>
+                            <div className="mt-[200px] lg:mt-[220px] w-full max-w-[347.3px] min-h-[233px] text-center flex flex-col items-center justify-start gap-[16px] bg-transparent pt-12 lg:pt-[45px] px-2 sm:px-0">
+                                <div className="flex flex-col items-center gap-2 w-full">
+                                    <div className="h-6 w-40 bg-gray-200 rounded mx-auto"></div>
+                                    <div className="h-4 w-28 bg-gray-100 rounded mx-auto"></div>
+                                </div>
+                                <div className="h-16 w-full max-w-[280px] bg-gray-100 rounded mx-auto"></div>
+                            </div>
                         </div>
                     </div>
                 </div>

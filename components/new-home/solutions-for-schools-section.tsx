@@ -91,11 +91,72 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
     if (isLoading || !sectionData) {
         return (
             <section className="w-full bg-white py-16 lg:py-24">
-                <div className="max-w-[1280px] mx-auto px-6 text-center">
-                    <div className="animate-pulse space-y-8">
-                        <div className="h-12 w-64 bg-gray-200 mx-auto rounded"></div>
-                        <div className="h-6 w-96 bg-gray-100 mx-auto rounded"></div>
-                        <div className="h-[500px] w-full bg-gray-50 rounded-2xl"></div>
+                <div className="max-w-[1280px] mx-auto px-6 text-center flex flex-col items-center gap-12">
+                    {/* Part 1: Title/Desc skeleton — matches real "flex flex-col space-y-6 max-w-3xl" */}
+                    <div className="flex flex-col space-y-6 max-w-3xl w-full">
+                        <div className="h-12 w-64 bg-gray-200 mx-auto rounded animate-pulse"></div>
+                        <div className="h-6 w-96 max-w-full bg-gray-100 mx-auto rounded animate-pulse"></div>
+                    </div>
+
+                    {/* Part 2: Toggle skeleton — matches real "flex justify-center pt-2 relative z-30" */}
+                    <div className="flex justify-center pt-2 relative z-30">
+                        <div className="inline-flex items-stretch rounded-t-2xl border border-gray-300 bg-white overflow-hidden animate-pulse">
+                            <div className="h-12 w-28 sm:w-32 bg-gray-200"></div>
+                            <div className="w-[1px] bg-gray-300 self-stretch"></div>
+                            <div className="h-12 w-28 sm:w-32 bg-gray-100"></div>
+                        </div>
+                    </div>
+
+                    {/* Part 3: Grid skeleton — matches real "w-full mt-6 lg:mt-8 grid grid-cols-1 lg:grid-cols-5 gap-6 items-start relative" */}
+                    <div className="w-full mt-6 lg:mt-8 grid grid-cols-1 lg:grid-cols-5 gap-6 items-start relative">
+                        {/* Col 1: Left features placeholder */}
+                        <div className="flex flex-col space-y-6 text-left z-10 self-start pt-2 lg:pt-4 order-1 lg:order-none animate-pulse">
+                            <div className="flex items-start gap-4">
+                                <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0"></div>
+                                <div className="flex-1 space-y-2">
+                                    <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                                    <div className="h-3 w-full bg-gray-100 rounded"></div>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-4">
+                                <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0"></div>
+                                <div className="flex-1 space-y-2">
+                                    <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                                    <div className="h-3 w-full bg-gray-100 rounded"></div>
+                                </div>
+                            </div>
+                        </div>
+                        {/* Col 2: Floating card placeholder (hidden on mobile) */}
+                        <div className="hidden lg:block relative h-full"></div>
+                        {/* Col 3: Center media placeholder */}
+                        <div className="col-span-1 lg:col-span-1 flex justify-center items-center z-20 self-start order-2 lg:order-none w-full my-4 lg:my-0">
+                            <div className="relative w-[220px] h-[440px] sm:w-[280px] sm:h-[560px] lg:w-[320px] lg:h-[640px] bg-gray-100 rounded-3xl animate-pulse"></div>
+                        </div>
+                        {/* Col 4: Floating card placeholder (hidden on mobile) */}
+                        <div className="hidden lg:block relative h-full"></div>
+                        {/* Col 5: Right features placeholder */}
+                        <div className="flex flex-col space-y-6 lg:text-right text-left z-10 lg:items-end items-start self-start pt-2 lg:pt-4 order-5 lg:order-none animate-pulse">
+                            <div className="flex items-start gap-4 lg:flex-row-reverse flex-row">
+                                <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0"></div>
+                                <div className="flex-1 space-y-2">
+                                    <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                                    <div className="h-3 w-full bg-gray-100 rounded"></div>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-4 lg:flex-row-reverse flex-row">
+                                <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0"></div>
+                                <div className="flex-1 space-y-2">
+                                    <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                                    <div className="h-3 w-full bg-gray-100 rounded"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Part 4: Gradient overlay — matches real structure */}
+                    <div className="w-full relative z-20 -mt-20 pt-20 pb-10 flex flex-col items-center justify-end"
+                        style={{ background: 'linear-gradient(to bottom, rgba(209, 202, 184, 0) 0%, rgba(209, 202, 184, 0.9) 100%)' }}>
+                        <div className="w-[252px] h-10 bg-gray-300/50 rounded-xl animate-pulse"></div>
                     </div>
                 </div>
             </section>
