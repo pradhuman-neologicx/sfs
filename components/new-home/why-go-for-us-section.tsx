@@ -116,7 +116,15 @@ export default function WhyGoForUsSection({ initialData }: { initialData?: Secti
                             <div className="h-10 w-32 bg-gray-100 rounded-lg hidden sm:block"></div>
                         </div>
                     </div>
-                    <div className="relative w-full max-w-[1440px] mx-auto overflow-hidden rounded-3xl min-h-[600px] md:min-h-[500px] lg:h-[513px] bg-gray-100 animate-pulse">
+                    {/* LCP-critical: Render the banner background immediately even during loading */}
+                    <div
+                        className="relative w-full max-w-[1440px] mx-auto overflow-hidden rounded-3xl bg-cover bg-center bg-no-repeat min-h-[600px] md:min-h-[500px] lg:h-[513px]"
+                        style={{ backgroundImage: "url('/images/banner vector.svg')" }}
+                    >
+                        <div className="animate-pulse p-12">
+                            <div className="h-10 w-72 bg-gray-200/50 rounded mb-4"></div>
+                            <div className="h-6 w-96 max-w-full bg-gray-100/50 rounded"></div>
+                        </div>
                     </div>
                 </div>
             </section>

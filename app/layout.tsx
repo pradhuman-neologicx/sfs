@@ -70,9 +70,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${montserrat.variable}`}>
       <head>
-        <link rel="preconnect" href={STRAPI_CONFIG.baseUrl} crossOrigin="anonymous" />
+        {/* Preconnect to Strapi — without crossOrigin for same-site API/media requests */}
+        <link rel="preconnect" href={STRAPI_CONFIG.baseUrl} />
         <link rel="dns-prefetch" href={STRAPI_CONFIG.baseUrl} />
-        <link rel="preload" href="/images/banner vector.svg" as="image" fetchPriority="high" />
+        {/* Preconnect to Google Tag Manager origin for faster script load */}
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+        {/* Preload LCP-critical background image with highest priority */}
+        <link rel="preload" href="/images/banner vector.svg" as="image" type="image/svg+xml" fetchPriority="high" />
       </head>
       <body className="font-sans antialiased scrollbar-hide">
         <Script strategy="lazyOnload" src="https://www.googletagmanager.com/gtag/js?id=G-DYD3SQ8J5W" />

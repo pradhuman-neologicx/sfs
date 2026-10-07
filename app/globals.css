@@ -163,3 +163,25 @@
     min-height: 350px !important;
   }
 }
+
+/* Performance: Force GPU compositing for animated elements to avoid non-composited animation warnings */
+@layer base {
+  .animate-pulse,
+  .animate-ping,
+  .animate-spin,
+  .animate-bounce {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+  }
+
+  /* Layout containment for independent sections — reduces paint/layout scope */
+  section {
+    contain: layout style;
+  }
+
+  /* Optimize image rendering */
+  img,
+  video {
+    content-visibility: auto;
+  }
+}

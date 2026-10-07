@@ -4,7 +4,7 @@ import { useState } from "react"
 import dynamic from "next/dynamic"
 import MainHero from "@/components/new-home/main-hero"
 import WhyGoForUsSection from "@/components/new-home/why-go-for-us-section"
-import SolutionsForSchoolsSection from "@/components/new-home/solutions-for-schools-section"
+const SolutionsForSchoolsSection = dynamic(() => import("@/components/new-home/solutions-for-schools-section"), { ssr: false })
 import type { WhyGoForUsSectionData } from "@/lib/homepage-data"
 
 const ErpWorksSection = dynamic(() => import("@/components/new-home/erp-works-section"))
