@@ -161,10 +161,10 @@ export default function WhyGoForUsSection({ initialData }: { initialData?: Secti
                                     onClick={() => setActiveTabId(item.id)}
                                     className={`
                                         relative px-6 py-3 text-sm font-semibold uppercase tracking-wide
-                                        transition-all duration-300 rounded-lg border whitespace-nowrap
+                                        transition-all duration-300 rounded-lg border whitespace-nowrap min-w-[120px]
                                         ${isActive
-                                            ? "block border-[#F48120] text-[#E05300] bg-white shadow-sm after:content-[''] after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-8 after:border-t-[#F48120] after:border-transparent after:pointer-events-none"
-                                            : "hidden sm:block border-gray-100 text-gray-500 bg-white hover:border-gray-200 hover:text-gray-700"
+                                            ? "border-[#F48120] text-[#E05300] bg-white shadow-sm after:content-[''] after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-8 after:border-t-[#F48120] after:border-transparent after:pointer-events-none"
+                                            : "border-gray-100 text-gray-500 bg-white hover:border-gray-200 hover:text-gray-700"
                                         }
                                     `}
                                 >

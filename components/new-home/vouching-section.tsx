@@ -150,7 +150,7 @@ export default function VouchingSection() {
     const totalDots = maxIndex + 1
 
     return (
-        <section className="w-full bg-[#4A4A4A] py-10 sm:py-14 md:py-16 lg:py-24 overflow-hidden">
+        <section className="w-full bg-[#4A4A4A] py-10 sm:py-14 md:py-16 lg:py-24 overflow-hidden" style={{ minHeight: '650px' }}>
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* Header (Centered at top) */}

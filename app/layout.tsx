@@ -16,12 +16,14 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
+  adjustFontFallback: true,
 })
 
 const montserrat = Montserrat({
   subsets: ["latin"],
   variable: "--font-montserrat",
   display: "swap",
+  adjustFontFallback: true,
 })
 
 async function getFaviconData(): Promise<{ url: string; mimeType?: string } | null> {
