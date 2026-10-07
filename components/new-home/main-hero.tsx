@@ -62,7 +62,6 @@ export default function MainHero({ initialVideoUrl }: { initialVideoUrl?: string
           muted
           playsInline
           preload="metadata"
-          poster="/images/hero-poster.jpg"
           className="w-full h-full object-cover"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
         >

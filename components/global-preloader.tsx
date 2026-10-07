@@ -8,14 +8,13 @@ export default function GlobalPreloader({ children }: { children: React.ReactNod
   const [visible, setVisible] = useState(true)
 
   useEffect(() => {
-    // Non-blocking: Simply show a brief branding splash, then fade out
-    // No waiting for unrelated API calls — let the page render underneath
+    // Smooth non-blocking branding splash that fades quickly to allow instant LCP render
     const timer = setTimeout(() => {
       setFadeOut(true)
       setTimeout(() => {
         setVisible(false)
-      }, 500) // smooth fade out duration
-    }, 800) // Brief branding display — much shorter than before
+      }, 300) // smooth fade out duration
+    }, 100) // Quick smooth transition on mount
 
     return () => clearTimeout(timer)
   }, [])
@@ -35,7 +34,7 @@ export default function GlobalPreloader({ children }: { children: React.ReactNod
     <>
       {visible && (
         <div
-          className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white transition-opacity duration-500 ease-in-out ${
+          className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white transition-opacity duration-300 ease-in-out ${
             fadeOut ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
           aria-hidden="true"
