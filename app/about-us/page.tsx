@@ -22,16 +22,16 @@ const SocialMediaLinks = ({ socialMedia }: { socialMedia: any[] }) => {
     <div className="flex items-center gap-4 mt-6 sm:mt-8 justify-center lg:justify-start relative z-20">
       {socialMedia.map((social: any, index: number) => {
         if (!social.Platform) return null;
-        
+
         const Icon = socialIcons[social.Platform];
         if (!Icon) return null;
 
         const hasValidLink = social.Link && social.Link.trim() !== "";
 
         return (
-          <a 
+          <a
             key={index}
-            href={hasValidLink ? social.Link : "#"} 
+            href={hasValidLink ? social.Link : "#"}
             target={hasValidLink ? "_blank" : "_self"}
             rel={hasValidLink ? "noopener noreferrer" : ""}
             onClick={(e) => {
@@ -42,7 +42,7 @@ const SocialMediaLinks = ({ socialMedia }: { socialMedia: any[] }) => {
             }}
             className={`w-[40px] h-[40px] rounded-[20px] bg-[#FDF8F3] flex items-center justify-center transition-all duration-200 hover:bg-orange-100 shadow-sm relative z-20 ${
               hasValidLink ? "cursor-pointer hover:scale-110" : "cursor-not-allowed opacity-70"
-            }`} 
+            }`}
             aria-label={social.Platform}
             title={hasValidLink ? `Visit our ${social.Platform}` : `No ${social.Platform} link provided`}
           >
@@ -266,13 +266,13 @@ export default function AboutUsPage() {
                         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16">
                             {/* Leaders Header */}
                             <div className="flex flex-col items-center justify-center text-center mb-8 sm:mb-12 md:mb-16 w-full max-w-[1280px] mx-auto">
-                                <h2 
+                                <h2
                                     className="text-[#333535] text-[24px] sm:text-[36px] md:text-[48px] leading-tight md:leading-none capitalize text-center w-full"
                                     style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 800 }}
                                 >
                                     {leadersData?.Badge || "Our Leaders"}
                                 </h2>
-                                <p 
+                                <p
                                     className="text-[#4A4A4A] text-[15px] sm:text-[18px] md:text-[24px] leading-normal md:leading-[36px] text-center w-full mt-3 sm:mt-4 md:mt-6"
                                     style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 500 }}
                                 >
@@ -293,10 +293,10 @@ export default function AboutUsPage() {
                                         >
                                             {/* Circular Avatar Container */}
                                             <div className="w-[160px] h-[160px] sm:w-[240px] sm:h-[240px] xl:w-[360px] xl:h-[360px] rounded-full bg-gray-100 shrink-0 overflow-hidden relative shadow-md">
-                                                <img 
-                                                    src={leader.Profile_Picture?.url ? `https://strapi.schoolforschools.ai${leader.Profile_Picture.url}` : "/images/placeholder.svg"} 
-                                                    alt={leader.Name || "Leader Profile"} 
-                                                    className="w-full h-full object-cover" 
+                                                <Image
+                                                    src={leader.Profile_Picture?.url ? `https://strapi.schoolforschools.ai${leader.Profile_Picture.url}` : "/images/placeholder.svg"}
+                                                    alt={leader.Name || "Leader Profile"}
+                                                    fill sizes="(max-width: 1280px) 100vw, 400px" className="object-cover"
                                                 />
                                             </div>
 
@@ -308,7 +308,7 @@ export default function AboutUsPage() {
                                                 <span className="inline-flex items-center justify-center bg-[#FDF8F3] text-[#F37521] px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-base xl:text-lg font-semibold w-fit mb-4 sm:mb-8 border border-[#F37521]/10 text-center">
                                                     {leader.designation}
                                                 </span>
-                                                
+
                                                 {/* Description */}
                                                 <div className="font-['Montserrat',_sans-serif] font-normal text-[14px] sm:text-[16px] md:text-[18px] leading-[1.7] tracking-normal text-[#636E72] space-y-4 sm:space-y-6">
                                                     {renderParagraphs(leader.Details)}
@@ -329,23 +329,23 @@ export default function AboutUsPage() {
                     <section className="w-full bg-[#FFFFFF] py-10 sm:py-16 md:py-[80px]">
                         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-6 sm:gap-8 md:gap-12">
                             {awardsData.Heading && (
-                                <h3 
+                                <h3
                                     className="text-[#333535] text-[24px] sm:text-[36px] md:text-[48px] leading-tight md:leading-none capitalize text-center w-full max-w-[624px]"
                                     style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 800 }}
                                 >
                                     {awardsData.Heading}
                                 </h3>
                             )}
-                            
+
                             {awardsData.Blog?.map((blogItem: any, index: number) => (
-                                <div 
+                                <div
                                     key={blogItem.id || index}
                                     className="w-full max-w-[1280px] flex flex-col items-start text-left"
                                 >
                                     <div className="flex flex-col items-start justify-center pt-4 sm:pt-8 md:pt-12 px-0 pb-4 sm:pb-6 gap-4 sm:gap-6 md:gap-[36px] w-full max-w-[1158px]">
                                         {/* Badge */}
                                         {blogItem.Badge_Text && (
-                                            <span 
+                                            <span
                                                 className="text-[#F37521] uppercase text-[12px] sm:text-[14px] leading-tight tracking-normal"
                                                 style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 700 }}
                                             >
@@ -355,7 +355,7 @@ export default function AboutUsPage() {
 
                                         {/* Description */}
                                         {blogItem.Discription && (
-                                            <div 
+                                            <div
                                                 className="text-[#636E72] text-[15px] sm:text-[18px] md:text-[24px] leading-relaxed md:leading-[42px] w-full"
                                                 style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 400 }}
                                             >
@@ -369,10 +369,10 @@ export default function AboutUsPage() {
                                     {/* Image */}
                                     {blogItem.Image?.url && (
                                         <div className="w-full h-auto aspect-[16/9] sm:aspect-[1280/563] mt-2 sm:mt-4 md:mt-auto relative rounded-[16px] sm:rounded-[24px] overflow-hidden">
-                                            <img 
-                                                src={blogItem.Image.url.startsWith('http') ? blogItem.Image.url : `https://strapi.schoolforschools.ai${blogItem.Image.url}`} 
-                                                alt={blogItem.Badge_Text || awardsData.Heading || "Awards and Achievements"} 
-                                                className="w-full h-full object-cover" 
+                                            <Image
+                                                src={blogItem.Image.url.startsWith('http') ? blogItem.Image.url : `https://strapi.schoolforschools.ai${blogItem.Image.url}`}
+                                                alt={blogItem.Badge_Text || awardsData.Heading || "Awards and Achievements"}
+                                                fill sizes="(max-width: 1280px) 100vw, 400px" className="object-cover"
                                             />
                                         </div>
                                     )}

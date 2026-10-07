@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring } from "framer-motion"
 import { useRef, useEffect, useState } from "react"
+import Image from "next/image"
 import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 
 export default function ErpWhatIsSection() {
@@ -146,10 +147,12 @@ export default function ErpWhatIsSection() {
             }}
             className="relative w-full h-[450px] min-h-[280px] sm:min-h-[320px] md:min-h-[420px] lg:min-h-[480px] xl:min-h-[600px] 2xl:min-h-[700px]"
           >
-            <img
+            <Image
               src={imageUrl}
               alt="ERP Platform Visualization"
-              className="w-full h-full object-cover"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
             />
           </motion.div>
         </div>

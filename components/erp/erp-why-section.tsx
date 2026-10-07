@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion"
 import { useRef, useState, useEffect } from "react"
 import { FileText, AlertTriangle, FileStack, Clock, Search } from "lucide-react"
+import Image from "next/image"
 import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 
 export default function ErpWhySection() {
@@ -293,10 +294,11 @@ export default function ErpWhySection() {
                 >
                   <div className="flex items-center justify-center h-[3rem] sm:h-[4rem] md:h-[5rem] lg:h-[6rem] w-full flex-shrink-0 ">
                     {typeof benefit.icon === "string" ? (
-                      <img
-                        color="#353535"
+                      <Image
                         src={benefit.icon}
                         alt={benefit.text}
+                        width={48}
+                        height={48}
                         className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 transition-colors duration-300 text-[#353535] group-hover:text-white"
                       />
                     ) : (

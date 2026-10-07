@@ -41,14 +41,30 @@ export default function TeamShowcaseSection() {
 
     if (isLoading || !sectionData) {
         return (
-            <section className="w-full bg-white py-16 lg:py-24 min-h-[600px] flex items-center justify-center">
-                <div className="container mx-auto px-4 lg:px-8 text-center animate-pulse">
-                    <div className="h-12 w-64 bg-gray-200 mx-auto rounded mb-6"></div>
-                    <div className="h-6 w-96 bg-gray-100 mx-auto rounded mb-16"></div>
-                    <div className="flex justify-center gap-4 sm:gap-6 lg:gap-8 overflow-hidden">
-                        <div className="w-[280px] sm:w-[340px] lg:w-[410px] h-[400px] bg-gray-100 rounded-3xl flex-shrink-0"></div>
-                        <div className="w-[280px] sm:w-[340px] lg:w-[410px] h-[400px] bg-gray-100 rounded-3xl flex-shrink-0 hidden sm:block"></div>
-                        <div className="w-[280px] sm:w-[340px] lg:w-[410px] h-[400px] bg-gray-100 rounded-3xl flex-shrink-0 hidden lg:block"></div>
+            <section className="w-full bg-white py-16 lg:py-24 font-montserrat">
+                {/* Skeleton matches real layout to prevent CLS */}
+                <div className="container mx-auto px-4 lg:px-8 mb-16 lg:mb-32">
+                    <div className="text-center animate-pulse">
+                        <div className="h-12 w-64 bg-gray-200 mx-auto rounded mb-4 lg:mb-6"></div>
+                        <div className="h-6 w-96 max-w-full bg-gray-100 mx-auto rounded"></div>
+                    </div>
+                </div>
+                <div className="relative w-full mb-16 lg:mb-32">
+                    <div className="relative z-10 w-full max-w-[1280px] mx-auto flex flex-nowrap gap-0 sm:gap-8 lg:gap-10 xl:gap-12 px-0 sm:px-6 lg:px-8 justify-start lg:justify-center">
+                        <div className="flex-shrink-0 w-full min-w-full sm:w-[340px] sm:min-w-0 md:w-[350px] lg:w-[calc((100%-80px)/3)] xl:w-[410.67px] min-h-[557px] animate-pulse">
+                            <div className="w-[240px] h-[220px] lg:w-[287.5px] lg:h-[268px] bg-gray-200 rounded-full mx-auto"></div>
+                            <div className="mt-8 text-center space-y-4 px-4">
+                                <div className="h-6 w-40 bg-gray-200 rounded mx-auto"></div>
+                                <div className="h-4 w-28 bg-gray-100 rounded mx-auto"></div>
+                                <div className="h-16 w-full bg-gray-100 rounded"></div>
+                            </div>
+                        </div>
+                        <div className="flex-shrink-0 w-[340px] md:w-[350px] lg:w-[calc((100%-80px)/3)] xl:w-[410.67px] min-h-[557px] animate-pulse hidden sm:block">
+                            <div className="w-[240px] h-[220px] lg:w-[287.5px] lg:h-[268px] bg-gray-200 rounded-full mx-auto"></div>
+                        </div>
+                        <div className="flex-shrink-0 w-[340px] md:w-[350px] lg:w-[calc((100%-80px)/3)] xl:w-[410.67px] min-h-[557px] animate-pulse hidden lg:block">
+                            <div className="w-[240px] h-[220px] lg:w-[287.5px] lg:h-[268px] bg-gray-200 rounded-full mx-auto"></div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -102,6 +118,7 @@ export default function TeamShowcaseSection() {
                                             src={member.profile_image}
                                             alt={member.name || "Team Member"}
                                             fill
+                                            sizes="(max-width: 640px) 240px, 288px"
                                             className="object-contain"
                                         />
                                     ) : (

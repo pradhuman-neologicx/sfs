@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useState } from "react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 
@@ -59,9 +60,12 @@ export default function UpgradeToSfsSection() {
                 <div className="absolute left-0 right-0 w-full flex justify-center top-[90%] sm:top-[95%] lg:top-[98%] z-10">
                     <div className="relative w-[90%] sm:w-[85%] md:w-full max-w-[1280px]">
                         {data.section_image ? (
-                            <img
+                            <Image
                                 src={data.section_image}
                                 alt={data.title}
+                                width={1280}
+                                height={720}
+                                sizes="(max-width: 1280px) 90vw, 1280px"
                                 className="w-full h-auto drop-shadow-2xl relative z-10"
                             />
                         ) : null}

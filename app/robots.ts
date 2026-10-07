@@ -22,8 +22,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: [
           "/api/",              // Internal API proxy routes — not user-facing content
-          "/home",              // Duplicate of root "/" — avoid duplicate indexing
-          "/old-home",          // Legacy homepage — deprecated, not for public consumption
           "/new-home",          // Internal staging route — root "/" renders this content
           "/backup-robotics-ai-stem", // Backup page — not intended for public access
         ],

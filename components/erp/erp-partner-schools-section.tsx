@@ -31,13 +31,18 @@ export default function ErpPartnerSchoolsSection() {
       return
     }
 
-    setCanScrollPrev(api.canScrollPrev())
-    setCanScrollNext(api.canScrollNext())
-
-    api.on("select", () => {
+    const updateScrollButtons = () => {
       setCanScrollPrev(api.canScrollPrev())
       setCanScrollNext(api.canScrollNext())
-    })
+    }
+
+    api.on("select", updateScrollButtons)
+    const frameId = requestAnimationFrame(updateScrollButtons)
+
+    return () => {
+      cancelAnimationFrame(frameId)
+      api.off("select", updateScrollButtons)
+    }
   }, [api])
 
   // Auto-play carousel

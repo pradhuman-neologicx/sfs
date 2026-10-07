@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 
 const stepsData = [
     {
@@ -183,14 +184,14 @@ const HowWeDoIt = () => {
                             disabled={activeTab === 0}
                             className={`w-12 h-12 md:w-14 md:h-14 2xl:w-16 2xl:h-16 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-100 transition-all duration-300 ${activeTab === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:scale-105 cursor-pointer'}`}
                         >
-                            <img src="/images/left.svg" alt="Previous" className="w-5 h-5 md:w-6 md:h-6 2xl:w-7 2xl:h-7" />
+                            <Image src="/images/left.svg" alt="Previous" width={28} height={28} className="w-5 h-5 md:w-6 md:h-6 2xl:w-7 2xl:h-7" />
                         </button>
                         <button
                             onClick={handleNext}
                             disabled={activeTab === data.steps.length - 1}
                             className={`w-12 h-12 md:w-14 md:h-14 2xl:w-16 2xl:h-16 bg-white rounded-full flex items-center justify-center shadow-sm border border-gray-100 transition-all duration-300 ${activeTab === data.steps.length - 1 ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:scale-105 cursor-pointer'}`}
                         >
-                            <img src="/images/Righ.svg" alt="Next" className="w-5 h-5 md:w-6 md:h-6 2xl:w-7 2xl:h-7" />
+                            <Image src="/images/Righ.svg" alt="Next" width={28} height={28} className="w-5 h-5 md:w-6 md:h-6 2xl:w-7 2xl:h-7" />
                         </button>
                     </div>
                 </div>
@@ -210,9 +211,11 @@ const HowWeDoIt = () => {
                             >
                                 {/* Step Icon */}
                                 <div className="mb-2 lg:mb-4 flex items-center justify-center">
-                                    <img
+                                    <Image
                                         src={step.icon}
                                         alt={step.title}
+                                        width={64}
+                                        height={64}
                                         className="w-8 h-8 md:w-10 md:h-10 lg:w-14 lg:h-14 2xl:w-16 2xl:h-16 object-contain transition-all duration-300"
                                     />
                                 </div>
@@ -229,17 +232,12 @@ const HowWeDoIt = () => {
                 <div className="w-full pt-4 md:pt-8 lg:pt-10 2xl:pt-12">
                     <div className="w-full flex justify-center items-center animate-fade-in">
                         <div className="relative z-10 w-full max-w-[1440px] aspect-[4/3] xs:aspect-video md:aspect-[16/10] lg:aspect-[16/7] xl:aspect-[16/6] 2xl:aspect-[16/5] min-h-[250px] md:min-h-[400px] flex items-center justify-center bg-[#F9FAFB] rounded-xl xs:rounded-2xl md:rounded-3xl border border-gray-100 overflow-hidden shadow-sm">
-                            <img
+                            <Image
                                 src={activeStep.image}
                                 alt={activeStep.title}
-                                className="w-full h-full object-contain p-2 xs:p-4 md:p-10 lg:p-12 2xl:p-16"
-                                onError={(e) => {
-                                    // Fallback if image doesn't exist
-                                    const target = e.target as HTMLImageElement;
-                                    target.style.display = 'none';
-                                    target.parentElement!.className = "w-full aspect-video border-2 border-dashed border-gray-300 rounded-2xl flex items-center justify-center text-gray-400 bg-gray-50";
-                                    target.parentElement!.innerHTML = `Image for: ${activeStep.title}`;
-                                }}
+                                fill
+                                sizes="(max-width: 1440px) 100vw, 1440px"
+                                className="object-contain p-2 xs:p-4 md:p-10 lg:p-12 2xl:p-16"
                             />
                         </div>
                     </div>

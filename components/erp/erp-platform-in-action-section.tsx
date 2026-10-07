@@ -3,7 +3,10 @@
 import { motion, useScroll, useTransform, useInView, useMotionValue, AnimatePresence } from "framer-motion"
 import { useState, useEffect, useRef } from "react"
 import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
+import Image from "next/image"
 import { ScrollArea } from "@/components/ui/scroll-area"
+
+const MotionImage = motion(Image)
 
 interface SidebarItem {
   id: string
@@ -136,21 +139,29 @@ function DeviceMockupComponent({
         setCurrentMobileImageIndex((prevIndex) => (prevIndex + 1) % mobileImages.length)
       }, 3000)
 
-      // Reset to first image when component becomes active
-      setCurrentMobileImageIndex(0)
+      // Reset to first image after the effect has committed
+      const resetFrame = requestAnimationFrame(() => {
+        setCurrentMobileImageIndex(0)
+      })
 
       return () => {
+        cancelAnimationFrame(resetFrame)
         if (mobileScrollIntervalRef.current) {
           clearInterval(mobileScrollIntervalRef.current)
+          mobileScrollIntervalRef.current = null
         }
       }
     } else {
-      // Reset to first image when not active
-      setCurrentMobileImageIndex(0)
+      // Reset to first image after the effect has committed
+      const resetFrame = requestAnimationFrame(() => {
+        setCurrentMobileImageIndex(0)
+      })
       if (mobileScrollIntervalRef.current) {
         clearInterval(mobileScrollIntervalRef.current)
         mobileScrollIntervalRef.current = null
       }
+
+      return () => cancelAnimationFrame(resetFrame)
     }
   }, [mobileImages.length, isActive])
 
@@ -164,8 +175,11 @@ function DeviceMockupComponent({
           animate={{ opacity: targetOpacity }}
           transition={{ duration: 0.3, ease: "easeOut" }}
         >
-          <img
+          <Image
             src={device.fullImage}
+            width={900}
+            height={600}
+            sizes="(max-width: 900px) 100vw, 900px"
             alt={`ERP View ${index + 1}`}
             className="w-full h-auto object-contain"
           />
@@ -191,9 +205,8 @@ function DeviceMockupComponent({
           {/* SVG Frame Container */}
           <div className="relative w-full " style={{ aspectRatio: '346/275', minWidth: 0, minHeight: 0 }}>
             {/* SVG Frame Background */}
-            <img
-              src="/images/desktop-frame.svg"
-              alt="Desktop Frame"
+            <Image
+              src="/images/desktop-frame.svg" alt="Desktop Frame" fill sizes="(max-width: 1024px) 100vw, 70vw"
               className="w-full h-full object-contain"
               style={{ minWidth: 0, minHeight: 0 }}
             />
@@ -211,8 +224,10 @@ function DeviceMockupComponent({
                 minHeight: 0,
               }}
             >
-              <img
+              <Image
                 src={device.desktop}
+                fill
+                sizes="(max-width: 900px) 100vw, 900px"
                 alt={`ERP Desktop View ${index + 1}`}
                 className="w-full h-full"
                 style={{
@@ -242,10 +257,9 @@ function DeviceMockupComponent({
             {/* SVG Frame Container */}
             <div className="relative w-full " style={{ aspectRatio: '132/245', minWidth: 0, minHeight: 0 }}>
               {/* SVG Frame Background */}
-              <img
-                src="/images/mobile-frame.svg"
-                alt="Mobile Frame"
-                className="w-full h-full object-contain"
+              <Image
+                src="/images/mobile-frame.svg" alt="Mobile Frame" fill sizes="(max-width: 1024px) 50vw, 30vw"
+              className="w-full h-full object-contain"
                 style={{ minWidth: 0, minHeight: 0 }}
               />
 
@@ -266,28 +280,25 @@ function DeviceMockupComponent({
                 {mobileImages.length > 1 ? (
                   // Multiple images with auto-scroll - use AnimatePresence for smooth transitions
                   <AnimatePresence mode="wait">
-                    <motion.img
-                      key={currentMobileImageIndex}
-                      src={currentMobileImage}
-                      alt={`ERP Mobile View ${index + 1} - Image ${currentMobileImageIndex + 1}`}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.5, ease: "easeInOut" }}
-                      style={{
-                        objectFit: 'contain',
-                        maxWidth: '100%',
-                        maxHeight: '100%',
-                        position: 'absolute',
-                        width: '100%',
-                        height: '100%',
-                      }}
-                    />
+                    <MotionImage
+  key={currentMobileImageIndex}
+  src={currentMobileImage}
+  alt="ERP Mobile View"
+  fill
+  sizes="(max-width: 1024px) 50vw, 30vw"
+  initial={{ opacity: 0 }}
+  animate={{ opacity: 1 }}
+  exit={{ opacity: 0 }}
+  transition={{ duration: 0.5, ease: "easeInOut" }}
+  style={{ objectFit: "contain", maxWidth: "100%", maxHeight: "100%", position: "absolute" }}
+/>
                   </AnimatePresence>
                 ) : (
                   // Single image - no animation needed
-                  <img
+                  <Image
                     src={currentMobileImage}
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 30vw"
                     alt={`ERP Mobile View ${index + 1}`}
                     style={{
                       objectFit: 'contain',
@@ -371,6 +382,13 @@ export default function ErpPlatformInActionSection() {
   const isScrollingDevice = useRef(false)
   const sidebarItemRefs = useRef<(HTMLDivElement | null)[]>([])
   const deviceItemRefs = useRef<(HTMLDivElement | null)[]>([])
+  const sidebarItemsRef = useRef(sidebarItems)
+  const activeItemRef = useRef(activeItem)
+
+  useEffect(() => {
+    sidebarItemsRef.current = sidebarItems
+    activeItemRef.current = activeItem
+  }, [sidebarItems, activeItem])
 
   // Check if screen is mobile (below lg breakpoint - 1024px)
   useEffect(() => {
@@ -493,8 +511,8 @@ export default function ErpPlatformInActionSection() {
           }
         })
 
-        if (closestIndex >= 0 && closestIndex < sidebarItems.length) {
-          setActiveItem(sidebarItems[closestIndex].id)
+        if (closestIndex >= 0 && closestIndex < sidebarItemsRef.current.length) {
+          setActiveItem(sidebarItemsRef.current[closestIndex].id)
         }
 
         // Handle opacity for sidebar items cut off after first 2 (mobile)
@@ -572,7 +590,7 @@ export default function ErpPlatformInActionSection() {
               const partiallyVisibleDevices: number[] = []
 
               // Find the active device index
-              const activeIndex = sidebarItems.findIndex(item => item.id === activeItem)
+              const activeIndex = sidebarItemsRef.current.findIndex(item => item.id === activeItemRef.current)
 
               // Find the device closest to center (this should be the active one)
               const centerX = deviceContainerRect.left + deviceContainerRect.width / 2
@@ -648,14 +666,14 @@ export default function ErpPlatformInActionSection() {
         setLastTwoVisibleIndices([])
       } else {
         // Calculate which items are visible
-        const itemHeight = scrollHeight / sidebarItems.length
+        const itemHeight = scrollHeight / sidebarItemsRef.current.length
         const visibleStartIndex = Math.floor(scrollTop / itemHeight)
         const visibleEndIndex = Math.ceil(scrollBottom / itemHeight)
 
         // Get last 2 visible items
         const lastTwo: number[] = []
         for (let i = visibleEndIndex - 1; i >= visibleStartIndex && lastTwo.length < 2; i--) {
-          if (i >= 0 && i < sidebarItems.length) {
+          if (i >= 0 && i < sidebarItemsRef.current.length) {
             lastTwo.unshift(i)
           }
         }
@@ -679,10 +697,10 @@ export default function ErpPlatformInActionSection() {
       }
 
       // Update active item based on scroll position
-      const itemHeight = scrollHeight / sidebarItems.length
+      const itemHeight = scrollHeight / sidebarItemsRef.current.length
       const centerIndex = Math.round((scrollTop + clientHeight / 2) / itemHeight)
-      const clampedIndex = Math.min(Math.max(0, centerIndex), sidebarItems.length - 1)
-      setActiveItem(sidebarItems[clampedIndex].id)
+      const clampedIndex = Math.min(Math.max(0, centerIndex), sidebarItemsRef.current.length - 1)
+      setActiveItem(sidebarItemsRef.current[clampedIndex].id)
     }
 
     container.addEventListener('scroll', handleScroll)
@@ -728,7 +746,7 @@ export default function ErpPlatformInActionSection() {
             const partiallyVisibleDevices: number[] = []
 
             // Find the active device index
-            const activeIndex = sidebarItems.findIndex(item => item.id === activeItem)
+            const activeIndex = sidebarItemsRef.current.findIndex(item => item.id === activeItemRef.current)
 
             // Find the device closest to center (this should be the active one)
             const centerX = containerRect.left + containerRect.width / 2
@@ -810,8 +828,8 @@ export default function ErpPlatformInActionSection() {
             }
           })
 
-          if (closestIndex >= 0 && closestIndex < sidebarItems.length) {
-            setActiveItem(sidebarItems[closestIndex].id)
+          if (closestIndex >= 0 && closestIndex < sidebarItemsRef.current.length) {
+            setActiveItem(sidebarItemsRef.current[closestIndex].id)
           }
         }
       } else {
@@ -878,13 +896,13 @@ export default function ErpPlatformInActionSection() {
         if (sidebarIsAtBottom) {
           setLastTwoVisibleIndices([])
         } else {
-          const sidebarItemHeight = sidebarScrollHeight / sidebarItems.length
+          const sidebarItemHeight = sidebarScrollHeight / sidebarItemsRef.current.length
           const visibleStartIndex = Math.floor(sidebarScrollTop / sidebarItemHeight)
           const visibleEndIndex = Math.ceil(sidebarScrollBottom / sidebarItemHeight)
 
           const lastTwo: number[] = []
           for (let i = visibleEndIndex - 1; i >= visibleStartIndex && lastTwo.length < 2; i--) {
-            if (i >= 0 && i < sidebarItems.length) {
+            if (i >= 0 && i < sidebarItemsRef.current.length) {
               lastTwo.unshift(i)
             }
           }
@@ -913,8 +931,8 @@ export default function ErpPlatformInActionSection() {
             }
           })
 
-          if (closestIndex >= 0 && closestIndex < sidebarItems.length) {
-            setActiveItem(sidebarItems[closestIndex].id)
+          if (closestIndex >= 0 && closestIndex < sidebarItemsRef.current.length) {
+            setActiveItem(sidebarItemsRef.current[closestIndex].id)
           }
         }
       }
@@ -930,7 +948,7 @@ export default function ErpPlatformInActionSection() {
       container.removeEventListener('scroll', handleScroll)
       window.removeEventListener('resize', handleScroll)
     }
-  }, [isMobile])
+  }, [isMobile, deviceScrollProgress])
 
   if (sidebarItems.length === 0 || devices.length === 0) {
     return <section ref={sectionRef} className="w-full min-h-[500px] animate-pulse bg-gray-50" />;
@@ -973,14 +991,14 @@ export default function ErpPlatformInActionSection() {
               className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full bg-white shadow-md flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none hover:bg-gray-50 border border-gray-100"
               aria-label="Previous item"
             >
-              <img src="/images/left.svg" alt="Previous" className="w-[18px] sm:w-[22px] md:w-[24px] h-[11px] sm:h-[13px] md:h-[14px]" />
+              <Image src="/images/left.svg" alt="Previous" width={24} height={14} className="w-[18px] sm:w-[22px] md:w-[24px] h-[11px] sm:h-[13px] md:h-[14px]" />
             </button>
             <button
               onClick={handleNextSidebarItem}
               className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full bg-white shadow-md flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none hover:bg-gray-50 border border-gray-100"
               aria-label="Next item"
             >
-              <img src="/images/Righ.svg" alt="Next" className="w-[18px] sm:w-[22px] md:w-[24px] h-[11px] sm:h-[13px] md:h-[14px]" />
+              <Image src="/images/Righ.svg" alt="Next" width={24} height={14} className="w-[18px] sm:w-[22px] md:w-[24px] h-[11px] sm:h-[13px] md:h-[14px]" />
             </button>
           </div>
         </div>

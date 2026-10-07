@@ -51,10 +51,12 @@ const PartnerWithUs = () => {
                 {/* Left side: Image */}
                 <div className="w-full flex justify-center lg:justify-start overflow-hidden order-1">
                     <div className="relative w-full max-w-[500px] lg:max-w-[720px] aspect-[634/628] rounded-2xl overflow-hidden shadow-lg">
-                        <img
+                        <Image
                             src={displayData.imageUrl}
                             alt="Partner With Us"
-                            className="w-full h-full object-cover"
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 60vw"
+                            className="object-cover"
                         />
                     </div>
                 </div>

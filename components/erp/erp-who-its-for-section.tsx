@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from "react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 import { useSearchParams } from "next/navigation"
+import Image from "next/image"
 import { LeftVector, RightVector } from "@/components/ui/vectors"
 
 interface PointItem {
@@ -58,15 +59,11 @@ function WhoItsForContent() {
     const [data, setData] = useState<WhoItsForData | null>(null)
     const [kfData, setKfData] = useState<KeyFeaturesSectionData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
-    const [activeRole, setActiveRole] = useState<string>('teachers')
     const searchParams = useSearchParams()
-
-    useEffect(() => {
+    const [activeRole, setActiveRole] = useState<string>(() => {
         const role = searchParams.get('role')
-        if (role && ['teachers', 'parents', 'admin', 'management'].includes(role)) {
-            setActiveRole(role)
-        }
-    }, [searchParams])
+        return role && ['teachers', 'parents', 'admin', 'management'].includes(role) ? role : 'teachers'
+    })
 
     useEffect(() => {
         if (!isLoading && data && window.location.hash === '#role-selection') {
@@ -220,9 +217,11 @@ function WhoItsForContent() {
                                     <li key={index} className="flex items-start gap-3 sm:gap-4">
                                         <div className="flex-shrink-0 w-[14.22px] h-[14.22px] flex items-center justify-center mt-1">
                                             {item.icon && (
-                                                <img
+                                                <Image
                                                     src={item.icon}
                                                     alt="check"
+                                                    width={16}
+                                                    height={16}
                                                     className="w-full h-full object-contain"
                                                 />
                                             )}
@@ -245,9 +244,11 @@ function WhoItsForContent() {
                                     <li key={index} className="flex items-start gap-3 sm:gap-4">
                                         <div className="flex-shrink-0 w-[14.22px] h-[14.22px] flex items-center justify-center mt-1">
                                             {item.icon && (
-                                                <img
+                                                <Image
                                                     src={item.icon}
                                                     alt="check"
+                                                    width={16}
+                                                    height={16}
                                                     className="w-full h-full object-contain"
                                                 />
                                             )}
@@ -288,10 +289,11 @@ function WhoItsForContent() {
                                 <div className="relative w-10 h-10 sm:w-12 sm:h-12 lg:w-12 lg:h-12 xl:w-14 xl:h-14 flex items-center justify-center flex-shrink-0">
                                     <LeftVector className="absolute left-0 h-[80%] w-auto text-white/35 pointer-events-none" />
                                     {btn.icon ? (
-                                        <img 
-                                            src={ensureHttpsImageUrl(btn.icon)} 
-                                            alt={btn.title} 
-                                            className="w-4 h-4 sm:w-5 sm:h-5 lg:w-5 lg:h-5 xl:w-6 xl:h-6 object-contain z-10 brightness-0 invert transition-all duration-300" 
+                                        <Image
+                                            src={ensureHttpsImageUrl(btn.icon)}
+                                            alt={btn.title}
+                                            width={36} height={36}
+                                            className="w-4 h-4 sm:w-5 sm:h-5 lg:w-5 lg:h-5 xl:w-6 xl:h-6 object-contain z-10 brightness-0 invert transition-all duration-300"
                                         />
                                     ) : (
                                         <div className="w-5 h-5 rounded-full bg-white/20 z-10"></div>
@@ -324,8 +326,8 @@ function WhoItsForContent() {
                         <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#EBE3DD] -translate-x-1/2"></div>
 
                         {(data.roles[activeRole]?.features || []).map((feature, index) => (
-                            <div 
-                                key={index} 
+                            <div
+                                key={index}
                                 className={`flex flex-row items-start gap-3 sm:gap-4 md:gap-5 min-w-0 ${
                                     index % 2 === 0 ? 'md:pr-6 lg:pr-8' : 'md:pl-6 lg:pl-8'
                                 }`}
@@ -334,10 +336,11 @@ function WhoItsForContent() {
                                 <div className="relative flex-shrink-0 w-14 h-14 sm:w-18 sm:h-18 lg:w-[84px] lg:h-[84px] bg-[#F48120] rounded-[16px] flex items-center justify-center shadow-md overflow-hidden">
                                     <LeftVector className="absolute left-1 sm:left-1.5 h-[75%] w-auto text-white/40 pointer-events-none z-0" />
                                     {feature.icon && (
-                                        <img 
-                                            src={ensureHttpsImageUrl(feature.icon)} 
-                                            alt={feature.title} 
-                                            className="relative z-10 w-6 h-6 sm:w-8 sm:h-8 lg:w-9 lg:h-9 object-contain brightness-0" 
+                                        <Image
+                                            src={ensureHttpsImageUrl(feature.icon)}
+                                            alt={feature.title}
+                                            width={36} height={36}
+                                            className="relative z-10 w-6 h-6 sm:w-8 sm:h-8 lg:w-9 lg:h-9 object-contain brightness-0"
                                         />
                                     )}
                                     <RightVector className="absolute right-1 sm:right-1.5 h-[75%] w-auto text-white/40 pointer-events-none z-0" />
@@ -358,7 +361,7 @@ function WhoItsForContent() {
             </div> {/* Close the constrained container here */}
 
                 {/* Key Features Section */}
-                {/* OLD DESIGN COMMENTED OUT 
+                {/* OLD DESIGN COMMENTED OUT
                 {kfData && (
                     <div className="w-full mt-14 sm:mt-20 md:mt-24">
                         <div className="mb-8 sm:mb-10 lg:mb-12">
@@ -379,10 +382,10 @@ function WhoItsForContent() {
                                 <div key={index} className="relative w-full group overflow-hidden rounded-xl sm:rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 bg-white">
                                     <div className="relative w-full aspect-[411/463] flex items-center justify-center overflow-hidden">
                                         {img.url ? (
-                                            <img
+                                            <Image
                                                 src={img.url}
                                                 alt={`Feature card ${index + 1}`}
-                                                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                                                fill sizes="(max-width: 768px) 100vw, 33vw" className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                                                 onError={(e) => {
                                                     const target = e.target as HTMLImageElement;
                                                     target.style.display = 'none';
@@ -407,13 +410,13 @@ function WhoItsForContent() {
                             <>
                                 {/* Header Section */}
                                 <div className="flex flex-col items-center justify-center text-center w-full max-w-[1280px] mx-auto gap-3 sm:gap-4 px-2">
-                                    <h2 
+                                    <h2
                                         className="text-white capitalize font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[48px] leading-tight sm:leading-snug lg:leading-[64px] tracking-normal font-montserrat"
                                     >
                                         {kfData.heading}
                                     </h2>
                                     {kfData.description && (
-                                        <p 
+                                        <p
                                             className="text-white font-medium text-sm sm:text-lg md:text-xl lg:text-[24px] leading-relaxed sm:leading-normal lg:leading-[36px] tracking-normal font-montserrat max-w-4xl mx-auto"
                                         >
                                             {kfData.description}
@@ -424,19 +427,19 @@ function WhoItsForContent() {
                                 {/* Features Grid */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full items-stretch">
                                     {kfData.features?.map((feature, index) => (
-                                        <div 
-                                            key={index} 
+                                        <div
+                                            key={index}
                                             className="w-full max-w-md md:max-w-none mx-auto flex flex-col relative overflow-hidden rounded-xl bg-white shadow-md hover:shadow-xl transition-all duration-300 h-full"
                                         >
                                             {/* Image Frame */}
-                                            <div 
+                                            <div
                                                 className="w-full h-48 sm:h-56 lg:h-64 bg-white flex items-center justify-center relative flex-shrink-0 rounded-t-xl p-4 overflow-hidden"
                                             >
                                                 {feature.url ? (
-                                                    <img 
-                                                        src={feature.url} 
-                                                        alt={feature.heading || `Feature ${index + 1}`} 
-                                                        className="w-full h-full object-contain transition-transform duration-300 hover:scale-105"
+                                                    <Image
+                                                        src={feature.url}
+                                                        alt={feature.heading || `Feature ${index + 1}`}
+                                                        fill sizes="(max-width: 1024px) 100vw, 33vw" className="w-full h-full object-contain transition-transform duration-300 hover:scale-105"
                                                     />
                                                 ) : (
                                                     <span className="text-gray-400 text-sm">Image Frame</span>
@@ -444,10 +447,10 @@ function WhoItsForContent() {
                                             </div>
 
                                             {/* Text Frame */}
-                                            <div 
+                                            <div
                                                 className="w-full flex-1 flex flex-col p-5 sm:p-6 lg:p-7 gap-3 sm:gap-4 bg-[#FFF7ED] rounded-b-xl"
                                             >
-                                                <h3 
+                                                <h3
                                                     className="text-[#333333] font-semibold text-lg sm:text-xl lg:text-[22px] leading-snug tracking-normal font-montserrat w-full"
                                                 >
                                                     {feature.heading || `Card ${index + 1} Heading`}

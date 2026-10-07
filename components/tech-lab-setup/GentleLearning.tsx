@@ -1,5 +1,6 @@
 "use client";
 import React from 'react';
+import Image from 'next/image';
 
 const GentleLearning = () => {
     const [data, setData] = React.useState<any>(null);
@@ -39,13 +40,16 @@ const GentleLearning = () => {
     }
 
     return (
-        <section className="w-full relative flex items-center justify-center h-[350px] md:h-[400px] lg:h-[437px]">
+        <section className="relative left-1/2 w-screen max-w-none -translate-x-1/2 flex items-center justify-center h-[350px] md:h-[400px] lg:h-[437px] overflow-hidden">
             {/* Background Image */}
-            <div className="absolute inset-0 w-full h-full">
-                <img
+            <div className="absolute inset-0">
+                <Image
                     src={displayData.imageUrl}
                     alt="A Gentle Learning Curve"
-                    className="w-full h-full object-cover"
+                    width={1440}
+                    height={437}
+                    sizes="100vw"
+                    className="absolute inset-0 w-full h-full object-cover"
                 />
             </div>
 

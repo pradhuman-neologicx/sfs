@@ -133,6 +133,7 @@ export default function ErpWorksSection() {
                                                     src={card.illustration}
                                                     alt={card.title}
                                                     fill
+                                                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
                                                     className={`object-contain transition-opacity duration-300 ${isHovered && card.onHoverIllustration ? 'opacity-0' : 'opacity-100'}`}
                                                 />
                                             )}
@@ -142,6 +143,7 @@ export default function ErpWorksSection() {
                                                     src={card.onHoverIllustration}
                                                     alt={`${card.title} hover`}
                                                     fill
+                                                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
                                                     className={`object-contain transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`}
                                                 />
                                             )}

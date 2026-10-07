@@ -1,6 +1,7 @@
 "use client"
 
 import React from 'react';
+import Image from "next/image"
 
 const RealProof = () => {
     const [cards, setCards] = React.useState<any[]>([]);
@@ -43,16 +44,12 @@ const RealProof = () => {
                     >
                         {/* 1. Image Part */}
                         <div className="w-full aspect-[616/400] relative overflow-hidden bg-gray-100 flex items-center justify-center">
-                            <img
+                            <Image
                                 src={card.image || "/images/placeholder.svg"}
                                 alt={card.title}
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                    const target = e.target as HTMLImageElement;
-                                    target.style.display = 'none';
-                                    target.parentElement!.classList.add('bg-slate-200');
-                                    target.parentElement!.innerHTML = '<span class="text-gray-400 font-medium">Image</span>';
-                                }}
+                                fill
+                                sizes="(max-width: 768px) 100vw, 50vw"
+                                className="object-cover"
                             />
                         </div>
 

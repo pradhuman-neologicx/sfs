@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { FiMessageCircle, FiMic } from "react-icons/fi"
+import Image from "next/image"
 import { useState, useEffect } from "react"
 
 interface ChatbotData {
@@ -95,9 +96,12 @@ export default function ErpAiChatbotSection() {
         >
           {/* Character SVG */}
           {image ? (
-            <img
+            <Image
               src={image}
               alt={heading || "Sofisto, the versatile AI Chatbot"}
+              width={256}
+              height={256}
+              sizes="(max-width: 768px) 224px, 256px"
               className="w-48 sm:w-56 md:w-64 h-auto object-contain transition-transform duration-300 hover:scale-105 select-none drop-shadow-sm"
             />
           ) : (
@@ -145,7 +149,7 @@ export default function ErpAiChatbotSection() {
               className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.12)] border border-[#FBE5D0] flex items-center justify-center text-[#262220] transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
             >
               {icons?.[0]?.url ? (
-                <img src={icons[0].url} alt={icons[0].name || "Chat icon"} className="w-5 h-5 sm:w-6 sm:h-6 object-contain" />
+                <Image src={icons[0].url} alt={icons[0].name || "Chat icon"} width={24} height={24} className="w-5 h-5 sm:w-6 sm:h-6 object-contain" />
               ) : (
                 <FiMessageCircle className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.8]" />
               )}
@@ -158,7 +162,7 @@ export default function ErpAiChatbotSection() {
               className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-[#FF6701] to-[#FF8928] shadow-[0_8px_24px_rgba(255,103,1,0.4)] hover:shadow-[0_10px_28px_rgba(255,103,1,0.52)] flex items-center justify-center text-white transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
             >
               {icons?.[1]?.url ? (
-                <img src={icons[1].url} alt={icons[1].name || "Mic icon"} className="w-6 h-6 sm:w-7 sm:h-7 object-contain filter brightness-0 invert" />
+                <Image src={icons[1].url} alt={icons[1].name || "Mic icon"} width={28} height={28} className="w-6 h-6 sm:w-7 sm:h-7 object-contain filter brightness-0 invert" />
               ) : (
                 <FiMic className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2]" />
               )}

@@ -9,7 +9,7 @@ export async function GET() {
         const response = await fetch(url, {
             method: 'GET',
             headers,
-            next: { revalidate: 0 }
+            next: { revalidate: 300 } // Cache for 5 minutes
         })
 
         // If endpoint doesn't exist (404), return empty data instead of error

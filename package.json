@@ -2,10 +2,19 @@
   "name": "my-v0-project",
   "version": "0.1.0",
   "private": true,
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions",
+    "last 2 Edge versions",
+    "not dead",
+    "not op_mini all"
+  ],
   "scripts": {
     "build": "next build",
     "dev": "next dev",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "start": "next start",
     "migrate:export": "node scripts/migrate-strapi.js export",
     "migrate:import": "node scripts/migrate-strapi.js import",
@@ -55,7 +64,7 @@
     "input-otp": "1.4.1",
     "lottie-react": "^2.4.1",
     "lucide-react": "^0.454.0",
-    "next": "^16.1.6",
+    "next": "^16.3.8",
     "next-themes": "^0.4.6",
     "qs": "^6.15.0",
     "react": "19.2.0",
@@ -73,13 +82,15 @@
     "zod": "3.25.76"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.9",
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22",
     "@types/qs": "^6.15.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.3.8",
     "postcss": "^8.5",
-    "tailwindcss": "^4.1.9",
+    "tailwindcss": "^4.3.3",
     "tw-animate-css": "1.3.3",
     "typescript": "^5"
   }

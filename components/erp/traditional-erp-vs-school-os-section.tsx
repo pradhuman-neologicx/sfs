@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Image from "next/image"
 import { getStrapiMediaUrl } from "@/lib/strapi"
 
 interface SectionData {
@@ -57,9 +58,12 @@ export default function TraditionalErpVsSchoolOsSection() {
   return (
     <section className="w-full bg-[#F48120] flex flex-col items-center justify-center py-8 sm:py-12 md:py-14 lg:py-16 xl:py-[60px] min-h-[300px] sm:min-h-[450px] md:min-h-[600px] lg:min-h-[750px] xl:min-h-[847px] relative overflow-hidden">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col items-center justify-center gap-[10px]">
-        <img
+        <Image
           src={data.image}
           alt="Traditional ERP vs School"
+          width={1288}
+          height={727}
+          sizes="(max-width: 1440px) 100vw, 1288px"
           className="w-full max-w-[1288px] h-auto max-h-[727px] object-contain"
           style={{
             width: "100%",

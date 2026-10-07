@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { getStrapiMediaUrl } from '@/lib/strapi';
 
 const ProgramStages = () => {
@@ -109,9 +110,11 @@ const ProgramStages = () => {
                         return (
                             <div key={card.id || index} className={`flex-1 flex flex-col p-5 md:p-3 lg:p-4 xl:p-8 min-w-0 relative ${bgColor} transition-transform duration-300 hover:-translate-y-2 hover:z-30`}>
                                 <div className="flex justify-center mb-6 relative z-10">
-                                    <img
+                                    <Image
                                         src={iconUrl}
                                         alt={cardTitle}
+                                        width={88}
+                                        height={88}
                                         className="w-[72px] h-[72px] md:w-[56px] md:h-[56px] lg:w-[64px] lg:h-[64px] xl:w-[88px] xl:h-[88px] object-contain"
                                     />
                                 </div>

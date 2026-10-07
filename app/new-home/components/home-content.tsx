@@ -5,6 +5,7 @@ import dynamic from "next/dynamic"
 import MainHero from "@/components/new-home/main-hero"
 import WhyGoForUsSection from "@/components/new-home/why-go-for-us-section"
 import SolutionsForSchoolsSection from "@/components/new-home/solutions-for-schools-section"
+import type { WhyGoForUsSectionData } from "@/lib/homepage-data"
 
 const ErpWorksSection = dynamic(() => import("@/components/new-home/erp-works-section"))
 const LabDesignedSection = dynamic(() => import("@/components/new-home/lab-designed-section"))
@@ -13,13 +14,18 @@ const TeamShowcaseSection = dynamic(() => import("@/components/new-home/team-sho
 const ErpGetDemoSection = dynamic(() => import("@/components/new-home/erp-get-demo-section"))
 const Footer = dynamic(() => import("@/components/new-home/footer"))
 
-export default function HomeContent() {
+interface HomeContentProps {
+  initialHeroUrl?: string | null
+  initialWhyGoForUs?: WhyGoForUsSectionData | null
+}
+
+export default function HomeContent({ initialHeroUrl, initialWhyGoForUs }: HomeContentProps) {
   const [activeTabId, setActiveTabId] = useState<string>("")
 
   return (
     <main className="w-full font-montserrat">
-      <MainHero />
-      <WhyGoForUsSection />
+      <MainHero initialVideoUrl={initialHeroUrl} />
+      <WhyGoForUsSection initialData={initialWhyGoForUs} />
       <SolutionsForSchoolsSection onTabChange={setActiveTabId} />
       <ErpWorksSection />
       <LabDesignedSection />
@@ -30,8 +36,3 @@ export default function HomeContent() {
     </main>
   )
 }
-
-
-
-
-

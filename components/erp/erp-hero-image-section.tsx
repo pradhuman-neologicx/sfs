@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
+import Image from "next/image"
 import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 
 export default function ErpHeroImageSection() {
@@ -68,10 +69,12 @@ export default function ErpHeroImageSection() {
                 <div className="relative w-full">
                     {/* Image Container */}
                     <div className="relative w-full h-[300px] sm:h-[400px] md:h-[550px] lg:h-[650px] xl:h-[750px] 2xl:h-[850px]">
-                        <img
+                        <Image
                             src={imageUrl}
                             alt="ERP Platform Interface"
-                            className="w-full h-full object-cover"
+                            fill
+                            sizes="100vw"
+                            className="object-cover"
                         />
 
                         {/* Bottom Overlay with Text */}

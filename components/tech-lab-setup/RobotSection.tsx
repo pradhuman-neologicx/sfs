@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import { getStrapiMediaUrl } from '@/lib/strapi';
+import Image from "next/image"
 
 const RobotSection = () => {
     const [data, setData] = useState<any>(null);
@@ -51,9 +52,12 @@ const RobotSection = () => {
                 {/* Left side: Image */}
                 <div className="w-full md:w-[45%] lg:w-5/12 flex justify-center md:justify-start">
                     <div className="relative w-full max-w-[320px] xs:max-w-[400px] md:max-w-full lg:max-w-[600px]">
-                        <img
+                        <Image
                             src={imageUrl}
                             alt="Robot holding a plug"
+                            width={629}
+                            height={730}
+                            sizes="(max-width: 768px) 100vw, 45vw"
                             className="w-full h-auto object-contain"
                         />
                     </div>

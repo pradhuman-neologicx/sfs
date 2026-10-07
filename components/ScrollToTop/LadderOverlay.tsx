@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 
 type LadderState = 'hidden' | 'sliding-in' | 'visible' | 'fading-out' | 'sliding-out';
 
@@ -46,11 +47,12 @@ export default function LadderOverlay({ state, useFaded, onTransitionEnd }: Ladd
             }}
             onTransitionEnd={onTransitionEnd}
         >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
                 src="/images/Ladder2.svg"
                 alt="Ladder"
-                className="h-full w-auto absolute right-0 top-0"
+                width={81}
+                height={2420}
+                className="absolute right-0 top-0 h-full w-auto"
             />
         </div>
     );

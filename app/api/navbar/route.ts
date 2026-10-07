@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getStrapiHeaders, getStrapiUrl } from '@/lib/strapi'
 
-export const dynamic = 'force-dynamic'
-
 export async function GET() {
     try {
         const url = getStrapiUrl('/api/navbar?populate=*')
@@ -13,7 +11,7 @@ export async function GET() {
                 ...headers,
                 Accept: "application/json",
             },
-            cache: 'no-store'
+            next: { revalidate: 300 } // Cache for 5 minutes — navbar rarely changes
         })
 
         // If endpoint doesn't exist (404), return empty data instead of error
@@ -21,7 +19,7 @@ export async function GET() {
             console.warn('Navbar endpoint not found in Strapi, returning empty data')
             return NextResponse.json({ data: null }, {
                 headers: {
-                    'Cache-Control': 'no-store',
+                    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
                 },
             })
         }
@@ -31,7 +29,7 @@ export async function GET() {
             // Return empty data for other errors too
             return NextResponse.json({ data: null }, {
                 headers: {
-                    'Cache-Control': 'no-store',
+                    'Cache-Control': 'public, s-maxage=60',
                 },
             })
         }
@@ -40,7 +38,7 @@ export async function GET() {
 
         return NextResponse.json(json, {
             headers: {
-                'Cache-Control': 'no-store',
+                'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
             },
         })
     } catch (error) {
@@ -48,7 +46,7 @@ export async function GET() {
         // Return empty data instead of error
         return NextResponse.json({ data: null }, {
             headers: {
-                'Cache-Control': 'no-store',
+                'Cache-Control': 'public, s-maxage=60',
             },
         })
     }

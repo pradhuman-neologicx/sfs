@@ -1,5 +1,6 @@
 "use client";
 import React from 'react';
+import Image from 'next/image';
 
 const CurriculumDifferent = () => {
     const [data, setData] = React.useState<any>(null);
@@ -81,9 +82,12 @@ const CurriculumDifferent = () => {
                 {/* Right side: Image */}
                 <div className="w-full flex justify-center lg:justify-end order-1 md:order-2">
                     <div className="relative w-full max-w-[450px] md:max-w-full lg:max-w-[600px]">
-                        <img
+                        <Image
                             src={displayData.imageUrl}
                             alt="Curriculum Different"
+                            width={612}
+                            height={612}
+                            sizes="(max-width: 768px) 100vw, 50vw"
                             className="w-full h-auto object-cover rounded-md"
                         />
                     </div>

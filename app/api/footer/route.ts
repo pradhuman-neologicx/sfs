@@ -43,11 +43,16 @@ export async function GET() {
                             href = "/about-us"
                         }
 
+                        // SchoolsOS replaced the legacy AI Enabled ERP route.
+                        // Always use the current route even if Strapi still returns the old URL.
+                        if (labelLower === "ai enabled erp" || labelLower === "schoolsos") {
+                            href = "/SchoolsOS"
+                        }
+
                         if (href === "#") {
                             if (labelLower === "home") href = "/"
                             else if (labelLower === "about us") href = "/about-us"
                             else if (labelLower === "erp") href = "/erp"
-                            else if (labelLower === "ai enabled erp" || labelLower === "schoolsos") href = "/SchoolsOS"
                             else if (labelLower === "robotics-ai-stem" || labelLower.includes("robotics")) href = "/robotics-ai-stem"
                             else if (labelLower === "tech lab setup") href = "/tech-lab-setup"
                             else if (labelLower === "services") href = "/resources"

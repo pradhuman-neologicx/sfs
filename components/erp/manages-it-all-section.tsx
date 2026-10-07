@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import ManageCard from "./manage-card"
 import { List } from "lucide-react"
 import { useEffect, useState } from "react"
@@ -80,9 +81,11 @@ export default function ManagesItAllSection() {
                 <div className="w-full flex flex-col lg:flex-row gap-4 xl:gap-8 items-center lg:items-start">
                     {/* Left Side Image */}
                     <div className="w-full lg:w-1/2 flex-shrink-0 flex justify-center lg:justify-start">
-                        <img
+                        <Image
                             src={data.image || "/images/Manage it All.svg"}
                             alt={data.title}
+                            width={628}
+                            height={541}
                             className="w-full h-auto rounded-3xl"
                             style={{ maxWidth: '628px', maxHeight: '541px' }}
                         />
@@ -98,7 +101,7 @@ export default function ManagesItAllSection() {
                                     <ManageCard
                                         key={card.id}
                                         icon={isCoordination ? (
-                                            <img src="/images/Group_light.svg" alt={card.title} className="w-16 h-16" />
+                                            <Image src="/images/Group_light.svg" alt={card.title} width={64} height={64} className="w-16 h-16" />
                                         ) : (
                                             <List className="w-16 h-16 text-[#F48120]" />
                                         )}
@@ -117,7 +120,7 @@ export default function ManagesItAllSection() {
                             >
                                 {/* Icon Container */}
                                 <div className="bg-white rounded-full flex items-center justify-center flex-shrink-0 w-[72px] h-[72px] lg:w-[92px] lg:h-[92px]">
-                                    <img src="/images/Teach.svg" alt={wideCard.title} className="w-[40px] h-[40px] lg:w-16 lg:h-16" />
+                                    <Image src="/images/Teach.svg" alt={wideCard.title} width={64} height={64} className="w-[40px] h-[40px] lg:w-16 lg:h-16" />
                                 </div>
 
                                 {/* Content */}

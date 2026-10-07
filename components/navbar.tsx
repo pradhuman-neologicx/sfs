@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -27,18 +28,26 @@ function getHref(title: string) {
   return `/${title.trim().toLowerCase().replace(/\s+/g, '-')}`;
 }
 
+const DEFAULT_NAV_ITEMS: NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about-us" },
+  { label: "SchoolsOS", href: "/SchoolsOS" },
+  { label: "Robotics & STEM", href: "/robotics-ai-stem" },
+  { label: "Resources", href: "/resources" },
+  { label: "Contact", href: "/contact" },
+]
+
 export default function Navbar() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
-  const [logoUrl, setLogoUrl] = useState("")
-  const [navItems, setNavItems] = useState<NavItem[]>([])
+  const [logoUrl, setLogoUrl] = useState("/images/logo.png")
+  const [navItems, setNavItems] = useState<NavItem[]>(DEFAULT_NAV_ITEMS)
 
   useEffect(() => {
     const loadNavbar = async () => {
       try {
         const res = await fetch("/api/navbar", {
           headers: { Accept: "application/json" },
-          cache: "no-store",
         })
         
         if (!res.ok) {
@@ -117,8 +126,11 @@ export default function Navbar() {
           {logoUrl ? (
             <Link href="/" className="shrink-0 flex items-center">
               {/* Use regular img tag for external URLs to avoid Next.js Image restrictions */}
-              <img
+              <Image
                 src={logoUrl}
+                width={200}
+                height={40}
+                unoptimized
                 alt="School for Schools"
                 className="h-7 md:h-10 w-auto object-contain"
                 style={{ maxWidth: "200px" }}

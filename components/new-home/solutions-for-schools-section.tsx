@@ -86,7 +86,7 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
             }
         }
         fetchData()
-    }, [])
+    }, [onTabChange])
 
     if (isLoading || !sectionData) {
         return (

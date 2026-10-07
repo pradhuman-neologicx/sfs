@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import Image from "next/image"
 
 interface TabContent {
@@ -17,15 +17,17 @@ interface SectionData {
     tabs: TabContent[]
 }
 
-export default function WhyGoForUsSection() {
-    const [sectionData, setSectionData] = useState<SectionData | null>(null)
-    const [activeTabId, setActiveTabId] = useState<number | null>(null)
-    const [isLoading, setIsLoading] = useState(true)
+export default function WhyGoForUsSection({ initialData }: { initialData?: SectionData | null }) {
+    const [sectionData, setSectionData] = useState<SectionData | null>(initialData || null)
+    const [activeTabId, setActiveTabId] = useState<number | null>(initialData?.tabs?.[0]?.id ?? null)
+    const [isLoading, setIsLoading] = useState(!initialData)
 
     const containerRef = useRef<HTMLDivElement | null>(null)
     const tabRefs = useRef<{ [key: number]: HTMLButtonElement | null }>({})
 
     useEffect(() => {
+        if (initialData) return // Skip fetch if server already provided data
+
         const fetchData = async () => {
             try {
                 const res = await fetch("/api/why-go-for-us")
@@ -43,9 +45,9 @@ export default function WhyGoForUsSection() {
             }
         }
         fetchData()
-    }, [])
+    }, [initialData])
 
-    const tabs = sectionData?.tabs || []
+    const tabs = useMemo(() => sectionData?.tabs || [], [sectionData?.tabs])
     const activeIndex = tabs.findIndex(item => item.id === activeTabId)
     const activeContent = tabs[activeIndex]
 
@@ -64,20 +66,23 @@ export default function WhyGoForUsSection() {
         return () => clearInterval(interval)
     }, [tabs])
 
-    // Auto scroll tab container so active tab is always centered and visible
+    // Auto scroll tab container so active tab is always centered and visible (requestAnimationFrame avoids forced reflow)
     useEffect(() => {
         if (activeTabId === null) return
         const activeEl = tabRefs.current[activeTabId]
         const containerEl = containerRef.current
         if (activeEl && containerEl) {
-            const tabOffsetLeft = activeEl.offsetLeft
-            const tabWidth = activeEl.offsetWidth
-            const containerWidth = containerEl.offsetWidth
-            const targetScrollLeft = tabOffsetLeft - (containerWidth / 2) + (tabWidth / 2)
-            containerEl.scrollTo({
-                left: targetScrollLeft,
-                behavior: "smooth"
+            const rafId = requestAnimationFrame(() => {
+                const tabOffsetLeft = activeEl.offsetLeft
+                const tabWidth = activeEl.offsetWidth
+                const containerWidth = containerEl.offsetWidth
+                const targetScrollLeft = tabOffsetLeft - (containerWidth / 2) + (tabWidth / 2)
+                containerEl.scrollTo({
+                    left: targetScrollLeft,
+                    behavior: "smooth"
+                })
             })
+            return () => cancelAnimationFrame(rafId)
         }
     }, [activeTabId])
 
@@ -96,11 +101,22 @@ export default function WhyGoForUsSection() {
     if (isLoading || !sectionData || tabs.length === 0) {
         return (
             <section className="w-full bg-white py-16 lg:py-24">
-                <div className="container mx-auto px-4 lg:px-8 text-center">
-                    <div className="animate-pulse flex flex-col items-center">
-                        <div className="h-12 w-64 bg-gray-200 rounded mb-6"></div>
-                        <div className="h-6 w-96 bg-gray-100 rounded mb-16"></div>
-                        <div className="w-full h-[500px] bg-gray-100 rounded-3xl"></div>
+                <div className="container mx-auto px-4 lg:px-8">
+                    {/* Skeleton matches real layout structure exactly to prevent CLS */}
+                    <div className="text-center mb-16">
+                        <div className="animate-pulse">
+                            <div className="h-12 w-64 bg-gray-200 rounded mx-auto mb-6"></div>
+                            <div className="h-6 w-96 max-w-full bg-gray-100 rounded mx-auto"></div>
+                        </div>
+                    </div>
+                    <div className="flex justify-center mb-16">
+                        <div className="flex gap-4 animate-pulse">
+                            <div className="h-10 w-32 bg-gray-200 rounded-lg"></div>
+                            <div className="h-10 w-32 bg-gray-100 rounded-lg hidden sm:block"></div>
+                            <div className="h-10 w-32 bg-gray-100 rounded-lg hidden sm:block"></div>
+                        </div>
+                    </div>
+                    <div className="relative w-full max-w-[1440px] mx-auto overflow-hidden rounded-3xl min-h-[600px] md:min-h-[500px] lg:h-[513px] bg-gray-100 animate-pulse">
                     </div>
                 </div>
             </section>

@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
       headers: {
         'User-Agent': 'Mozilla/5.0',
       },
-      next: { revalidate: 60 }, // Cache for 1 minute to allow faster image updates
+      next: { revalidate: 3600 }, // Cache for 1 hour server-side
     })
 
     if (!imageResponse.ok) {
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=300',
+        'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
         'Access-Control-Allow-Origin': '*',
       },
     })

@@ -1,5 +1,6 @@
 "use client";
 import React from 'react';
+import Image from 'next/image';
 
 const CorePrinciples = () => {
     const [selectedIdx, setSelectedIdx] = React.useState<number | null>(null);
@@ -88,9 +89,11 @@ const CorePrinciples = () => {
                                     ? "bg-white/20"
                                     : "bg-white border border-[#F4F0E5]"
                                     }`}>
-                                    <img
+                                    <Image
                                         src={principle.icon || "/images/Core Principles.svg"}
                                         alt="Core Principle Icon"
+                                        width={32}
+                                        height={32}
                                         className={`w-6 h-6 md:w-8 md:h-8 object-contain transition-all duration-300 ${selectedIdx === index
                                             ? "brightness-0 invert"
                                             : "[filter:invert(56%)_sepia(90%)_saturate(1511%)_hue-rotate(344deg)_brightness(97%)_contrast(97%)]"

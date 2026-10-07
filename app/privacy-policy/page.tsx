@@ -1,6 +1,7 @@
 "use client"
 
 import Footer from "@/components/new-home/footer"
+import Link from "next/link"
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
 
@@ -198,7 +199,7 @@ export default function PrivacyPolicy() {
                     <nav className="flex mb-6 sm:mb-8 md:mb-10 text-sm font-medium">
                         <ul className="flex items-center p-0 m-0 list-none">
                             <li className="flex items-center">
-                                <a href="/" className="text-gray-500 hover:text-[#F48120] transition-colors">Home</a>
+                                <Link href="/" className="text-gray-500 hover:text-[#F48120] transition-colors">Home</Link>
                                 <span className="mx-2 text-gray-400">/</span>
                             </li>
                             <li className="text-[#F48120]">{data.Heading}</li>

@@ -1,5 +1,6 @@
 "use client";
 import React from 'react';
+import Image from 'next/image';
 
 const WhatToExpect = () => {
     const [data, setData] = React.useState<any>(null);
@@ -53,9 +54,12 @@ const WhatToExpect = () => {
                 {/* Left side: Image */}
                 <div className="w-full flex justify-center md:justify-start">
                     <div className="relative w-full max-w-[400px] md:max-w-full lg:max-w-[600px]">
-                        <img
+                        <Image
                             src={displayData.imageUrl}
                             alt="What to Expect"
+                            width={605}
+                            height={612}
+                            sizes="(max-width: 768px) 100vw, 50vw"
                             className="w-full h-auto object-contain"
                         />
                     </div>

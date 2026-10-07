@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
+import Image from "next/image"
 import { LeftVector, RightVector } from "@/components/ui/vectors"
 
 interface GainItem {
@@ -78,9 +79,11 @@ export default function ErpWhatYouGainSection() {
                                 {item.icon ? (
                                     <div className="relative w-12 h-12 flex items-center justify-center flex-shrink-0">
                                         <LeftVector className="absolute left-0 h-[90%] w-auto text-[#F48120] pointer-events-none z-0" />
-                                        <img
+                                        <Image
                                             src={item.icon}
                                             alt={item.title}
+                                            width={24}
+                                            height={24}
                                             className="w-6 h-6 object-contain filter brightness-0 invert relative z-10"
                                         />
                                         <RightVector className="absolute right-0 h-[90%] w-auto text-[#F48120] pointer-events-none z-0" />

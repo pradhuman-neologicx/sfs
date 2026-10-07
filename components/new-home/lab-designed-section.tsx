@@ -95,6 +95,7 @@ export default function LabDesignedSection() {
                                                         src={stage.icon}
                                                         alt={stage.title || "Icon"}
                                                         fill
+                                                        sizes="56px"
                                                         className="object-contain"
                                                         unoptimized
                                                     />
@@ -124,6 +125,7 @@ export default function LabDesignedSection() {
                                         src={sectionData.rightImage}
                                         alt={sectionData.sectionTitle || "Labs Designed For The Future Illustration"}
                                         fill
+                                        sizes="(max-width: 640px) 340px, (max-width: 1024px) 460px, 500px"
                                         className="object-contain"
                                     />
                                 ) : (

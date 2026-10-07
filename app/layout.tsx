@@ -66,21 +66,12 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const favicon = await getFaviconData()
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${montserrat.variable}`}>
       <head>
-        <link rel="preconnect" href={STRAPI_CONFIG.baseUrl} />
-        <link rel="preload" href="/images/banner vector.svg" as="image" fetchPriority="high" />
-        {favicon?.url && (
-          <>
-            <link rel="icon" href={favicon.url} type={favicon.mimeType || "image/svg+xml"} />
-            <link rel="shortcut icon" href={favicon.url} />
-            <link rel="apple-touch-icon" href={favicon.url} />
-          </>
-        )}
+        <link rel="preconnect" href={STRAPI_CONFIG.baseUrl} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={STRAPI_CONFIG.baseUrl} />
       </head>
       <body className="font-sans antialiased scrollbar-hide">
         <Script strategy="afterInteractive" src="https://www.googletagmanager.com/gtag/js?id=G-DYD3SQ8J5W" />

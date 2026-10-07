@@ -5,10 +5,12 @@ import { ensureHttpsImageUrl } from "@/lib/utils"
 
 
 
-export default function MainHero() {
-  const [videoUrl, setVideoUrl] = useState<string>("")
+export default function MainHero({ initialVideoUrl }: { initialVideoUrl?: string | null }) {
+  const [videoUrl, setVideoUrl] = useState<string>(initialVideoUrl || "")
 
   useEffect(() => {
+    if (initialVideoUrl) return // Skip fetch if already provided by server
+
     const fetchHeroData = async () => {
       try {
         const response = await fetch('/api/main-hero')
@@ -47,19 +49,22 @@ export default function MainHero() {
     }
 
     fetchHeroData()
-  }, [])
+  }, [initialVideoUrl])
 
   return (
     <section className="relative w-full flex flex-col">
-      {/* Background Image Layer */}
-      <div className="relative w-full h-auto">
+      {/* Background Video Layer — Fixed aspect ratio prevents CLS */}
+      <div className="relative w-full" style={{ aspectRatio: '16 / 9' }}>
         <video
           key={videoUrl} // Force re-render when URL changes
           autoPlay
           loop
           muted
           playsInline
-          className="w-full h-auto"
+          preload="metadata"
+          poster="/images/hero-poster.jpg"
+          className="w-full h-full object-cover"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
         >
           {videoUrl && <source src={videoUrl} type="video/mp4" />}
           <track default kind="captions" srcLang="en" label="No audio" />

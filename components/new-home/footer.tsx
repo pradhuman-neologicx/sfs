@@ -73,6 +73,7 @@ export default function Footer() {
                                 src={footerData.logoUrl}
                                 alt="School For Schools"
                                 fill
+                                sizes="200px"
                                 className="object-contain object-left"
                             />
                         </div>

@@ -81,13 +81,7 @@ export default function VouchingSection() {
 
     const testimonials = sectionData?.testimonials || []
     const maxIndex = Math.max(0, testimonials.length - cardsToShow)
-
-    // Adjust currentIndex when cardsToShow changes or testimonials update
-    useEffect(() => {
-        if (currentIndex > maxIndex) {
-            setCurrentIndex(maxIndex)
-        }
-    }, [cardsToShow, maxIndex, currentIndex])
+    const visibleIndex = Math.min(currentIndex, maxIndex)
 
     // Navigation functions
     const handleNext = useCallback(() => {
@@ -192,14 +186,14 @@ export default function VouchingSection() {
                             className="flex"
                             style={{
                                 width: `${(testimonials.length / cardsToShow) * 100}%`,
-                                transform: `translateX(-${currentIndex * (100 / testimonials.length)}%)`,
+                                transform: `translateX(-${visibleIndex * (100 / testimonials.length)}%)`,
                                 transition: 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)'
                             }}
                         >
                             {testimonials.map((testimonial, idx) => {
                                 const isCardActive = activeCardId !== null
                                     ? activeCardId === testimonial.id
-                                    : idx === currentIndex
+                                    : idx === visibleIndex
 
                                 return (
                                     <div

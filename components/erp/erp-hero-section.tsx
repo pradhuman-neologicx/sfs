@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 
 export default function ErpHeroSection() {
@@ -55,9 +56,12 @@ export default function ErpHeroSection() {
               <track default kind="captions" srcLang="en" label="No audio" />
             </video>
           ) : heroImage ? (
-            <img
+            <Image
               src={heroImage}
               alt="ERP Cover"
+              width={1920}
+              height={1080}
+              sizes="100vw"
               className="w-full object-cover aspect-video h-auto sm:h-[450px] md:h-[600px] lg:h-[706px]"
             />
           ) : (
