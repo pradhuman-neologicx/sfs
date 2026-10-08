@@ -147,10 +147,10 @@ export default function WhyGoForUsSection({ initialData }: { initialData?: Secti
                 </div>
 
                 {/* Part 2: Tab Controller */}
-                <div className="flex justify-center mb-16 relative z-10">
+                <div className="w-full mb-16 relative z-10">
                     <div
                         ref={containerRef}
-                        className="flex flex-nowrap overflow-x-auto gap-4 pb-4 scrollbar-hide no-scrollbar max-w-full scroll-smooth"
+                        className="flex flex-nowrap overflow-x-auto gap-4 pb-4 scrollbar-hide no-scrollbar max-w-full w-max mx-auto scroll-smooth"
                     >
                         {tabs.map((item) => {
                             const isActive = activeTabId === item.id
@@ -161,7 +161,7 @@ export default function WhyGoForUsSection({ initialData }: { initialData?: Secti
                                     onClick={() => setActiveTabId(item.id)}
                                     className={`
                                         relative px-6 py-3 text-sm font-semibold uppercase tracking-wide
-                                        transition-all duration-300 rounded-lg border whitespace-nowrap min-w-[120px]
+                                        transition-all duration-300 rounded-lg border whitespace-nowrap min-w-[120px] shrink-0
                                         ${isActive
                                             ? "border-[#F48120] text-[#E05300] bg-white shadow-sm after:content-[''] after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-8 after:border-t-[#F48120] after:border-transparent after:pointer-events-none"
                                             : "border-gray-100 text-gray-500 bg-white hover:border-gray-200 hover:text-gray-700"
