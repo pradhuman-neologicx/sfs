@@ -33,7 +33,7 @@ export function ensureHttpsImageUrl(url: string, baseUrl?: string): string {
   if (!isHttps || isVideo || url.startsWith("https://")) {
     // Construct absolute URL if relative
     if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("//")) {
-      const strapiBaseUrl = baseUrl || process.env.NEXT_PUBLIC_STRAPI_BASE_URL || "http://160.187.167.213"
+      const strapiBaseUrl = baseUrl || process.env.NEXT_PUBLIC_STRAPI_BASE_URL || "https://strapi.schoolforschools.ai"
       const normalizedBaseUrl = strapiBaseUrl.replace(/\/+$/, "")
       const normalizedUrl = url.startsWith("/") ? url : `/${url}`
       return `${normalizedBaseUrl}${normalizedUrl}`

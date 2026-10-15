@@ -77,7 +77,7 @@ export default function Navbar() {
             ""
 
           if (url) {
-            const baseUrl = process.env.NEXT_PUBLIC_STRAPI_BASE_URL || "http://160.187.167.213"
+            const baseUrl = process.env.NEXT_PUBLIC_STRAPI_BASE_URL || "https://strapi.schoolforschools.ai"
             const absolute = ensureHttpsImageUrl(url, baseUrl)
             if (absolute) {
               setLogoUrl(absolute)
@@ -136,19 +136,21 @@ export default function Navbar() {
                 className="h-7 md:h-10 w-auto object-contain"
                 style={{ maxWidth: "200px" }}
                 onError={(e) => {
-                  // Try to reload after a delay
-                  setTimeout(() => {
-                    const img = e.currentTarget as HTMLImageElement
-                    if (img.src !== logoUrl) {
-                      img.src = logoUrl
-                    }
-                  }, 1000)
+                  const target = e.currentTarget
+                  if (!target.src.includes("/images/logo.png")) {
+                    target.src = "/images/logo.png"
+                  }
                 }}
               />
             </Link>
           ) : (
             <Link href="/" className="shrink-0 flex items-center">
-              <div className="h-7 md:h-10 w-32 bg-gray-200 animate-pulse rounded" />
+              <img
+                src="/images/logo.png"
+                alt="School for Schools"
+                className="h-7 md:h-10 w-auto object-contain"
+                style={{ maxWidth: "200px" }}
+              />
             </Link>
           )}
 

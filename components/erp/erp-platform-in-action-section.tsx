@@ -4,7 +4,9 @@ import { motion, useScroll, useTransform, useInView, useMotionValue, AnimatePres
 import { useState, useEffect, useRef } from "react"
 import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 import Image from "next/image"
+import Link from "next/link"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { ArrowRight } from "lucide-react"
 
 const MotionImage = motion(Image)
 
@@ -257,9 +259,10 @@ function DeviceMockupComponent({
             {/* SVG Frame Container */}
             <div className="relative w-full " style={{ aspectRatio: '132/245', minWidth: 0, minHeight: 0 }}>
               {/* SVG Frame Background */}
-              <Image
-                src="/images/mobile-frame.svg" alt="Mobile Frame" fill sizes="(max-width: 1024px) 50vw, 30vw"
-              className="w-full h-full object-contain"
+              <img
+                src="/images/mobile-frame.svg"
+                alt="Mobile Frame"
+                className="w-full h-full object-contain"
                 style={{ minWidth: 0, minHeight: 0 }}
               />
 
@@ -280,18 +283,23 @@ function DeviceMockupComponent({
                 {mobileImages.length > 1 ? (
                   // Multiple images with auto-scroll - use AnimatePresence for smooth transitions
                   <AnimatePresence mode="wait">
-                    <MotionImage
-  key={currentMobileImageIndex}
-  src={currentMobileImage}
-  alt="ERP Mobile View"
-  fill
-  sizes="(max-width: 1024px) 50vw, 30vw"
-  initial={{ opacity: 0 }}
-  animate={{ opacity: 1 }}
-  exit={{ opacity: 0 }}
-  transition={{ duration: 0.5, ease: "easeInOut" }}
-  style={{ objectFit: "contain", maxWidth: "100%", maxHeight: "100%", position: "absolute" }}
-/>
+                    <motion.img
+                      key={currentMobileImageIndex}
+                      src={currentMobileImage}
+                      alt={`ERP Mobile View ${index + 1} - Image ${currentMobileImageIndex + 1}`}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.5, ease: "easeInOut" }}
+                      style={{
+                        objectFit: 'contain',
+                        maxWidth: '100%',
+                        maxHeight: '100%',
+                        position: 'absolute',
+                        width: '100%',
+                        height: '100%',
+                      }}
+                    />
                   </AnimatePresence>
                 ) : (
                   // Single image - no animation needed
@@ -333,27 +341,27 @@ export default function ErpPlatformInActionSection() {
 
         if (json?.data && json.data.length > 0) {
           const content = json.data[0];
-          
+
           if (content.Heading) setHeading(content.Heading);
-          
+
           if (content.Description && content.Description.length > 0) {
-             const descText = content.Description.map((p: any) => p.children.map((c: any) => c.text).join("")).join("\n");
-             setDescription(descText);
+            const descText = content.Description.map((p: any) => p.children.map((c: any) => c.text).join("")).join("\n");
+            setDescription(descText);
           }
 
           if (content.SchoolsOSinAction && content.SchoolsOSinAction.length > 0) {
             const newSidebarItems = content.SchoolsOSinAction.map((item: any, index: number) => ({
-               id: `device-${index + 1}`,
-               label: item.Title
+              id: `device-${index + 1}`,
+              label: item.Title
             }));
-            
+
             const newDevices = content.SchoolsOSinAction.map((item: any, index: number) => ({
-               id: `device-${index + 1}`,
-               desktop: "/images/desktop.png",
-               mobile: "/images/mobile-res.png",
-               fullImage: item.Image?.url ? `https://strapi.schoolforschools.ai${item.Image.url}` : undefined
+              id: `device-${index + 1}`,
+              desktop: "/images/desktop.png",
+              mobile: "/images/mobile-res.png",
+              fullImage: item.Image?.url ? `https://strapi.schoolforschools.ai${item.Image.url}` : undefined
             }));
-            
+
             setSidebarItems(newSidebarItems);
             setDevices(newDevices);
             if (newSidebarItems.length > 0) {
@@ -424,7 +432,7 @@ export default function ErpPlatformInActionSection() {
   // Handle sidebar item click - update active item and scroll containers
   const handleSidebarItemClick = (id: string, index: number) => {
     setActiveItem(id)
-    
+
     // Scroll the sidebar container to center the selected item
     const container = scrollableContainerRef.current
     if (container) {
@@ -956,6 +964,7 @@ export default function ErpPlatformInActionSection() {
 
   return (
     <section
+      id="schoolos-in-action"
       ref={sectionRef}
       className="relative w-full bg-white py-6 xs:py-8 sm:py-12 md:py-16 lg:py-24 xl:py-32 overflow-hidden"
     >
@@ -971,7 +980,7 @@ export default function ErpPlatformInActionSection() {
             className="flex flex-col items-center max-w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl text-center px-2 sm:px-0"
           >
             <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-[48px] font-extrabold leading-tight sm:leading-snug lg:leading-[64px] capitalize tracking-normal max-w-full sm:max-w-lg lg:max-w-[517px] font-montserrat text-gray-800 text-center">
-              {heading.split(/\b(in)\b/gi).map((part, index) => 
+              {heading.split(/\b(in)\b/gi).map((part, index) =>
                 part.toLowerCase() === 'in' ? (
                   <span key={index} className="text-[#F37521]">{part}</span>
                 ) : (
@@ -1029,7 +1038,7 @@ export default function ErpPlatformInActionSection() {
               {/* Sidebar Items - Grid on mobile/tablet, vertical list on desktop */}
               <ScrollArea
                 className="lg:h-[460px] xl:h-[560px] 2xl:h-[640px] pr-2"
-                viewportRef={scrollableContainerRef} 
+                viewportRef={scrollableContainerRef}
                 viewportClassName="scroll-smooth"
                 thumbClassName="!bg-transparent before:absolute before:inset-x-0 before:top-0 before:h-[50px] before:bg-[#F48120] before:rounded-full"
                 scrollbarClassName="w-[5px] bg-[#EBE3DD4D] rounded-full"
@@ -1132,7 +1141,7 @@ export default function ErpPlatformInActionSection() {
           </div>
 
           {/* Right Side: Device Mockup - Top on mobile, Right on desktop */}
-          <div className="flex-1 w-full order-1 lg:order-2 flex justify-center items-center">
+          <div className="flex-1 w-full order-1 lg:order-2 flex flex-col justify-center items-center gap-4 sm:gap-6">
             <DeviceMockupComponent
               device={devices[sidebarItems.findIndex(item => item.id === activeItem)]}
               index={sidebarItems.findIndex(item => item.id === activeItem)}

@@ -1,647 +1,505 @@
-# School For Schools — Frontend
+# School For Schools (SFS) — Frontend Web Platform
 
-School For Schools is a Next.js application for the School For Schools education platform. The application presents the company, its education technology products, ERP/SchoolsOS offering, robotics and STEM programs, contact flows, legal pages, and CMS-managed content.
+![Next.js](https://img.shields.io/badge/Next.js-16.1.6-black?style=for-the-badge&logo=next.js)
+![React](https://img.shields.io/badge/React-19.2.0-blue?style=for-the-badge&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=for-the-badge&logo=tailwind-css)
+![Strapi CMS](https://img.shields.io/badge/Strapi-Headless_CMS-4945ff?style=for-the-badge&logo=strapi)
+![Framer Motion](https://img.shields.io/badge/Framer_Motion-12-ff0055?style=for-the-badge&logo=framer)
 
-The frontend is built with the Next.js App Router and React. Most page content is managed by Strapi and is loaded through Next.js API routes or server-side Strapi utilities.
+> **School For Schools (SFS)** is an enterprise-grade digital education platform combining deep pedagogical expertise with modern artificial intelligence. The platform delivers **SchoolsOS** (an AI-powered School Operating System and ERP) and complete **Robotics, AI & STEM Lab Solutions** for modern K-12 schools, administrators, educators, students, and parents.
 
-## Contents
+---
 
-- [Quick start](#quick-start)
-- [Available commands](#available-commands)
-- [Application architecture](#application-architecture)
-- [Request and data flow](#request-and-data-flow)
-- [Active routes](#active-routes)
-- [Folder and file structure](#folder-and-file-structure)
-- [Homepage flow](#homepage-flow)
-- [Strapi and API integration](#strapi-and-api-integration)
-- [Environment variables](#environment-variables)
-- [Images and mixed-content handling](#images-and-mixed-content-handling)
-- [Ngrok and HTTPS development](#ngrok-and-https-development)
-- [Forms and external integrations](#forms-and-external-integrations)
-- [Styling and UI components](#styling-and-ui-components)
-- [Quality checks](#quality-checks)
-- [Deployment](#deployment)
-- [Strapi migration](#strapi-migration)
-- [Troubleshooting](#troubleshooting)
-- [Development conventions](#development-conventions)
-- [Known follow-up work](#known-follow-up-work)
+## 📋 Table of Contents
 
-## Quick start
+1. [Executive Summary & Core Products](#-executive-summary--core-products)
+2. [Architecture & Technology Stack](#-architecture--technology-stack)
+3. [Project Directory & File Structure](#-project-directory--file-structure)
+4. [Application Routing & Navigation Flow](#-application-routing--navigation-flow)
+5. [SchoolsOS Interactive Framework](#-schoolsos-interactive-framework)
+6. [Data Flow & Strapi CMS Integration](#-data-flow--strapi-cms-integration)
+7. [API Proxy Routes Reference](#-api-proxy-routes-reference)
+8. [Getting Started & Local Setup](#-getting-started--local-setup)
+9. [Environment Configuration Reference](#-environment-configuration-reference)
+10. [Naming Conventions & Coding Standards](#-naming-conventions--coding-standards)
+11. [How to Extend the Codebase (Developer Guides)](#-how-to-extend-the-codebase-developer-guides)
+12. [CI/CD & Deployment](#-cicd--deployment)
+13. [Troubleshooting & Frequently Asked Questions](#-troubleshooting--frequently-asked-questions)
+
+---
+
+## 🌟 Executive Summary & Core Products
+
+The School For Schools web platform is engineered with **Next.js 16 (App Router)** and **React 19** to offer blazing-fast performance, smooth micro-interactions, responsive layouts, and headless CMS content delivery.
+
+### Key Offerings Represented on the Platform
+
+1. **SchoolsOS (AI-Powered School ERP & Operating System)**
+   - Unified administrative operating system covering admissions, fee collections, academic timetabling, attendance, examinations, and reporting.
+   - Role-tailored dashboards for **School Leadership & Trustees**, **Principals & Administrators**, **Teachers**, **Students**, and **Parents**.
+   - An interactive visual showcase (`/framework`) allowing prospective client schools to simulate workflows: Attendance Tracking, Course Progress, Circulars & Official Messaging, School Polls, and Teacher Diaries.
+
+2. **Robotics, AI & STEM Education Labs**
+   - End-to-end laboratory setups for schools: hardware kits, AI learning paths, stage-wise curricula (Foundational to Advanced), and ongoing teacher enablement.
+   - Dedicated showcase page at `/robotics-ai-stem` featuring program stages, core pedagogical principles, interactive demos, and partnership forms.
+
+3. **Gamified Scroll-to-Top Interaction**
+   - Custom-built interactive ladder-climbing robot widget (`components/ScrollToTop`) using a high-performance 60 FPS animation loop driven by `requestAnimationFrame`.
+
+---
+
+## ⚡ Architecture & Technology Stack
+
+| Layer | Technologies | Purpose |
+| :--- | :--- | :--- |
+| **Framework** | **Next.js 16.1.6** (Turbopack, App Router) | SSR, SSG, ISR caching, route handlers, dynamic bundling |
+| **UI Library** | **React 19.2.0** | Modern React server/client components, hooks, concurrent rendering |
+| **Styling** | **Tailwind CSS v4** + `@tailwindcss/postcss` | Utility-first CSS, CSS custom properties, responsive design tokens |
+| **Typography** | **Google Fonts (Montserrat & Inter)** | Loaded via `next/font/google` with zero layout shift |
+| **Animations** | **Framer Motion 12**, **Lottie Web Components** | Scroll reveals, smooth transitions, interactive robot animations |
+| **Icons & Media** | **Lucide React**, **React Icons**, Next/Image | Scalable vector graphics, optimized WebP/AVIF media delivery |
+| **UI Primitives** | **Radix UI**, **Embla Carousel**, **Sonner** | Accessible dialogs, accordions, carousels, toasts, dropdowns |
+| **CMS Backend** | **Strapi CMS (v4/v5)** | Headless content management for heroes, testimonials, partners, and blogs |
+| **Build & Deploy** | **Turbopack**, **Node.js**, **PM2**, **Jenkins** | Fast incremental compilation and automated server deployment |
+
+---
+
+## 📂 Project Directory & File Structure
+
+The project strictly follows the industry-standard Next.js App Router structure:
+
+```
+sfs-ui/
+├── app/                              # Next.js 16 App Router (Pages, Layouts, API Handlers)
+│   ├── layout.tsx                    # Root HTML layout (fonts, analytics, global shell)
+│   ├── page.tsx                      # Root entry page (renders modern V2 home)
+│   ├── globals.css                   # Global styles & Tailwind CSS v4 design tokens
+│   ├── sitemap.ts                    # Dynamic sitemap.xml generator
+│   ├── robots.ts                     # Dynamic robots.txt generator
+│   ├── SchoolsOS/                    # /SchoolsOS product landing page
+│   │   └── page.tsx                  # SchoolsOS ERP main presentation
+│   ├── framework/                    # /framework interactive product walkthrough
+│   │   └── page.tsx                  # Tabbed interactive simulation of SchoolsOS modules
+│   ├── robotics-ai-stem/             # /robotics-ai-stem lab setup page
+│   │   └── page.tsx                  # Robotics, AI & STEM curriculum showcase
+│   ├── about-us/                     # /about-us company background & vision
+│   ├── our-leaders/                  # /our-leaders leadership team showcase
+│   ├── contact/                      # /contact lead capture, Google Map, support
+│   ├── resources/                    # /resources downloadable brochures & whitepapers
+│   ├── privacy-policy/               # /privacy-policy legal disclaimer & compliance
+│   ├── terms-and-conditions/         # /terms-and-conditions user agreement
+│   ├── delete-account/               # /delete-account compliance flow for mobile apps
+│   ├── new-home/                     # Modern V2 home layout module
+│   ├── home/                         # Legacy V1 home page route
+│   └── api/                          # 36 API Route Handlers (Server-side Strapi Proxies)
+│       ├── offerings/                # Offerings data proxy
+│       ├── main-hero/                # Hero section proxy
+│       ├── testimonials/             # Client testimonials proxy
+│       ├── trusted-by/               # Partner school logos proxy
+│       ├── image-proxy/              # Secure HTTPS image proxy (prevents Mixed Content)
+│       └── ...                       # Additional content-type proxies
+│
+├── components/                       # Modular UI Components
+│   ├── navbar.tsx                    # Responsive navigation bar with mobile drawer
+│   ├── footer.tsx                    # Global footer with CMS links and newsletter
+│   ├── global-preloader.tsx          # Smooth initial page load transition wrapper
+│   ├── ladderclimber.tsx             # Legacy climb widget (re-exported via ladder-climber.tsx)
+│   ├── ladder-climber.tsx            # Kebab-case alias for ladderclimber
+│   │
+│   ├── ScrollToTop/                  # Gamified Robot Ladder Climbing widget
+│   │   ├── index.tsx                 # Animation state machine (idle, climb, fall, slide)
+│   │   ├── ClimbingRobot.tsx         # Animated robot sprite with custom SVG frames
+│   │   ├── LadderOverlay.tsx         # Responsive ladder overlay with rung animations
+│   │   └── ScrollToTopButton.tsx     # Floating trigger button in bottom-right corner
+│   ├── scroll-to-top/                # Kebab-case alias module for ScrollToTop
+│   │   └── index.tsx
+│   │
+│   ├── erp/                          # SchoolsOS ERP Components
+│   │   ├── erp-content.tsx           # Assembles all ERP page sections
+│   │   ├── erp-hero-section.tsx      # ERP headline & primary CTA
+│   │   ├── erp-platform-in-action-section.tsx # Interactive screen previewer
+│   │   ├── erp-who-its-for-section.tsx # Stakeholder views (Admin, Teacher, Student)
+│   │   ├── erp-features-section.tsx  # Core modular capabilities
+│   │   ├── erp-ai-chatbot-section.tsx# Sofisto AI Assistant introduction
+│   │   └── erp-get-demo-section.tsx  # Demo request lead form
+│   │
+│   ├── new-home/                     # Modern V2 Landing Page & Framework Components
+│   │   ├── main-hero.tsx             # Animated main hero banner
+│   │   ├── why-go-for-us-section.tsx # Key differentiators
+│   │   ├── solutions-for-schools-section.tsx # Interactive solution tabs
+│   │   ├── erp-works-section.tsx     # How SchoolsOS transforms school operations
+│   │   ├── lab-designed-section.tsx  # Robotics lab teaser
+│   │   ├── vouching-section.tsx      # Video / school principal testimonials
+│   │   ├── team-showcase-section.tsx # Leadership preview
+│   │   ├── comprehensive-framework.tsx # Master overview of SchoolsOS modules
+│   │   ├── student-attendance-framework.tsx # Detailed Attendance module walkthrough
+│   │   ├── course-progress-framework.tsx # Detailed Course progress walkthrough
+│   │   ├── circular-message-framework.tsx # Detailed Circulars & messaging walkthrough
+│   │   ├── school-poll-framework.tsx # Detailed Polls walkthrough
+│   │   └── teacher-diary-framework.tsx # Detailed Teacher Diary walkthrough
+│   │
+│   ├── tech-lab-setup/               # Robotics, AI & STEM Components
+│   │   ├── index.ts                  # Clean barrel export
+│   │   ├── TechLabHero.tsx           # STEM Hero section with headline & badge
+│   │   ├── CorePrinciples.tsx        # Foundational learning principles
+│   │   ├── HowWeDoIt.tsx             # 4-stage implementation methodology
+│   │   ├── ProgramStages.tsx         # Age-appropriate stages (Grades 1-12)
+│   │   ├── RobotSection.tsx          # Physical robotics hardware showcase
+│   │   ├── CurriculumDifferent.tsx   # Comparison against rote learning
+│   │   └── PartnerWithUs.tsx         # Partnership CTA section
+│   │
+│   ├── contact/                      # Contact & Lead Acquisition Components
+│   │   ├── index.ts                  # Clean barrel export
+│   │   ├── ContactForm.tsx           # Interactive form with validation
+│   │   ├── CenteredContactForm.tsx   # Alternative centered lead layout
+│   │   ├── MapSection.tsx            # Embedded responsive interactive map
+│   │   ├── SupportSection.tsx        # Direct contact phone/email cards
+│   │   ├── contact-form.tsx          # Kebab-case alias
+│   │   ├── map-section.tsx           # Kebab-case alias
+│   │   └── support-section.tsx       # Kebab-case alias
+│   │
+│   └── ui/                           # Base Accessible UI Primitives (Shadcn/Radix)
+│       ├── button.tsx, dialog.tsx, accordion.tsx, card.tsx, input.tsx, tabs.tsx...
+│
+├── hooks/                            # Custom React Hooks
+│   ├── index.ts                      # Clean barrel export
+│   ├── use-mobile.ts                 # Responsive screen breakpoint detector
+│   ├── use-toast.ts                  # Toast notification management hook
+│   ├── use-scroll-to-top.ts          # Scroll position tracking & easing controller
+│   └── useScrollToTop.ts             # Backward-compatible alias
+│
+├── lib/                              # Core Utility & Integration Libraries
+│   ├── strapi.ts                     # Centralized Strapi CMS client, auth & error handlers
+│   └── utils.ts                      # `cn()` class merger and `ensureHttpsImageUrl()` proxy
+│
+├── types/                            # Central TypeScript Declarations & Interfaces
+│   ├── index.ts                      # Shared types (Strapi, Nav, Testimonials, Form)
+│   └── dotlottie.d.ts                # JSX definition for DotLottie web components
+│
+├── public/                           # Static Web Assets
+│   ├── animations/                   # Lottie JSON / dotlottie animation files
+│   ├── images/                       # SVG logos, banner vectors, UI icons
+│   ├── Schoolos Section/             # UI screenshots for interactive walkthroughs
+│   ├── favicon.ico                   # Platform favicon
+│   └── metaimages/                   # Social media OpenGraph preview banners
+│
+├── scripts/                          # Utility & DevOps Scripts
+│   ├── migrate-strapi.js             # Export/import utility to migrate Strapi data
+│   └── strapi-export/                # Local cache of exported Strapi content
+│
+├── .env.example                      # Documented environment variables template
+├── Jenkinsfile                       # CI/CD automated deployment pipeline
+├── next.config.mjs                   # Next.js build configuration (Turbopack, images)
+├── package.json                      # Dependencies and npm script definitions
+└── tsconfig.json                     # Strict TypeScript compiler configuration
+```
+
+---
+
+## 🧭 Application Routing & Navigation Flow
+
+### Routing Architecture
+
+| Route | Render Type | Primary Component | Key Purpose |
+| :--- | :--- | :--- | :--- |
+| `/` | **Static / ISR (5m)** | `app/page.tsx` → `new-home/components/home-content.tsx` | Main platform landing page with V2 design |
+| `/SchoolsOS` | **Static / ISR (5m)** | `app/SchoolsOS/page.tsx` → `components/erp/erp-content.tsx` | SchoolsOS ERP product presentation & demo request |
+| `/framework` | **Static / Client (5m)**| `app/framework/page.tsx` → `components/new-home/*-framework.tsx` | Interactive walkthrough for SchoolsOS features |
+| `/robotics-ai-stem` | **Static / ISR (5m)** | `app/robotics-ai-stem/page.tsx` → `components/tech-lab-setup/*` | STEM & Robotics lab curriculum and partnerships |
+| `/about-us` | **Static / ISR (5m)** | `app/about-us/page.tsx` | Company mission, vision, and institutional milestones |
+| `/our-leaders` | **Static / ISR (5m)** | `app/our-leaders/page.tsx` | Leadership profiles, advisors, and educational experts |
+| `/contact` | **Static / ISR (5m)** | `app/contact/page.tsx` → `components/contact/*` | Inquiries, partner requests, office location & map |
+| `/resources` | **Static / ISR (5m)** | `app/resources/page.tsx` | Downloadable brochures, research papers, and case studies |
+| `/privacy-policy` | **Static / ISR (5m)** | `app/privacy-policy/page.tsx` | Privacy policy and data protection compliance |
+| `/terms-and-conditions` | **Static / ISR (5m)** | `app/terms-and-conditions/page.tsx` | Terms of service for platform users |
+| `/delete-account` | **Static / ISR (5m)** | `app/delete-account/page.tsx` | Account deletion workflow required for app stores |
+| `/sitemap.xml` | **Dynamic** | `app/sitemap.ts` | Search engine indexing XML |
+| `/robots.txt` | **Dynamic** | `app/robots.ts` | Crawler crawl instructions & exclusions |
+
+### User Journey Diagram
+
+```mermaid
+graph TD
+    A[Visitor Lands on /] --> B{Explore Interest}
+    B -->|Educational ERP| C[SchoolsOS /SchoolsOS]
+    B -->|STEM & Robotics| D[Robotics & AI /robotics-ai-stem]
+    B -->|Company Background| E[About & Leaders /about-us]
+    
+    C --> F[Interactive Simulation /framework]
+    F -->|Tab: Attendance| F1[Student Attendance]
+    F -->|Tab: Progress| F2[Course & Syllabus Progress]
+    F -->|Tab: Circulars| F3[Circulars & Official Messages]
+    F -->|Tab: Polls| F4[School Polls & Feedback]
+    F -->|Tab: Diary| F5[Digital Teacher Diary]
+    
+    C --> G[Request Demo / Consultation]
+    D --> G
+    F --> G
+    G --> H[Contact Page /contact or Modal Lead Capture]
+```
+
+---
+
+## 🖥️ SchoolsOS Interactive Framework
+
+The `/framework` route provides an interactive product simulation. It allows school administrators, principals, and teachers to see exact real-world interfaces of the SchoolsOS ERP before scheduling a live demo:
+
+- **Query Parameter Routing**: Accessible via `/framework?section=<module-name>`
+  - `?section=student-attendance`: Visual attendance records, morning roll calls, SMS alert triggers, and absentee logs.
+  - `?section=course-progress`: Syllabus tracking, chapter completion indicators, lesson plans, and exam schedules.
+  - `?section=circular-messages`: Two-way communications, department notices, attachments, and student/parent circulars.
+  - `?section=school-polls`: Live student/parent feedback surveys, election votes, and analytical pie charts.
+  - `?section=teacher-diary`: Digital class logs, homework assignments, student observations, and daily remarks.
+  - `?section=dashboard`: High-level operational overview summarizing school vitals.
+
+---
+
+## 🔄 Data Flow & Strapi CMS Integration
+
+### Why Next.js API Routes (`app/api/*`) Act as Proxies
+
+The frontend communicates with a headless Strapi instance (`https://strapi.schoolforschools.ai`). Rather than making client-side requests directly from browser components to Strapi, all requests route through Next.js server-side API handlers (`app/api/*`).
+
+```mermaid
+sequenceDiagram
+    participant Browser as Client Browser (React 19)
+    participant NextApi as Next.js API Proxy (/app/api/*)
+    participant Strapi as Headless Strapi CMS (Production)
+
+    Browser->>NextApi: GET /api/offerings
+    Note over NextApi: Caches response (revalidate: 300)<br/>Injects Bearer Token if needed
+    NextApi->>Strapi: GET https://strapi.schoolforschools.ai/api/offerings
+    Strapi-->>NextApi: 200 OK (JSON Payload)
+    NextApi-->>Browser: 200 OK (Clean Normalized Data)
+```
+
+#### Major Advantages:
+1. **Zero CORS Issues**: Browser requests stay same-origin (`/api/...`), and server-to-server calls to Strapi avoid browser CORS restrictions.
+2. **Eliminates Mixed Content**: Even when running over HTTPS (such as via domain or ngrok tunnel), images and JSON endpoints are delivered securely over HTTPS without browser security blocks.
+3. **Optimized Edge Caching**: API routes specify `{ next: { revalidate: 300 } }` or `{ next: { revalidate: 60 } }`, reducing load on the Strapi server.
+4. **Resilient Fallbacks**: If Strapi returns 404 or undergoes maintenance, API proxies catch errors gracefully and return default fallback structures rather than crashing the UI.
+
+### Centralized Helpers in `lib/strapi.ts`
+
+- `getStrapiUrl(endpoint)`: Constructs normalized endpoints without double slashes.
+- `getStrapiHeaders()`: Automatically injects authorization bearer tokens from environment variables.
+- `fetchStrapi<T>(endpoint, options)`: Wrapper around `fetch` with built-in 404 and error handling.
+- `getStrapiMediaUrl(path)`: Formats relative media paths (`/uploads/...`) into absolute URLs.
+
+### Image Optimization & HTTPS Proxy in `lib/utils.ts`
+
+- `ensureHttpsImageUrl(url)`: Inspects image URLs; if running on HTTPS and the URL is HTTP, it dynamically proxies it via `/api/image-proxy?url=...` to ensure zero Mixed Content warnings.
+
+---
+
+## 🔌 API Proxy Routes Reference
+
+The project includes 36 optimized route handlers inside `app/api/`:
+
+| API Route | Strapi Target Endpoint | Primary Consumer |
+| :--- | :--- | :--- |
+| `/api/main-hero` | `/api/schoolforschools` | `components/new-home/main-hero.tsx` |
+| `/api/whysfs` | `/api/whyschoolforschools` + `/api/fixed-cards` | `components/hero-section.tsx` |
+| `/api/offerings` | `/api/offerings` | `components/new-home/our-offerings.tsx` |
+| `/api/testimonials` | `/api/testimonials` | `components/new-home/testimonials.tsx` |
+| `/api/trusted-by` | `/api/trusted-bies` | `components/new-home/trusted-by.tsx` |
+| `/api/footer` | `/api/footers` (consolidated) | `components/footer.tsx`, `components/new-home/footer.tsx` |
+| `/api/navbar` | `/api/navbars` | `components/navbar.tsx` |
+| `/api/logo` | `/api/logos` | `components/navbar.tsx` |
+| `/api/fav-icons` | `/api/fav-icons` | `app/layout.tsx` |
+| `/api/erp-hero-section` | `/api/erp-hero-sections` | `components/erp/erp-hero-section.tsx` |
+| `/api/who-its-for` | `/api/who-its-fors` | `components/erp/erp-who-its-for-section.tsx` |
+| `/api/key-features-section` | `/api/key-features-sections` | `components/erp/erp-features-section.tsx` |
+| `/api/what-you-gain` | `/api/what-you-gains` | `components/erp/erp-what-you-gain-section.tsx` |
+| `/api/robotics-ai-stem-hero-section` | `/api/robotics-ai-stem-heroes` | `components/tech-lab-setup/TechLabHero.tsx` |
+| `/api/how-we-do-it` | `/api/how-we-do-its` | `components/tech-lab-setup/HowWeDoIt.tsx` |
+| `/api/core-principles-section` | `/api/core-principles` | `components/tech-lab-setup/CorePrinciples.tsx` |
+| `/api/image-proxy` | Server-side image streaming proxy | `lib/utils.ts` (`ensureHttpsImageUrl`) |
+
+---
+
+## 🚀 Getting Started & Local Setup
 
 ### Prerequisites
+- **Node.js**: `v18.17.0` or higher (Node 20+ recommended)
+- **Package Manager**: `npm` (v9+) or `yarn` / `pnpm`
 
-Install:
-
-- Node.js 22 or a compatible current LTS version
-- npm
-- Access to the configured Strapi instance for CMS-backed content
-
-### Install dependencies
-
+### Step 1: Clone & Install Dependencies
 ```bash
+git clone https://git.tech4biz.wiki/Tech4Biz-Services/sfs-ui.git
+cd sfs-ui
 npm install
 ```
 
-### Configure environment variables
-
-Copy the example file:
-
+### Step 2: Configure Environment Variables
+Copy the documented `.env.example` file to `.env.local`:
 ```bash
-cp env.example .env.local
+cp .env.example .env.local
 ```
 
-Update `.env.local` with the Strapi URL used by the environment. Never commit `.env.local`, API tokens, or other secrets.
-
-### Run locally
-
-```bash
-npm run dev
-```
-
-Open:
-
-- http://localhost:3000 — primary homepage
-- http://localhost:3000/new-home — explicit homepage route
-
-The root route `/` and `/new-home` currently render the same new-home implementation.
-
-## Available commands
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the local Next.js development server |
-| `npm run build` | Create and validate an optimized production build |
-| `npm run start` | Start the production build |
-| `npm run lint` | Run ESLint across the repository |
-| `npm run typecheck` | Run TypeScript without emitting files |
-| `npm run migrate:export` | Export configured Strapi content |
-| `npm run migrate:import` | Import previously exported Strapi content |
-| `npm run migrate` | Run the Strapi export and import workflow |
-
-Recommended validation before delivery:
-
-```bash
-npm run lint
-npm run typecheck
-npm run build
-```
-
-## Application architecture
-
-The application uses the Next.js App Router:
-
-```
-Browser request
-    |
-    v
-app/<route>/page.tsx
-    |
-    v
-Page composition and shared components
-    |
-    +--> /api/* Next.js proxy routes
-    |        |
-    |        v
-    |     Strapi CMS
-    |
-    +--> lib/strapi.ts for server-side Strapi requests
-    |
-    v
-Rendered HTML and client-side interactions
-```
-
-### Server and client components
-
-- Route files under `app/**/page.tsx` are server components by default.
-- Components using `useState`, `useEffect`, browser APIs, animations, or event handlers use `"use client"`.
-- Client components normally call local `/api/*` routes instead of calling Strapi directly from the browser.
-- Server-side code can use `lib/strapi.ts` to construct URLs, headers, and media URLs.
-
-### Global application shell
-
-`app/layout.tsx` wraps every route with:
-
-- Inter and Montserrat fonts
-- Global CSS
-- Navbar
-- Global preloader
-- Scroll-to-top control
-- Google Analytics
-- Vercel Analytics when running on Vercel
-- Dynamic favicon data from Strapi
-
-Changes to `app/layout.tsx` affect every page and should be tested across the full route set.
-
-## Request and data flow
-
-A typical new-home section follows this pattern:
-
-1. A component in `components/new-home/` mounts in the browser.
-2. It requests a local endpoint such as `/api/main-hero`.
-3. The route in `app/api/main-hero/route.ts` requests Strapi server-side.
-4. The route returns JSON to the component.
-5. The component maps the response into its UI state.
-6. Loading and fallback states are rendered if the request is slow or unavailable.
-
-This proxy design prevents browser CORS and mixed-content problems and keeps the CMS request boundary inside the Next.js application.
-
-## Active routes
-
-### Public pages
-
-| Route | File | Purpose |
-| --- | --- | --- |
-| `/` | `app/page.tsx` | Primary homepage; renders new-home |
-| `/new-home` | `app/new-home/page.tsx` | Explicit new-home route |
-| `/SchoolsOS` | `app/SchoolsOS/page.tsx` | SchoolsOS/ERP product page |
-| `/robotics-ai-stem` | `app/robotics-ai-stem/page.tsx` | Robotics and STEM program |
-| `/about-us` | `app/about-us/page.tsx` | Company and organization information |
-| `/our-leaders` | `app/our-leaders/page.tsx` | Leadership information |
-| `/contact` | `app/contact/page.tsx` | Contact form, map, and support information |
-| `/resources` | `app/resources/page.tsx` | Resources/game page |
-| `/privacy-policy` | `app/privacy-policy/page.tsx` | Privacy policy |
-| `/terms-and-conditions` | `app/terms-and-conditions/page.tsx` | Terms and conditions |
-| `/delete-account` | `app/delete-account/page.tsx` | Account deletion instructions |
-
-### Metadata routes
-
-- `/robots.txt` is generated by `app/robots.ts`.
-- `/sitemap.xml` is generated by `app/sitemap.ts`.
-
-The sitemap contains public marketing, product, contact, resource, and legal pages. Internal API routes are excluded from crawling.
-
-The old `/home` and `/old-home` routes are no longer part of the application. The root route uses the new-home implementation, while the backup robotics route remains separately available and is excluded from crawling.
-
-## Folder and file structure
-
-```
-.
-├── app/
-│   ├── layout.tsx                 # Global HTML shell and shared providers
-│   ├── page.tsx                   # Root route; renders new-home
-│   ├── globals.css                # Global Tailwind/CSS styles
-│   ├── robots.ts                  # robots.txt metadata route
-│   ├── sitemap.ts                 # sitemap.xml metadata route
-│   ├── new-home/
-│   │   ├── page.tsx               # Explicit /new-home route
-│   │   └── components/
-│   │       └── home-content.tsx   # New homepage composition
-│   ├── SchoolsOS/
-│   │   └── page.tsx               # ERP/SchoolsOS route
-│   ├── robotics-ai-stem/
-│   │   └── page.tsx               # Robotics/STEM route
-│   ├── backup-robotics-ai-stem/   # Backup route; not indexed
-│   ├── about-us/
-│   ├── our-leaders/
-│   ├── contact/
-│   ├── resources/
-│   ├── privacy-policy/
-│   ├── terms-and-conditions/
-│   ├── delete-account/
-│   └── api/
-│       └── <content-endpoint>/
-│           └── route.ts            # Server-side Strapi proxy route
-│
-├── components/
-│   ├── new-home/                  # Active homepage sections
-│   ├── erp/                       # SchoolsOS/ERP sections
-│   ├── tech-lab-setup/            # Robotics/STEM sections
-│   ├── contact/                   # Contact page sections
-│   ├── ui/                        # Reusable Radix/shadcn-style primitives
-│   ├── ScrollToTop/               # Scroll-to-top interaction
-│   ├── navbar.tsx                 # Shared navigation
-│   ├── global-preloader.tsx       # Global loading/preloader wrapper
-│   ├── footer.tsx                 # Legacy footer kept only if referenced
-│   ├── theme-provider.tsx         # Theme provider utility
-│   └── testimonials.tsx           # Shared/legacy testimonial component
-│
-├── hooks/
-│   ├── use-mobile.ts              # Mobile breakpoint hook
-│   └── use-toast.ts               # Toast state hook
-│
-├── lib/
-│   ├── strapi.ts                  # Strapi URL, headers, fetch, media helpers
-│   └── utils.ts                   # cn() and HTTPS image proxy helper
-│
-├── public/
-│   ├── images/                    # Local image and SVG assets
-│   ├── animations/                # Local animation JSON files
-│   ├── flappy-game/               # Resource page game assets
-│   ├── metaimages/                # Social/share metadata images
-│   └── favicon.ico                # Static fallback favicon
-│
-├── scripts/
-│   ├── migrate-strapi.js          # Strapi export/import script
-│   ├── README.md                  # Migration script notes
-│   └── strapi-export/             # Generated migration output
-│
-├── styles/
-│   └── globals.css                # Additional legacy style entry
-│
-├── next.config.mjs                # Next.js image and framework configuration
-├── eslint.config.mjs              # ESLint flat configuration
-├── tsconfig.json                  # TypeScript configuration
-├── postcss.config.mjs             # PostCSS/Tailwind integration
-├── components.json                # UI component generator configuration
-├── env.example                    # Environment variable template
-├── Jenkinsfile                    # CI/CD deployment pipeline
-└── package.json                   # Scripts and dependencies
-```
-
-## Homepage flow
-
-The active homepage is composed in `app/new-home/components/home-content.tsx`:
-
-1. `MainHero`
-   - Loads hero/video content from `/api/main-hero`.
-2. `WhyGoForUsSection`
-   - Loads content from `/api/why-go-for-us`.
-3. `SolutionsForSchoolsSection`
-   - Loads solution tabs and media from `/api/solutions-for-schools`.
-4. `ErpWorksSection`
-   - Dynamically loaded; uses `/api/sfs-erp-works-for-everyone`.
-5. `LabDesignedSection`
-   - Dynamically loaded; uses `/api/labs-designed-for-the-future`.
-6. `VouchingSection`
-   - Dynamically loaded; uses `/api/vouching-for-us`.
-7. `TeamShowcaseSection`
-   - Dynamically loaded; uses `/api/here-for-you`.
-8. `ErpGetDemoSection`
-   - Dynamically loaded; loads contact form configuration from Strapi.
-9. `Footer`
-   - Dynamically loaded; uses `/api/footer`.
-
-The following are intentionally not part of the current new-home flow:
-
-- The old offerings components
-- The old hero-section components
-- The ladder-climber components
-- The old `/home` and `/old-home` page compositions
-
-## Strapi and API integration
-
-### Central Strapi utilities
-
-Use `lib/strapi.ts` for server-side Strapi operations:
-
-- `STRAPI_CONFIG` — base URL and optional token
-- `getStrapiUrl(endpoint)` — joins the configured base URL and endpoint
-- `getStrapiHeaders()` — adds JSON and optional bearer headers
-- `fetchStrapi(endpoint)` — fetches JSON and handles failed responses
-- `getStrapiMediaUrl(path)` — converts relative media paths to absolute URLs
-
-### API route responsibilities
-
-API routes under `app/api/` provide a same-origin boundary for browser requests.
-
-| Endpoint group | Used for |
-| --- | --- |
-| `main-hero` | Homepage hero/video |
-| `why-go-for-us`, `whysfs` | Why-school content |
-| `solutions-for-schools` | Solution tabs and media |
-| `sfs-erp-works-for-everyone` | ERP workflow cards |
-| `labs-designed-for-the-future` | Lab/program content |
-| `vouching-for-us`, `testimonials` | Testimonials and proof |
-| `here-for-you` | Team/showcase content |
-| `footer`, `logo`, `navbar`, `fav-icons` | Shared branding and navigation |
-| `image-proxy` | HTTPS-safe image proxy |
-| `erp-*`, `traditional-erp-vs-school`, `upgrade-sfs-erp-section` | ERP page content |
-| `robotics-ai-stem-*` | Robotics page content |
-| `contact`-related routes | Contact and demo form content |
-
-When adding a new CMS-backed section:
-
-1. Confirm the Strapi content type and populate query.
-2. Add or update a route under `app/api/<name>/route.ts`.
-3. Read Strapi only from the route or server-side utility.
-4. Call the same-origin route from client components.
-5. Add loading, empty, and error states.
-6. Test the route in both local HTTP and HTTPS/ngrok environments.
-
-## Environment variables
-
-The template is in `env.example`. Use `.env.local` locally.
-
-| Variable | Required for | Description |
-| --- | --- | --- |
-| `NEXT_PUBLIC_STRAPI_BASE_URL` | Frontend/CMS | Base Strapi URL |
-| `NEW_STRAPI_URL` | Migration import | Destination Strapi URL |
-| `NEW_STRAPI_API_TOKEN` | Authenticated CMS/migration | Strapi bearer token |
-| `OLD_STRAPI_URL` | Migration documentation/workflow | Source Strapi URL |
-| `VERCEL` | Optional | Enables Vercel Analytics when set to `1` |
-
-Important:
-
-- Do not commit `.env.local`, API tokens, or credentials.
-- `NEXT_PUBLIC_*` variables can be exposed to the browser; never put secrets in them.
-- Keep the Strapi base URL consistent between local, staging, and production.
-- Restart `npm run dev` after changing environment variables.
-
-## Images and mixed-content handling
-
-Strapi may return image URLs using HTTP while the website is served over HTTPS. Browsers block these requests as mixed content.
-
-`lib/utils.ts` contains `ensureHttpsImageUrl()`, which:
-
-- Detects whether the current browser page uses HTTPS.
-- Leaves HTTPS URLs unchanged.
-- Converts relative media paths into absolute Strapi URLs.
-- Uses `/api/image-proxy?url=...` for HTTP image URLs on HTTPS pages.
-- Avoids proxying videos because video streaming requires range-request behavior.
-
-Use the helper when a client component receives a CMS image URL:
-
-```tsx
-const imageUrl = ensureHttpsImageUrl(mediaUrl)
-```
-
-`next.config.mjs` also lists approved remote image hosts for Next Image. If a new CMS host is introduced, add its exact hostname and upload path there.
-
-## Ngrok and HTTPS development
-
-### Why ngrok can fail
-
-When ngrok serves the local site over HTTPS:
-
-- Direct browser requests to an HTTP Strapi URL become mixed-content requests.
-- Direct browser requests can fail because Strapi may not allow the ngrok origin through CORS.
-- HTTP images can be blocked even when API requests succeed.
-
-### Recommended flow
-
-Use the Next.js proxy routes:
-
-```
-Browser / ngrok HTTPS
-        |
-        v
-Next.js /api/*
-        |
-        v
-Strapi server
-```
-
-Run:
-
-```bash
-npm run dev
-ngrok http 3000
-```
-
-Open the HTTPS ngrok URL and check the browser console.
-
-### If content still fails
-
-1. Confirm `NEXT_PUBLIC_STRAPI_BASE_URL` points to the correct Strapi server.
-2. Restart the development server.
-3. Check the failing `/api/*` request in the browser Network tab.
-4. Check the Next.js terminal logs.
-5. Check whether the Strapi content type is published.
-6. Check that images use `ensureHttpsImageUrl()`.
-7. Confirm the image host is listed in `next.config.mjs`.
-8. Verify that the Strapi server is reachable from the server environment.
-
-The detailed historical notes are also available in:
-
-
-## Forms and external integrations
-
-### Demo/contact forms
-
-The demo sections load field configuration from Strapi. The page normally:
-
-1. Requests form metadata from a local API route or Strapi endpoint.
-2. Builds the fields from the CMS response.
-3. Validates user input.
-4. Submits the form payload to the configured backend.
-5. Displays success or error feedback.
-
-When changing a form, test:
-
-- Empty required fields
-- Invalid email
-- Long text input
-- API failure
-- Successful submission
-- Mobile layout
-- HTTPS/ngrok behavior
-
-### Analytics
-
-The global layout loads Google Analytics through `next/script`. Vercel Analytics is rendered only when `VERCEL=1`.
-
-### External resource game
-
-The resources page embeds the external game URL in an iframe. Changes to the external game are outside this repository and should be tested separately.
-
-## Styling and UI components
-
-- Tailwind CSS is used throughout the application.
-- `app/globals.css` contains the primary global styles.
-- `components/ui/` contains reusable UI primitives based on Radix and shadcn-style patterns.
-- `lib/utils.ts` exposes `cn()` for merging Tailwind class names.
-- Framer Motion is used for animation and transitions.
-- Lucide and React Icons are used for icons.
-
-Avoid changing global styles to solve a local component problem. Prefer local component classes first.
-
-## Quality checks
-
-The repository uses:
-
-- ESLint 9 with Next.js Core Web Vitals rules
-- TypeScript strict mode
-- Next.js production compilation
-
-Run:
-
-```bash
-npm run lint
-npm run typecheck
-npm run build
-```
-
-Current policy:
-
-- ESLint errors must be fixed before delivery.
-- Existing image optimization and hook dependency diagnostics are warnings and should be handled during focused performance/refactor work.
-- React effect/purity diagnostics are warnings because changing those patterns can affect existing UI behavior.
-- TypeScript build errors must not be suppressed.
-
-
-## Deployment
-
-Deployment is defined in `Jenkinsfile`.
-
-The pipeline broadly:
-
-1. Checks out the configured deployment branch.
-2. Connects to the deployment server through Jenkins credentials.
-3. Installs Node dependencies.
-4. Runs `npm run build`.
-5. Starts or restarts the PM2 application.
-6. Saves the PM2 process state.
-7. Verifies the running PM2 process.
-
-Production deployment prerequisites:
-
-- Jenkins credentials are configured.
-- The deployment server has Node.js and PM2.
-- The server has the correct `.env.local` or environment variables.
-- The Strapi server is reachable from the deployment server.
-- The Git branch configured in Jenkins contains the intended release.
-- The build passes locally before triggering deployment.
-
-Do not put credentials in source files or commit Jenkins secrets.
-
-## Strapi migration
-
-Migration scripts are in `scripts/migrate-strapi.js`.
-
-Configure the source and destination:
-
+Open `.env.local` and verify the values:
 ```env
-OLD_STRAPI_URL=https://old-strapi.example.com
-NEW_STRAPI_URL=https://new-strapi.example.com
-NEW_STRAPI_API_TOKEN=your-token
+NEXT_PUBLIC_STRAPI_BASE_URL=https://strapi.schoolforschools.ai
+NEW_STRAPI_URL=https://strapi.schoolforschools.ai
+NEW_STRAPI_API_TOKEN=your-token-if-needed
 ```
 
-Commands:
-
+### Step 3: Run the Development Server
 ```bash
-npm run migrate:export
-npm run migrate:import
-npm run migrate
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser to view the application with hot reloading.
+
+### Step 4: Validate Types & Build for Production
+To ensure zero TypeScript errors:
+```bash
+npm run type-check
 ```
 
-Important migration notes:
-
-- Test on staging first.
-- Confirm the destination content types exist.
-- Media files are not automatically migrated by the current script.
-- Relations and media references may need manual correction.
-- Never run an import against production without a backup and approval.
-- Review generated files under `scripts/strapi-export/` before importing.
-
-More detailed migration instructions are in:
-
-- `scripts/README.md`
-
-## Troubleshooting
-
-### The page is blank
-
-1. Check the browser console.
-2. Check the Next.js terminal output.
-3. Check the failing API request.
-4. Confirm CMS data exists and is published.
-5. Confirm the component has a loading and empty state.
-6. Run `npm run typecheck`.
-
-### API request returns 404
-
-- Confirm the local route exists under `app/api/`.
-- Confirm the Strapi content type name.
-- Confirm the populate query.
-- Confirm the configured Strapi base URL.
-- Check whether the content type was renamed in Strapi.
-
-### Images do not load
-
-- Check the returned media URL.
-- Check whether the page is HTTP or HTTPS.
-- Use `ensureHttpsImageUrl()` for client-rendered CMS images.
-- Add the host to `next.config.mjs` if using `next/image`.
-- Check the `/api/image-proxy` response.
-
-### TypeScript fails after changing routes
-
-1. Stop the development server.
-2. Remove only generated `.next/` output if it contains stale route types.
-3. Run `npm run typecheck`.
-4. Run `npm run build`.
-
-The `.next/` directory is generated and ignored by Git.
-
-### Lint fails
-
-- Fix errors first.
-- Treat warnings as follow-up work unless they affect the changed component.
-- Do not disable a rule globally to hide a real bug.
-- If a rule is intentionally relaxed, document the reason in `eslint.config.mjs`.
-
-### Strapi migration fails
-
-- Check the source and destination URLs.
-- Check token permissions.
-- Verify the destination content types.
-- Check the migration terminal output.
-- Confirm that the API is reachable from the machine running the script.
-
-## Development conventions
-
-### Naming
-
-The current codebase contains historical naming variations. For new code, prefer:
-
-- Route folders: lowercase kebab-case
-- React components: descriptive kebab-case filenames with PascalCase exports
-- Hooks: `use-*.ts`
-- Utilities: descriptive kebab-case filenames
-- API route folders: lowercase kebab-case
-- Constants: `UPPER_SNAKE_CASE` when genuinely constant
-
-Do not rename existing files only for style without checking all imports and testing the affected routes.
-
-### Component responsibilities
-
-- Keep route composition in `app/**/page.tsx`.
-- Keep reusable UI in `components/`.
-- Keep CMS request logic in API routes or `lib/strapi.ts`.
-- Keep formatting and URL helpers in `lib/utils.ts`.
-- Keep browser-only behavior in client components.
-- Keep large below-the-fold sections dynamically imported when appropriate.
-
-### CMS data safety
-
-CMS responses are external input. Components should:
-
-- Handle missing data.
-- Avoid assuming arrays are always populated.
-- Provide loading and error states.
-- Avoid rendering untrusted HTML unless the source and sanitization strategy are understood.
-- Avoid exposing API tokens in client bundles.
-
-### Before opening a pull request
-
+To create an optimized production build using Turbopack:
 ```bash
-npm run lint
-npm run typecheck
 npm run build
-git status --short
+npm run start
 ```
 
-Also manually test the changed route at desktop and mobile widths.
+---
 
-## Known follow-up work
+## ⚙️ Environment Configuration Reference
 
-The following items are intentionally documented but not part of the current maintenance scope:
+| Variable Name | Required? | Default / Example Value | Description |
+| :--- | :---: | :--- | :--- |
+| `NEXT_PUBLIC_STRAPI_BASE_URL` | **Yes** | `https://strapi.schoolforschools.ai` | Primary base URL for Strapi CMS API and media assets. |
+| `NEW_STRAPI_URL` | **Yes** | `https://strapi.schoolforschools.ai` | Target URL used by migration scripts and fallback API handlers. |
+| `NEW_STRAPI_API_TOKEN` | Optional | `Bearer string...` | Strapi API Token with permissions to query draft and published data. |
+| `OLD_STRAPI_URL` | Optional | `https://career.tech4bizsolutions.com` | Source Strapi server used only when running migration scripts. |
+| `VERCEL` | Optional | `1` or `0` | Flag to enable `@vercel/analytics` when hosted on Vercel infrastructure. |
 
-- Review dependency security advisories with controlled upgrades.
-- Reduce the remaining ESLint warnings.
-- Replace eligible raw `<img>` tags with `next/image`.
-- Centralize remaining hardcoded Strapi URLs.
-- Review old documentation that references removed legacy components.
-- Review large or duplicate public assets.
-- Remove unused data exports only after confirming they are not needed for migration, design, or future development.
-- Consider removing or redirecting the backup robotics route after confirming the client no longer needs it.
+---
 
-## Historical documentation
+## 📏 Naming Conventions & Coding Standards
 
-The following files contain useful background but may describe earlier implementations:
+To ensure maximum maintainability, future developers must adhere to the following standards:
 
-- `DESIGN_PRINCIPLES.md` — design system and visual principles — detailed Strapi migration guide — HTTP image and HTTPS proxy behavior — ngrok/CORS/mixed-content troubleshooting — earlier performance audit and recommendations
-- `scripts/README.md` — migration script-specific notes
+### 1. File & Directory Naming
+- **Routes & Pages**: Kebab-case directory names inside `app/` (e.g., `app/about-us/page.tsx`, `app/robotics-ai-stem/page.tsx`).
+- **Components**: Kebab-case for component filenames (e.g., `erp-features-section.tsx`, `contact-form.tsx`, `navbar.tsx`).
+- **Barrel Exports**: Use `index.ts` files inside feature folders (`components/contact/index.ts`, `components/tech-lab-setup/index.ts`, `hooks/index.ts`) for clean external imports.
+- **Custom Hooks**: Prefixed with `use-` in kebab-case (e.g., `hooks/use-scroll-to-top.ts`, `hooks/use-mobile.ts`).
+- **Types**: Shared types live in `types/index.ts` or `types/*.d.ts`.
 
-When historical documentation conflicts with the current source code, the current source code and this README are authoritative.
+### 2. React Components
+- Use **PascalCase** for React component functions (`export default function ErpFeaturesSection()`).
+- Mark Client Components explicitly with `"use client"` at the very top line when using state, effects, or browser events.
+- Keep components focused and modular: extract repetitive UI cards into separate helper components.
 
+### 3. Styling Standards
+- Use **Tailwind CSS v4** utility classes.
+- Brand colors:
+  - Primary Orange: `#F48120` (highlights, CTAs, interactive badges)
+  - Secondary / Text Dark: `#333333` / `#353535`
+  - Subtle Backgrounds: `#FAFAF9` / `#FFFDF9`
+- Combine conditional classes using `cn()` from `@/lib/utils`.
+
+---
+
+## 🛠️ How to Extend the Codebase (Developer Guides)
+
+### A. Adding a New Section to the Landing Page
+
+1. Create the component inside `components/new-home/your-new-section.tsx`:
+   ```tsx
+   "use client"
+
+   export default function YourNewSection() {
+     return (
+       <section className="w-full py-16 px-4 bg-white">
+         <div className="max-w-7xl mx-auto">
+           <h2 className="text-3xl font-bold text-[#333333]">Section Title</h2>
+         </div>
+       </section>
+     )
+   }
+   ```
+2. Import it into `app/new-home/components/home-content.tsx` using `next/dynamic` for lazy loading:
+   ```tsx
+   const YourNewSection = dynamic(() => import("@/components/new-home/your-new-section"))
+   ```
+3. Add `<YourNewSection />` into the JSX hierarchy in `HomeContent()`.
+
+### B. Adding a New Strapi-Backed API Route
+
+1. Create the route folder: `app/api/your-feature/route.ts`:
+   ```ts
+   import { NextResponse } from 'next/server'
+   import { fetchStrapi } from '@/lib/strapi'
+
+   export async function GET() {
+     try {
+       const json = await fetchStrapi('/api/your-endpoint?populate=*', {
+         next: { revalidate: 300 }, // Cache for 5 minutes
+       })
+       return NextResponse.json(json?.data ?? {})
+     } catch (error) {
+       console.warn('Failed to fetch your-feature data:', error)
+       return NextResponse.json({ error: 'Failed to fetch data' }, { status: 500 })
+     }
+   }
+   ```
+2. Consume it in your client component with `fetch('/api/your-feature')`.
+
+---
+
+## 🚢 CI/CD & Deployment
+
+### Automated Deployment via Jenkins (`Jenkinsfile`)
+
+The repository includes a production-ready declarative `Jenkinsfile` for automated builds and deployment to the production server (`160.187.167.213`):
+
+1. **Host Verification**: Fixes SSH host keys automatically.
+2. **Git Sync**: Pulls the deployment branch (`deployment/dev`).
+3. **Dependency Installation**: Runs `npm install` cleanly.
+4. **Next.js Production Compilation**: Runs `npm run build` with Turbopack.
+5. **Process Management**: Restarts the PM2 service under the name `sfs-ui`.
+6. **Health Verification**: Performs an automated HTTP health check (`curl http://localhost:3000`).
+7. **Email Notifications**: Dispatches build success/failure summaries with Git commit metadata.
+
+### Deployment on Vercel
+This project is fully compatible with Vercel:
+1. Connect the Git repository to Vercel.
+2. Ensure framework preset is **Next.js**.
+3. Add the environment variables from `.env.example` in the Vercel Project Settings.
+4. Deploy!
+
+---
+
+## ❓ Troubleshooting & Frequently Asked Questions
+
+### 1. `Offering heading API status 404` or CMS Endpoint Not Found
+**Issue**: Strapi CMS has not yet created or published the specified content type.  
+**Resolution**: The frontend includes graceful fallbacks in `components/our-offerings.tsx` and `lib/strapi.ts`. Instead of crashing the build, it logs a clean warning and displays default UI. Once published in the Strapi Admin Panel, the content will automatically populate upon next revalidation.
+
+### 2. Mixed Content Warnings on Images (HTTP vs HTTPS)
+**Issue**: Browser blocks HTTP images when the site is viewed over HTTPS.  
+**Resolution**: Always wrap Strapi image URLs with `ensureHttpsImageUrl(url)` from `@/lib/utils`. This routes the image through the server-side Next.js `/api/image-proxy` endpoint.
+
+### 3. Turbopack Root Warning
+**Issue**: Next.js detects an external lockfile higher up in parent directories.  
+**Resolution**: Fixed in `next.config.mjs` via `turbopack: { root: __dirname }`.
+
+### 4. Clearing Cached Next.js Data Locally
+If CMS updates do not appear immediately in local development:
+```bash
+rm -rf .next
+npm run dev
+```
+
+---
+
+## 📄 License & Maintainers
+
+- **Owner**: School For Schools (SFS) / Tech4Biz Solutions Pvt Ltd
+- **Frontend Lead**: Tech4Biz Engineering Team
+- **Internal Wiki & Docs**: `DESIGN_PRINCIPLES.md`, `PERFORMANCE_ANALYSIS.md`, `MIGRATION_GUIDE.md`
+
+*Built with excellence for modern education.*
