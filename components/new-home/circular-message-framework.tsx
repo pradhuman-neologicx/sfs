@@ -191,6 +191,17 @@ export default function CircularMessageFramework({ onTabChange, activeTab = "cir
                 </div>
               </div>
 
+              {/* Center Circular & Messaging Overview Image */}
+              <div className="w-full mt-space-md flex justify-center">
+                <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
+                  <img 
+                    src="/Schoolos Section/Circular & Messaging/overview.png" 
+                    alt="SchoolsOS School Circular & Messaging Overview" 
+                    className="w-full h-auto object-contain rounded-xl"
+                  />
+                </div>
+              </div>
+
             </div>
           </section>
 

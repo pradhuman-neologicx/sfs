@@ -262,6 +262,17 @@ export default function ComprehensiveFramework({ onTabChange, activeTab = "dashb
                   <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary mt-auto font-bold">Events & Holidays</span>
                 </div>
               </div>
+
+              {/* Center Dashboard Overview Image */}
+              <div className="w-full mt-space-md flex justify-center">
+                <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
+                  <img 
+                    src="/Schoolos Section/dashboard-overview.png" 
+                    alt="SchoolsOS School ERP Dashboard Overview" 
+                    className="w-full h-auto object-contain rounded-xl"
+                  />
+                </div>
+              </div>
             </div>
           </section>
 

@@ -189,6 +189,17 @@ export default function CourseProgressFramework({ onTabChange, activeTab = "cour
                 </div>
               </div>
 
+              {/* Center Course Progress Overview Image */}
+              <div className="w-full mt-space-md flex justify-center">
+                <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
+                  <img 
+                    src="/Schoolos Section/Course Progress/overview.png" 
+                    alt="SchoolsOS Course Progress Tracking Software Overview" 
+                    className="w-full h-auto object-contain rounded-xl"
+                  />
+                </div>
+              </div>
+
             </div>
           </section>
 
