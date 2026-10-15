@@ -8,6 +8,9 @@ import CourseProgressFramework from "@/components/new-home/course-progress-frame
 import CircularMessageFramework from "@/components/new-home/circular-message-framework";
 import SchoolPollFramework from "@/components/new-home/school-poll-framework";
 import TeacherDiaryFramework from "@/components/new-home/teacher-diary-framework";
+import MarksEntryFramework from "@/components/new-home/marks-entry-framework";
+import DigitalReportCardsFramework from "@/components/new-home/digital-report-cards-framework";
+import EventsHolidaysFramework from "@/components/new-home/events-holidays-framework";
 
 function FrameworkContent() {
   const searchParams = useSearchParams();
@@ -29,6 +32,12 @@ function FrameworkContent() {
         setActiveTab("school-polls");
       } else if (lower.includes("diary") || lower.includes("teacher-diary")) {
         setActiveTab("teacher-diary");
+      } else if (lower.includes("mark")) {
+        setActiveTab("marks-entry-on-the-go");
+      } else if (lower.includes("report") || lower.includes("card")) {
+        setActiveTab("digital-report-cards");
+      } else if (lower.includes("event") || lower.includes("holiday")) {
+        setActiveTab("events-holidays");
       } else {
         setActiveTab("dashboard");
       }
@@ -58,6 +67,18 @@ function FrameworkContent() {
 
   if (activeTab === "teacher-diary") {
     return <TeacherDiaryFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  }
+
+  if (activeTab === "marks-entry-on-the-go" || activeTab === "marks-entry") {
+    return <MarksEntryFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  }
+
+  if (activeTab === "digital-report-cards" || activeTab === "report-cards") {
+    return <DigitalReportCardsFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  }
+
+  if (activeTab === "events-holidays" || activeTab === "events" || activeTab === "holidays") {
+    return <EventsHolidaysFramework activeTab={activeTab} onTabChange={handleTabChange} />;
   }
 
   return <ComprehensiveFramework activeTab={activeTab} onTabChange={handleTabChange} />;

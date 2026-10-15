@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react"
 import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 import Link from "next/link"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { ArrowRight } from "lucide-react"
 
 interface SidebarItem {
   id: string
@@ -1116,7 +1117,7 @@ export default function ErpPlatformInActionSection() {
           </div>
 
           {/* Right Side: Device Mockup - Top on mobile, Right on desktop */}
-          <div className="flex-1 w-full order-1 lg:order-2 flex flex-col justify-center items-center gap-8 lg:gap-12">
+          <div className="flex-1 w-full order-1 lg:order-2 flex flex-col justify-center items-center gap-4 sm:gap-6">
             <DeviceMockupComponent
               device={devices[sidebarItems.findIndex(item => item.id === activeItem)]}
               index={sidebarItems.findIndex(item => item.id === activeItem)}
@@ -1131,23 +1132,48 @@ export default function ErpPlatformInActionSection() {
             <div className="flex justify-center w-full">
               {(() => {
                 const activeSidebarItem = sidebarItems.find(item => item.id === activeItem);
-                const currentLabel = activeSidebarItem?.label?.toLowerCase() || "";
-                let targetSection = "dashboard";
-                if (currentLabel.includes("attendance")) {
+                const currentLabel = activeSidebarItem?.label?.toLowerCase().trim() || "";
+
+                // Only render the Learn More button for the top 6 approved framework screens.
+                // For all other sections (Self Attendance Overview, Leave Management, Student Management,
+                // Timetable, Transport Bus Attendance, Profile and Settings, Marks Entry, Report Cards, Events, etc.),
+                // the button is commented out / disabled.
+                let targetSection: string | null = null;
+
+                if (currentLabel === "dashboard") {
+                  targetSection = "dashboard";
+                } else if (
+                  currentLabel.includes("student attendance") ||
+                  (currentLabel.includes("attendance") && !currentLabel.includes("self") && !currentLabel.includes("bus") && !currentLabel.includes("transport"))
+                ) {
                   targetSection = "student-attendance";
                 } else if (currentLabel.includes("progress") || currentLabel.includes("course")) {
                   targetSection = "course-progress";
                 } else if (currentLabel.includes("circular") || currentLabel.includes("message") || currentLabel.includes("messaging")) {
                   targetSection = "circular-messages";
-                } else if (currentLabel.includes("poll") || currentLabel.includes("polls")) {
+                } else if (currentLabel.includes("poll")) {
                   targetSection = "school-polls";
-                } else if (currentLabel.includes("diary") || currentLabel.includes("teacher-diary")) {
+                } else if (currentLabel.includes("diary")) {
                   targetSection = "teacher-diary";
+                /*
+                // Temporarily commented out - not pushing to live yet:
+                } else if (currentLabel.includes("mark")) {
+                  targetSection = "marks-entry-on-the-go";
+                } else if (currentLabel.includes("report") || currentLabel.includes("card")) {
+                  targetSection = "digital-report-cards";
+                } else if (currentLabel.includes("event") || currentLabel.includes("holiday")) {
+                  targetSection = "events-holidays";
+                */
+                }
+
+                if (!targetSection) {
+                  return null;
                 }
                 return (
                   <Link href={`/framework?section=${targetSection}`}>
-                    <button className="px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-[#F48120] text-white font-semibold shadow-md hover:bg-[#d97018] transition-transform hover:scale-105 active:scale-95 text-sm sm:text-base lg:text-lg">
-                      Explore Comprehensive Framework
+                    <button className="group inline-flex items-center gap-1.5 px-5 py-2 sm:py-2.5 rounded-full bg-[#F48120] text-white font-medium text-xs sm:text-sm shadow-sm hover:shadow hover:bg-[#d97018] transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer">
+                      <span>Learn More</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                     </button>
                   </Link>
                 );
