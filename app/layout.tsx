@@ -77,6 +77,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href={STRAPI_CONFIG.baseUrl} />
         {/* Preconnect to Google Tag Manager origin for faster script load */}
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+        {/* Preconnect to Meta Pixel origin for faster script load */}
+        <link rel="dns-prefetch" href="https://connect.facebook.net" />
         {/* Preload logo and LCP-critical background image with highest priority */}
         <link rel="preload" href="/images/logo.png" as="image" fetchPriority="high" />
         <link rel="preload" href="/images/banner vector.svg" as="image" type="image/svg+xml" fetchPriority="high" />
@@ -91,6 +93,33 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             gtag('config', 'G-DYD3SQ8J5W');
           `}
         </Script>
+
+        {/* Meta Pixel Code */}
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {`
+            !function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '2588193741649765');
+            fbq('track', 'PageView');
+          `}
+        </Script>
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src="https://www.facebook.com/tr?id=2588193741649765&ev=PageView&noscript=1"
+            alt=""
+          />
+        </noscript>
+
         <GlobalPreloader>
           <Navbar />
           <ScrollToTop />

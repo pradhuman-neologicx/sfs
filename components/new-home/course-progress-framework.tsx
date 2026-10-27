@@ -1,90 +1,345 @@
 "use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { 
-  Home, 
-  ChevronRight, 
-  Calendar, 
-  BookOpen, 
-  Users, 
-  Smartphone, 
-  PieChart, 
-  ListOrdered, 
-  GraduationCap, 
-  CheckSquare,
-  ChevronDown,
-  Filter,
-  Percent,
-  FileText,
-  CheckCircle2,
-  ArrowRight
-} from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi";
+import { Home, ChevronRight, ChevronDown, ArrowRight } from "lucide-react";
 
 interface CourseProgressFrameworkProps {
   onTabChange?: (tab: string) => void;
   activeTab?: string;
+  initialData?: any;
 }
 
-export default function CourseProgressFramework({ onTabChange, activeTab = "course-progress" }: CourseProgressFrameworkProps) {
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+// Clean placeholder component for missing Strapi images
+interface ImagePlaceholderProps {
+  title?: string;
+  subtitle?: string;
+  aspectRatio?: string;
+  className?: string;
+}
 
-  const faqItems = [
-    {
-      question: "What is SchoolsOS Course Progress?",
-      answer: "SchoolsOS Course Progress is a feature that allows authorized users to view curriculum progress for a selected class, section, and subject.",
-      icon: BookOpen
-    },
-    {
-      question: "Can teachers view course progress class-wise?",
-      answer: "Yes. Teachers can select a specific class before loading the corresponding Course Progress view.",
-      icon: GraduationCap
-    },
-    {
-      question: "Can Course Progress be viewed section-wise?",
-      answer: "Yes. SchoolsOS allows users to select the required section along with the class and subject.",
-      icon: Users
-    },
-    {
-      question: "Can teachers track progress by subject?",
-      answer: "Yes. Teachers can choose the required subject and view its course progress for the selected class and section.",
-      icon: BookOpen
-    },
-    {
-      question: "Does SchoolsOS show course completion percentage?",
-      answer: "Yes. The Course Progress interface displays curriculum completion information in percentage form.",
-      icon: PieChart
-    },
-    {
-      question: "Can teachers view chapter-wise progress?",
-      answer: "Yes. SchoolsOS displays individual curriculum chapters with their respective completion percentages.",
-      icon: ListOrdered
-    },
-    {
-      question: "What chapter statuses are available in Course Progress?",
-      answer: "The SchoolsOS documentation describes chapter statuses as Complete, In Progress, or Pending.",
-      icon: CheckSquare
-    },
-    {
-      question: "Can teachers view Course Progress on mobile?",
-      answer: "Yes. The SchoolsOS mobile workflow includes Course Progress and allows teachers to select a class, section, and subject before viewing the progress information.",
-      icon: Smartphone
-    },
-    {
-      question: "Can teachers view progress for a specific class, section and subject together?",
-      answer: "Yes. SchoolsOS allows all three filters to be selected so users can access progress for the exact academic combination required.",
-      icon: Calendar
-    },
-    {
-      question: "What information is shown in the Course Progress view?",
-      answer: "The Course Progress view includes curriculum information, chapter or topic listings, completion percentages, and chapter progress status.",
-      icon: PieChart
+function ImagePlaceholder({
+  title = "Screenshot Placeholder",
+  subtitle = "Image not yet uploaded in Strapi",
+  aspectRatio = "aspect-[16/10]",
+  className = "",
+}: ImagePlaceholderProps) {
+  return (
+    <div
+      className={`w-full ${aspectRatio} min-h-[220px] rounded-2xl border-2 border-dashed border-primary/25 bg-surface-container-low/60 flex flex-col items-center justify-center p-6 sm:p-8 text-center transition-all ${className}`}
+    >
+      <span className="font-label-md text-label-md uppercase tracking-wider font-bold text-primary">
+        {title}
+      </span>
+      {subtitle && (
+        <p className="font-body-sm text-xs sm:text-sm text-on-surface-variant mt-1.5 max-w-sm">
+          {subtitle}
+        </p>
+      )}
+      <div className="mt-3 px-3 py-1 rounded-full bg-surface-container text-[11px] font-mono text-outline border border-surface-container-high/60">
+        Media will appear here when uploaded in Strapi
+      </div>
+    </div>
+  );
+}
+
+// Helper: Extract plain text recursively from Strapi blocks or strings
+function extractPlainText(content: any): string {
+  if (!content) return "";
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content.map(extractPlainText).filter(Boolean).join(" ");
+  }
+  if (typeof content === "object") {
+    if (content.text) return content.text;
+    if (content.children && Array.isArray(content.children)) {
+      return content.children.map(extractPlainText).join("");
     }
-  ];
+  }
+  return "";
+}
+
+// Helper: Extract array of strings from Strapi blocks
+function extractTextList(points: any): string[] {
+  if (!points) return [];
+  const items: string[] = [];
+  if (Array.isArray(points)) {
+    for (const p of points) {
+      let text = "";
+      if (typeof p === "string") {
+        text = p;
+      } else if (p && typeof p === "object") {
+        if (p.children && Array.isArray(p.children)) {
+          text = p.children.map((c: any) => c.text || "").join("");
+        } else if (p.text) {
+          text = p.text;
+        }
+      }
+      const subItems = text
+        .split("\n")
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+      items.push(...subItems);
+    }
+  } else if (typeof points === "string") {
+    const subItems = points
+      .split("\n")
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+    items.push(...subItems);
+  }
+  return items;
+}
+
+// Helper: Render Strapi Rich Text Blocks
+function renderRichText(blocks: any, pClassName?: string) {
+  if (!blocks) return null;
+  if (typeof blocks === "string") {
+    return <p className={pClassName || "leading-relaxed mb-3"}>{blocks}</p>;
+  }
+  if (!Array.isArray(blocks)) return null;
+
+  return blocks.map((block: any, bIdx: number) => {
+    if (block.type === "paragraph") {
+      const hasText = block.children?.some(
+        (c: any) => c.text && c.text.trim().length > 0
+      );
+      if (!hasText) return null;
+
+      return (
+        <p key={bIdx} className={pClassName || "leading-relaxed mb-3"}>
+          {block.children?.map((child: any, cIdx: number) => {
+            let cls = "";
+            if (child.bold) cls += " font-bold text-on-surface";
+            if (child.italic) cls += " italic";
+            if (child.underline) cls += " underline";
+            return (
+              <span key={cIdx} className={cls || undefined}>
+                {child.text}
+              </span>
+            );
+          })}
+        </p>
+      );
+    }
+    if (block.type === "list") {
+      const ListTag = block.format === "ordered" ? "ol" : "ul";
+      return (
+        <ListTag
+          key={bIdx}
+          className={`pl-5 mb-3 space-y-2 ${
+            block.format === "ordered" ? "list-decimal" : "list-disc"
+          }`}
+        >
+          {block.children?.map((item: any, iIdx: number) => {
+            const itemText = item.children
+              ?.map((c: any) => c.text || "")
+              .join("")
+              .trim();
+            const lower = itemText.toLowerCase();
+
+            let badgeStyle = "";
+            if (lower === "complete" || lower === "completed") {
+              badgeStyle =
+                "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+            } else if (lower === "in progress" || lower === "in-progress") {
+              badgeStyle =
+                "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#f48120]/15 text-[#d97018] border border-[#f48120]/30";
+            } else if (lower === "pending") {
+              badgeStyle =
+                "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700 border border-gray-300";
+            }
+
+            return (
+              <li key={iIdx} className="leading-relaxed">
+                {badgeStyle ? (
+                  <span className={badgeStyle}>{itemText}</span>
+                ) : (
+                  item.children?.map((child: any, cIdx: number) => (
+                    <span
+                      key={cIdx}
+                      className={`${
+                        child.bold ? "font-bold text-on-surface" : ""
+                      } ${child.italic ? "italic" : ""}`}
+                    >
+                      {child.text}
+                    </span>
+                  ))
+                )}
+              </li>
+            );
+          })}
+        </ListTag>
+      );
+    }
+    return null;
+  });
+}
+
+// Helper: Highlight keyword in orange
+function renderHeadingWithOrange(text: string, highlightWord?: string) {
+  if (!text) return null;
+  if (!highlightWord || !text.toLowerCase().includes(highlightWord.toLowerCase())) {
+    return text;
+  }
+  const regex = new RegExp(`(${highlightWord})`, "i");
+  const parts = text.split(regex);
+  return parts.map((part, index) =>
+    part.toLowerCase() === highlightWord.toLowerCase() ? (
+      <span key={index} className="text-[#f48120]">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
+
+// Helper: Parse FeatureCard component from Strapi KeyFeatureCard (No dummy icons)
+function parseFeatureCard(card: any, idx: number) {
+  const blocks = card.Card_Description || card.CardDescription || [];
+  let title = `Feature ${idx + 1}`;
+  let descBlocks = blocks;
+
+  if (Array.isArray(blocks) && blocks.length > 0) {
+    const firstBlock = blocks[0];
+    if (firstBlock?.type === "paragraph" && firstBlock.children) {
+      const extractedTitle = firstBlock.children
+        .map((c: any) => c.text || "")
+        .join("")
+        .trim();
+      if (extractedTitle) {
+        title = extractedTitle;
+        descBlocks = blocks.slice(1);
+      }
+    }
+  }
+
+  return { title, descBlocks };
+}
+
+export default function CourseProgressFramework({
+  onTabChange,
+  activeTab = "course-progress",
+  initialData,
+}: CourseProgressFrameworkProps) {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [data, setData] = useState<any>(initialData || null);
+  const [isLoading, setIsLoading] = useState<boolean>(!initialData);
+
+  // Client-side fetch fallback if initialData was not provided via SSR
+  useEffect(() => {
+    if (initialData) {
+      setData(initialData);
+      setIsLoading(false);
+      return;
+    }
+    let isMounted = true;
+    async function loadData() {
+      try {
+        const endpoint =
+          "/api/schools-o-sin-actionframeworksections?populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
+        const res = await fetchStrapi(endpoint);
+        if (isMounted && res?.data && res.data.length > 0) {
+          const found =
+            res.data.find(
+              (item: any) =>
+                item.Heading?.toLowerCase().includes("course progress") ||
+                item.CardOverview?.some((c: any) =>
+                  c.Heading?.toLowerCase().includes("course progress")
+                )
+            ) || null;
+          setData(found);
+        }
+      } catch (err) {
+        console.error("Failed to load course progress from Strapi:", err);
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    }
+    loadData();
+    return () => {
+      isMounted = false;
+    };
+  }, [initialData]);
+
+  if (isLoading || !data) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center">
+        <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-4"></div>
+        <p className="text-on-surface-variant font-medium text-sm">
+          Loading SchoolsOS Course Progress Framework...
+        </p>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 100% STRAPI-DRIVEN DATA EXTRACTION (NO DUMMY ICONS / ZERO UNNECESSARY STUFF)
+  // =========================================================================
+
+  // 1. Top Level & Hero (all from Strapi)
+  const pageHeading =
+    data.Heading?.trim() ||
+    data.CardOverview?.[0]?.Heading?.trim() ||
+    "Course Progress Tracking Software for Schools";
+  const pageDescription = data.Discription?.trim() || "";
+
+  const heroCard = data.CardOverview?.[0];
+  const heroExplaination = heroCard?.Explaination;
+  const heroOverviewHeading =
+    heroCard?.OverviewHading?.trim() ||
+    heroCard?.Heading?.trim() ||
+    pageHeading;
+  const heroOverviewImage = heroCard?.OverviewImage;
+
+  // 2. Additional CardOverview Items (all from Strapi CardOverview.slice(1))
+  const additionalOverviews = data.CardOverview?.slice(1) || [];
+
+  // 3. KeyFeatureCard (Repeatable component from Strapi)
+  const keyFeatureSections = data.KeyFeatureCard || [];
+
+  // 4. Backward/Forward compatibility: KeyFeaturesTabel
+  const rawKeyFeatures = data.KeyFeaturesTabel?.[0];
+  const keyFeaturesTableHeading = rawKeyFeatures?.KeyFeaturesHeading?.trim() || "";
+  const keyFeaturesTableDescription = rawKeyFeatures?.Discription?.trim() || "";
+  const featureCol0Points = extractTextList(rawKeyFeatures?.ColumnName?.[0]?.points);
+  const featureCol1Points = extractTextList(rawKeyFeatures?.ColumnName?.[1]?.points);
+  const tableFeatureItems: Array<{ title: string; desc: string }> = [];
+  const maxTableFeatures = Math.max(featureCol0Points.length, featureCol1Points.length);
+  for (let i = 0; i < maxTableFeatures; i++) {
+    if (featureCol0Points[i] || featureCol1Points[i]) {
+      tableFeatureItems.push({
+        title: featureCol0Points[i] || `Feature ${i + 1}`,
+        desc: featureCol1Points[i] || "",
+      });
+    }
+  }
+
+  // 5. StepsToResult (Workflow Walkthroughs from Strapi)
+  const stepsSections = data.StepsToResult || [];
+
+  // 6. Question Cards (Operational Workflows & Deep Dives from Strapi)
+  const questionCards = data.QuestionCard || [];
+
+  // 7. FAQ Section (all from Strapi)
+  const faqTitle = data.FAQTITLE?.trim() || "Frequently Asked Questions";
+  const faqItems = data.FrequentlyAskedQuestion || [];
+
+  // 8. CTA Section (all from Strapi)
+  const ctaSection = data.CTASection;
+  const ctaInfoBlocks = ctaSection?.CTAInformation || [];
+  const ctaButtons = ctaSection?.CTAButton || [];
+  const ctaTitle =
+    ctaInfoBlocks.length > 0 ? extractPlainText(ctaInfoBlocks[0]).trim() : "";
+  const ctaDescBlocks = ctaInfoBlocks.slice(1);
+  const ctaButtonName = ctaButtons[0]?.BTNName?.trim() || "Book a SchoolsOS Demo";
+  const ctaButtonRoute = ctaButtons[0]?.Route?.trim() || "/contact";
 
   return (
     <div className="bg-background font-body-md text-on-surface min-h-screen">
-      {/* SEO JSON-LD Schema */}
+      {/* Dynamic SEO JSON-LD Schema driven 100% by Strapi */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -93,15 +348,15 @@ export default function CourseProgressFramework({ onTabChange, activeTab = "cour
             "@graph": [
               {
                 "@type": "SoftwareApplication",
-                "name": "SchoolsOS Course Progress Tracking Software",
+                "name": pageHeading,
                 "operatingSystem": "Web-based, Android, iOS",
                 "applicationCategory": "EducationalApplication",
-                "description": "Track course progress by class, section and subject with SchoolsOS. View curriculum completion, chapter progress and syllabus status.",
+                "description": pageDescription,
                 "offers": {
                   "@type": "Offer",
                   "price": "0",
-                  "priceCurrency": "USD"
-                }
+                  "priceCurrency": "USD",
+                },
               },
               {
                 "@type": "BreadcrumbList",
@@ -110,568 +365,492 @@ export default function CourseProgressFramework({ onTabChange, activeTab = "cour
                     "@type": "ListItem",
                     "position": 1,
                     "name": "Home",
-                    "item": "https://yourwebsite.com/"
+                    "item": "https://schoolforschools.ai/",
                   },
                   {
                     "@type": "ListItem",
                     "position": 2,
                     "name": "SchoolsOS",
-                    "item": "https://yourwebsite.com/SchoolsOS"
+                    "item": "https://schoolforschools.ai/SchoolsOS",
                   },
                   {
                     "@type": "ListItem",
                     "position": 3,
-                    "name": "Course Progress",
-                    "item": "https://yourwebsite.com/framework?section=course-progress"
-                  }
-                ]
+                    "name": pageHeading,
+                    "item": "https://schoolforschools.ai/SchoolsOS/course-progress",
+                  },
+                ],
               },
               {
                 "@type": "FAQPage",
-                "mainEntity": faqItems.map(item => ({
+                "mainEntity": faqItems.map((item: any) => ({
                   "@type": "Question",
-                  "name": item.question,
+                  "name": item.Question?.trim(),
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": item.answer
-                  }
-                }))
-              }
-            ]
-          })
+                    "text": extractPlainText(item.Answer),
+                  },
+                })),
+              },
+            ],
+          }),
         }}
       />
 
       <main className="w-full pt-6 bg-background">
         <div className="flex flex-col w-full">
-
-
-
           {/* Top Breadcrumb & Hero Area */}
           <section className="relative w-full overflow-hidden bg-surface py-margin-md lg:py-margin-lg">
             <div className="absolute -top-32 right-0 w-[550px] h-[550px] bg-gradient-to-br from-primary-fixed/25 via-primary-container/10 to-transparent rounded-full blur-3xl pointer-events-none -z-0"></div>
-            
+
             <div className="max-w-7xl mx-auto px-margin relative z-10 flex flex-col gap-space-lg">
-              {/* Breadcrumb Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-space-sm">
-                <nav aria-label="Breadcrumb" className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
-                  <Link className="hover:text-primary transition-colors flex items-center gap-1" href="/">
-                    <Home className="w-4 h-4" />
-                    Home
-                  </Link>
-                  <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
-                  <Link className="hover:text-primary transition-colors" href="/SchoolsOS#schoolos-in-action">SchoolsOS</Link>
-                  <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
-                  <span className="text-primary font-bold">Feature: Course Progress</span>
-                </nav>
+              {/* Clean Breadcrumb Bar (No dummy badges) */}
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"
+              >
+                <Link
+                  className="hover:text-primary transition-colors flex items-center gap-1"
+                  href="/"
+                >
+                  <Home className="w-4 h-4" />
+                  Home
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
+                <Link
+                  className="hover:text-primary transition-colors"
+                  href="/SchoolsOS"
+                >
+                  SchoolsOS
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
+                <span className="text-primary font-bold">{pageHeading}</span>
+              </nav>
 
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest shadow-sm border border-surface-container">
-                  <span className="w-2 h-2 rounded-full bg-[#f48120] animate-pulse"></span>
-                  <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-extrabold">SchoolsOS Curriculum Intelligence • Progress Console</span>
+              {/* Hero Header & Value Proposition */}
+              <div className="flex flex-col gap-gutter-lg max-w-4xl">
+                <div className="flex flex-col gap-space-md">
+                  <h1 className="font-display-xl text-display-xl tracking-tight text-on-surface font-extrabold leading-tight">
+                    {renderHeadingWithOrange(pageHeading, "Progress")}
+                  </h1>
+
+                  {heroExplaination ? (
+                    <div className="flex flex-col gap-space-sm font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                      {renderRichText(heroExplaination)}
+                    </div>
+                  ) : pageDescription ? (
+                    <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                      {pageDescription}
+                    </p>
+                  ) : null}
                 </div>
               </div>
 
-              {/* Hero Header & Copy */}
-              <div className="flex flex-col gap-space-md max-w-4xl">
-                <h1 className="font-display-xl text-display-xl tracking-tight text-on-surface font-extrabold leading-tight">
-                  Course Progress Tracking Software <span className="text-[#f48120]">for</span> Schools
-                </h1>
-                <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                  Track course progress by class, section and subject with SchoolsOS. View curriculum completion, chapter progress and syllabus status.
-                </p>
-                <div className="flex flex-col gap-space-sm font-body-lg text-body-lg text-on-surface-variant leading-relaxed pt-space-xs">
-                  <p>
-                    Keeping track of curriculum progress across different classes, sections, and subjects can become difficult when information is spread across different records.
-                  </p>
-                  <p>
-                    SchoolsOS Course Progress provides teachers with a structured way to view course progress for a specific class, section, and subject. Teachers can select the required academic combination and review curriculum progress along with chapter-level completion percentages.
-                  </p>
-                </div>
-              </div>
-
-              {/* Center Course Progress Overview Image */}
+              {/* Center Overview Image or Clean Placeholder */}
               <div className="w-full mt-space-md flex justify-center">
                 <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
-                  <img 
-                    src="/Schoolos Section/Course Progress/overview.png" 
-                    alt="SchoolsOS Course Progress Tracking Software Overview" 
-                    className="w-full h-auto object-contain rounded-xl"
-                  />
-                </div>
-              </div>
-
-            </div>
-          </section>
-
-          {/* Module Overview Section */}
-          <section className="w-full py-margin-lg bg-surface-container-low" id="overview">
-            <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
-              <div className="flex flex-col gap-space-md max-w-4xl">
-                <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                  What is <span className="text-[#f48120]">SchoolsOS Course Progress</span>?
-                </h2>
-                <div className="space-y-space-sm font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                  <p>
-                    SchoolsOS Course Progress is a curriculum tracking feature that allows authorized users to view the progress of a particular subject for a selected class and section.
-                  </p>
-                  <p className="font-medium text-on-surface">
-                    Teachers can filter the course progress according to:
-                  </p>
-                  <ul className="space-y-1.5 pl-2">
-                    <li className="flex items-center gap-2 text-on-surface font-title-sm text-title-sm font-bold">
-                      <span className="w-2 h-2 rounded-full bg-[#f48120] shrink-0"></span>
-                      <span>Class</span>
-                    </li>
-                    <li className="flex items-center gap-2 text-on-surface font-title-sm text-title-sm font-bold">
-                      <span className="w-2 h-2 rounded-full bg-[#f48120] shrink-0"></span>
-                      <span>Section</span>
-                    </li>
-                    <li className="flex items-center gap-2 text-on-surface font-title-sm text-title-sm font-bold">
-                      <span className="w-2 h-2 rounded-full bg-[#f48120] shrink-0"></span>
-                      <span>Subject</span>
-                    </li>
-                  </ul>
-                  <p>
-                    After making the required selections, the system displays the corresponding curriculum progress. The SchoolsOS training material specifically states that users can view course progress for a specific subject, class, and section.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-          {/* Curriculum Architecture & Governance / Deep Dive Section */}
-          <section className="w-full py-16 md:py-24 bg-[#f8f6f2]" id="deep-dive">
-            <div className="max-w-7xl mx-auto px-6 md:px-12 flex flex-col gap-10">
-              
-
-              {/* 4 Simple Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
-                
-                {/* Card 1 */}
-                <div className="bg-white rounded-2xl p-7 md:p-8 border border-stone-200/80 shadow-sm flex flex-col gap-6 hover:shadow-md transition-all duration-300 h-full">
-                  <div className="flex justify-end items-center">
-                    <span className="px-3 py-1 bg-stone-100/80 text-stone-500 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider border border-stone-200/50">
-                      TIER 01
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    <h3 className="text-xl font-bold text-stone-900 tracking-tight leading-snug">
-                      Class, Section, and Subject
-                    </h3>
-                    <p className="text-stone-600 text-sm leading-relaxed">
-                      Filter the course progress according to class, section, and subject to access relevant curriculum information.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Card 2 */}
-                <div className="bg-white rounded-2xl p-7 md:p-8 border border-stone-200/80 shadow-sm flex flex-col gap-6 hover:shadow-md transition-all duration-300 h-full">
-                  <div className="flex justify-end items-center">
-                    <span className="px-3 py-1 bg-stone-100/80 text-stone-500 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider border border-stone-200/50">
-                      TIER 02
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    <h3 className="text-xl font-bold text-stone-900 tracking-tight leading-snug">
-                      Curriculum Completion Percentage
-                    </h3>
-                    <p className="text-stone-600 text-sm leading-relaxed">
-                      The Course Progress view displays completion information in percentage form to easily understand how much of the curriculum is completed.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Card 3 */}
-                <div className="bg-white rounded-2xl p-7 md:p-8 border border-stone-200/80 shadow-sm flex flex-col gap-6 hover:shadow-md transition-all duration-300 h-full">
-                  <div className="flex justify-end items-center">
-                    <span className="px-3 py-1 bg-stone-100/80 text-stone-500 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider border border-stone-200/50">
-                      TIER 03
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    <h3 className="text-xl font-bold text-stone-900 tracking-tight leading-snug">
-                      Chapter-Level Progress
-                    </h3>
-                    <p className="text-stone-600 text-sm leading-relaxed">
-                      SchoolsOS displays individual chapters along with their progress percentages to provide a detailed view of curriculum progress.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Card 4 */}
-                <div className="bg-white rounded-2xl p-7 md:p-8 border border-stone-200/80 shadow-sm flex flex-col gap-6 hover:shadow-md transition-all duration-300 h-full">
-                  <div className="flex justify-end items-center">
-                    <span className="px-3 py-1 bg-stone-100/80 text-stone-500 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider border border-stone-200/50">
-                      TIER 04
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    <h3 className="text-xl font-bold text-stone-900 tracking-tight leading-snug">
-                      Course Progress on Mobile
-                    </h3>
-                    <p className="text-stone-600 text-sm leading-relaxed">
-                      SchoolsOS Course Progress is also available through the mobile interface by opening the Academics section.
-                    </p>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </section>
-          {/* 6 Core Feature Cards Grid */}
-          <section className="w-full py-margin-lg bg-surface-container-low" id="features">
-            <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
-              <div className="flex flex-col gap-space-xs max-w-3xl">
-                <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                  Key Features of SchoolsOS Course Progress
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
-                <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-surface-container hover:shadow-md transition-shadow">
-                  <div className="flex flex-col gap-space-sm">
-                    <div className="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
-                      <GraduationCap className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-title-lg text-title-lg text-on-surface font-bold">Class-Wise Course Progress</h3>
-                    <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      Teachers can select the required class before viewing course progress. This helps organize curriculum information according to the academic level being taught.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-surface-container hover:shadow-md transition-shadow">
-                  <div className="flex flex-col gap-space-sm">
-                    <div className="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
-                      <Users className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-title-lg text-title-lg text-on-surface font-bold">Section-Wise Progress Tracking</h3>
-                    <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      SchoolsOS also allows teachers to choose the required section within the selected class. This is useful when the same class contains multiple sections and course progress needs to be viewed for a particular group.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-surface-container hover:shadow-md transition-shadow">
-                  <div className="flex flex-col gap-space-sm">
-                    <div className="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
-                      <BookOpen className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-title-lg text-title-lg text-on-surface font-bold">Subject-Wise Course Progress</h3>
-                    <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      After selecting the class and section, teachers can choose the relevant subject. The system then loads the course progress associated with that subject, class, and section.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-surface-container hover:shadow-md transition-shadow">
-                  <div className="flex flex-col gap-space-sm">
-                    <div className="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
-                      <PieChart className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-title-lg text-title-lg text-on-surface font-bold">Curriculum Completion Percentage</h3>
-                    <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      The Course Progress view displays completion information in percentage form. This makes it easier to understand how much of the selected curriculum has been completed.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-surface-container hover:shadow-md transition-shadow">
-                  <div className="flex flex-col gap-space-sm">
-                    <div className="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
-                      <ListOrdered className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-title-lg text-title-lg text-on-surface font-bold">Chapter-Level Progress</h3>
-                    <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      SchoolsOS displays individual chapters along with their progress percentages. The source material describes the Course Progress view as containing curriculum data with a topic list and completion percentages.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-surface-container hover:shadow-md transition-shadow">
-                  <div className="flex flex-col gap-space-sm">
-                    <div className="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
-                      <CheckSquare className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-title-lg text-title-lg text-on-surface font-bold">Chapter Status</h3>
-                    <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-space-xs">
-                      Course progress can also reflect the status of curriculum chapters. The documented chapter statuses include:
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface font-label-xs text-label-xs font-bold uppercase shadow-sm">Complete</span>
-                      <span className="px-2.5 py-1 rounded-full bg-[#f48120] text-white font-label-xs text-label-xs font-bold uppercase shadow-sm">In Progress</span>
-                      <span className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-xs text-label-xs font-bold uppercase shadow-sm">Pending</span>
-                    </div>
-                  </div>
+                  {heroOverviewImage?.url ? (
+                    <img
+                      src={getStrapiMediaUrl(heroOverviewImage.url)}
+                      alt={heroOverviewHeading}
+                      className="w-full h-auto object-contain rounded-xl"
+                    />
+                  ) : (
+                    <ImagePlaceholder
+                      title={heroOverviewHeading || "Course Progress Overview Screenshot"}
+                      subtitle="Upload in Strapi under CardOverview[0].OverviewImage to display here"
+                      aspectRatio="aspect-[16/8]"
+                    />
+                  )}
                 </div>
               </div>
             </div>
           </section>
 
-          {/* 7 Step Walkthrough */}
-          <section className="w-full py-margin-lg bg-surface" id="walkthrough">
-            <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
-              <div className="flex flex-col gap-space-xs max-w-3xl">
-                <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                  How to View Course Progress in SchoolsOS
-                </h2>
-                <p className="font-body-lg text-body-lg text-on-surface-variant">
-                  Follow a simple step-by-step workflow to select classes, filter subjects, review curriculum completion, and check chapter progress.
-                </p>
+          {/* Additional CardOverviews (100% Strapi-Driven) */}
+          {additionalOverviews.map((card: any, idx: number) => (
+            <section
+              key={card.id || idx}
+              className="w-full py-margin-lg bg-surface-container-low"
+            >
+              <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                <div className="max-w-3xl flex flex-col gap-space-xs">
+                  <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
+                    OVERVIEW & INSIGHTS
+                  </span>
+                  <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+                    {renderHeadingWithOrange(card.Heading?.trim() || "")}
+                  </h2>
+                  {card.OverviewHading && (
+                    <h3 className="font-title-md text-title-md text-primary font-semibold">
+                      {card.OverviewHading}
+                    </h3>
+                  )}
+                  {card.Explaination && (
+                    <div className="flex flex-col gap-space-sm font-body-lg text-body-lg text-on-surface-variant leading-relaxed mt-space-xs">
+                      {renderRichText(card.Explaination)}
+                    </div>
+                  )}
+                </div>
+
+                {card.OverviewImage?.url && (
+                  <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
+                    <img
+                      src={getStrapiMediaUrl(card.OverviewImage.url)}
+                      alt={card.OverviewHading || card.Heading}
+                      className="w-full h-auto object-contain rounded-xl"
+                    />
+                  </div>
+                )}
               </div>
+            </section>
+          ))}
 
-              {/* 7 Step Cards Stack - Dashboard Grid Style */}
-              <div className="flex flex-col gap-gutter-lg">
-                {/* Step 1 */}
-                <div className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container">
-                  <div className="lg:col-span-8 flex flex-col gap-space-md">
-                    <div className="flex items-center gap-space-sm">
-                      <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">1</span>
-                      <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-bold">Step 1: Open Module</span>
-                    </div>
-                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                      Open Course Progress
-                    </h3>
-                    <div className="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      <p>Open Course Progress from the SchoolsOS navigation menu and select My Course Progress.</p>
-                      <p>The Course Progress screen displays the filters required to find the relevant curriculum information.</p>
-                      <p>The screen provides separate dropdowns for class, section, and subject, followed by a Next button to load the progress view.</p>
-                    </div>
-                  </div>
-                  {/* Step 1 Media Mock Container */}
-                  <div className="lg:col-span-4 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center">
-                    <img 
-                      src="/Schoolos Section/Course Progress/1.png" 
-                      alt="Step 1: Open Course Progress" 
-                      className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                    />
-                  </div>
-                </div>
+          {/* ========================================================================= */}
+          {/* NEW SECTION: KeyFeatureCard (100% Strapi-Driven - No Dummy Icons)        */}
+          {/* ========================================================================= */}
+          {keyFeatureSections.length > 0 &&
+            keyFeatureSections.map((kfc: any, kIdx: number) => {
+              const cards = kfc.FeatureCards || [];
+              if (cards.length === 0) return null;
 
-                {/* Step 2 */}
-                <div className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container">
-                  {/* Step 2 Media Mock Container */}
-                  <div className="lg:col-span-4 bg-surface-container-low p-space-md rounded-xl order-2 lg:order-1 flex items-center justify-center">
-                    <img 
-                      src="/Schoolos Section/Course Progress/2.png" 
-                      alt="Step 2: Select the Class" 
-                      className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                    />
-                  </div>
-                  <div className="lg:col-span-8 flex flex-col gap-space-md order-1 lg:order-2">
-                    <div className="flex items-center gap-space-sm">
-                      <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">2</span>
-                      <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-bold">Step 2: Class Selection</span>
-                    </div>
-                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                      Select the Class
-                    </h3>
-                    <div className="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      <p>Open the Class dropdown and choose the required class.</p>
-                      <p>Selecting the class determines which academic group the course progress information should be displayed for.</p>
-                    </div>
-                  </div>
-                </div>
+              const sectionTitle = kfc.Heading?.trim() || "Key Features";
+              const sectionDesc =
+                kfc.Discription?.trim() || kfc.Description?.trim() || "";
 
-                {/* Step 3 */}
-                <div className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container">
-                  <div className="lg:col-span-8 flex flex-col gap-space-md">
-                    <div className="flex items-center gap-space-sm">
-                      <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">3</span>
-                      <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-bold">Step 3: Section Selection</span>
+              return (
+                <section
+                  key={kfc.id || kIdx}
+                  className="w-full py-margin-lg bg-surface"
+                  id={`key-features-${kIdx}`}
+                >
+                  <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                    <div className="max-w-3xl flex flex-col gap-space-xs">
+                      <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
+                        KEY CAPABILITIES
+                      </span>
+                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+                        {renderHeadingWithOrange(sectionTitle, "Key Features")}
+                      </h2>
+                      {sectionDesc && (
+                        <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                          {sectionDesc}
+                        </p>
+                      )}
                     </div>
-                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                      Select the Section
-                    </h3>
-                    <div className="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      <p>After selecting the class, open the Section dropdown.</p>
-                      <p>Choose the required section from the available options.</p>
-                      <p>SchoolsOS allows the Course Progress view to be filtered by class section.</p>
-                    </div>
-                  </div>
-                  {/* Step 3 Media Mock Container */}
-                  <div className="lg:col-span-4 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center">
-                    <img 
-                      src="/Schoolos Section/Course Progress/3.png" 
-                      alt="Step 3: Select the Section" 
-                      className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                    />
-                  </div>
-                </div>
 
-                {/* Step 4 */}
-                <div className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container">
-                  {/* Step 4 Media Mock Container */}
-                  <div className="lg:col-span-4 bg-surface-container-low p-space-md rounded-xl order-2 lg:order-1 flex items-center justify-center">
-                    <img 
-                      src="/Schoolos Section/Course Progress/4.png" 
-                      alt="Step 4: Select the Subject" 
-                      className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                    />
-                  </div>
-                  <div className="lg:col-span-8 flex flex-col gap-space-md order-1 lg:order-2">
-                    <div className="flex items-center gap-space-sm">
-                      <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">4</span>
-                      <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-bold">Step 4: Subject Selection</span>
-                    </div>
-                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                      Select the Subject
-                    </h3>
-                    <div className="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      <p>Open the Subject dropdown and select the subject whose progress you want to view.</p>
-                      <p>This allows teachers to access course progress for a particular subject rather than viewing unrelated curriculum information.</p>
-                    </div>
-                  </div>
-                </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+                      {cards.map((card: any, cIdx: number) => {
+                        const { title, descBlocks } = parseFeatureCard(card, cIdx);
 
-                {/* Step 5 */}
-                <div className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md border border-surface-container">
-                  <div className="flex items-center gap-space-sm">
-                    <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">5</span>
-                    <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-bold">Step 5: Load View</span>
-                  </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                    Load the Course Progress
-                  </h3>
-                  <div className="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                    <p>Once the class, section, and subject have been selected, click Next.</p>
-                    <p>SchoolsOS uses the selected filters to load the relevant course progress view.</p>
-                  </div>
-                </div>
-
-                {/* Step 6 */}
-                <div className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container">
-                  {/* Step 6 Media Mock Container */}
-                  <div className="lg:col-span-4 bg-surface-container-low p-space-md rounded-xl order-2 lg:order-1 flex items-center justify-center">
-                    <img 
-                      src="/Schoolos Section/Course Progress/6.png" 
-                      alt="Step 6: View Overall Course Progress" 
-                      className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                    />
-                  </div>
-                  <div className="lg:col-span-8 flex flex-col gap-space-md order-1 lg:order-2">
-                    <div className="flex items-center gap-space-sm">
-                      <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">6</span>
-                      <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-bold">Step 6: Overall Completion</span>
-                    </div>
-                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                      View Overall Course Progress
-                    </h3>
-                    <div className="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                      <p>The Course Progress screen displays the selected subject along with its overall completion percentage.</p>
-                      <p>Teachers can use this view to understand the current progress of the curriculum for the selected subject, class, and section.</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Step 7 */}
-                <div className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md border border-surface-container">
-                  <div className="flex items-center gap-space-sm">
-                    <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">7</span>
-                    <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-bold">Step 7: Chapter Detail</span>
-                  </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                    Review Chapter-Wise Progress
-                  </h3>
-                  <div className="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                    <p>Below the overall subject progress, individual chapters can be reviewed separately.</p>
-                    <p>Each chapter displays its own completion percentage, allowing users to see which parts of the curriculum have progressed further and which are still pending.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Interactive Frequently Asked Questions Section */}
-          <section className="w-full py-margin-lg bg-surface-container-low/70 border-t border-surface-container" id="faq">
-            <div className="max-w-4xl mx-auto px-margin flex flex-col gap-space-xl">
-              {/* Section Header */}
-              <div className="text-center flex flex-col items-center gap-space-xs max-w-2xl mx-auto">
-                <span className="px-space-md py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-xs text-label-xs font-bold uppercase tracking-wider">
-                  FREQUENTLY ASKED QUESTIONS
-                </span>
-                <h2 className="font-headline-lg text-headline-lg font-extrabold text-on-surface tracking-tight">
-                  Frequently Asked Questions
-                </h2>
-              </div>
-
-              {/* Accordion List */}
-              <div className="flex flex-col gap-space-md">
-                {faqItems.map((faq, index) => {
-                  const isOpen = openFaq === index;
-                  const IconComponent = faq.icon;
-                  return (
-                    <div
-                      key={index}
-                      className={`rounded-2xl transition-all duration-300 overflow-hidden border ${
-                        isOpen
-                          ? "bg-surface-container-lowest border-primary-container/40 shadow-md ring-1 ring-primary-container/20"
-                          : "bg-surface-container-lowest border-surface-container hover:border-surface-container-high shadow-sm"
-                      }`}
-                    >
-                      <button
-                        onClick={() => setOpenFaq(isOpen ? null : index)}
-                        className="w-full p-space-lg text-left flex items-center justify-between gap-space-md transition-colors cursor-pointer"
-                      >
-                        <div className="flex items-center gap-space-md">
+                        return (
                           <div
-                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                              isOpen
-                                ? "bg-primary-container text-white shadow-xs"
-                                : "bg-surface-container-low text-primary"
+                            key={card.id || cIdx}
+                            className="p-space-lg rounded-2xl bg-surface-container-lowest shadow-xs flex flex-col justify-between border border-surface-container hover:border-primary/40 hover:shadow-md transition-all duration-300"
+                          >
+                            <div className="flex flex-col gap-space-sm">
+                              <div className="flex items-center justify-between">
+                                <span className="font-label-xs text-label-xs uppercase tracking-wider font-bold text-primary">
+                                  Feature 0{cIdx + 1}
+                                </span>
+                              </div>
+
+                              <h3 className="font-title-lg text-title-lg text-on-surface font-bold tracking-tight">
+                                {title}
+                              </h3>
+
+                              {descBlocks.length > 0 && (
+                                <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                                  {renderRichText(descBlocks)}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
+              );
+            })}
+
+          {/* Backward/Forward Compatibility: KeyFeaturesTabel (No Dummy Icons) */}
+          {tableFeatureItems.length > 0 && keyFeatureSections.length === 0 && (
+            <section className="w-full py-margin-lg bg-surface-container-low">
+              <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                <div className="max-w-3xl flex flex-col gap-space-xs">
+                  <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
+                    CORE CAPABILITIES
+                  </span>
+                  <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+                    {keyFeaturesTableHeading}
+                  </h2>
+                  {keyFeaturesTableDescription && (
+                    <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                      {keyFeaturesTableDescription}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+                  {tableFeatureItems.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-space-lg rounded-xl bg-surface-container-lowest shadow-xs flex flex-col gap-space-sm border border-surface-container hover:border-primary/40 transition-colors"
+                    >
+                      <span className="font-label-xs text-label-xs uppercase tracking-wider font-bold text-primary">
+                        Capability {idx + 1}
+                      </span>
+                      <h3 className="font-title-lg text-title-lg font-bold text-on-surface">
+                        {item.title}
+                      </h3>
+                      <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Practical Walkthrough & Workflow Sections (StepsToResult from Strapi) */}
+          {stepsSections.map((stepsSection: any, sIdx: number) => {
+            const stepsHeading = stepsSection?.Heading?.trim() || "";
+            const stepsDescription = stepsSection?.Discription?.trim() || "";
+            const stepsCards = stepsSection?.StepsCard || [];
+
+            if (stepsCards.length === 0) return null;
+
+            return (
+              <section
+                key={stepsSection.id || sIdx}
+                className={`w-full py-margin-lg ${
+                  sIdx % 2 === 0 ? "bg-surface-container-low" : "bg-surface"
+                }`}
+                id={`walkthrough-${sIdx}`}
+              >
+                <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                  <div className="flex flex-col gap-space-xs max-w-3xl">
+                    <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
+                      PRACTICAL WALKTHROUGH & WORKFLOW
+                    </span>
+                    <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+                      {stepsHeading}
+                    </h2>
+                    {stepsDescription && (
+                      <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed whitespace-pre-line">
+                        {stepsDescription}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Step Cards Stack */}
+                  <div className="flex flex-col gap-gutter-lg">
+                    {stepsCards.map((card: any, idx: number) => {
+                      const isEven = idx % 2 === 0;
+                      const details = card.StepsDetail || [];
+                      const rawStepTitle =
+                        details.length > 0
+                          ? extractPlainText(details[0]).trim()
+                          : `Step ${idx + 1}`;
+                      const stepTitle = rawStepTitle.replace(
+                        /^Step\s*\d+\s*:\s*/i,
+                        ""
+                      );
+                      const stepDescBlocks = details.slice(1);
+
+                      return (
+                        <div
+                          key={card.id || idx}
+                          className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
+                        >
+                          <div
+                            className={`lg:col-span-7 flex flex-col gap-space-md ${
+                              isEven ? "order-1" : "order-1 lg:order-2"
                             }`}
                           >
-                            <IconComponent className="w-5 h-5" />
+                            <div className="flex items-center gap-space-sm">
+                              <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">
+                                {idx + 1}
+                              </span>
+                              <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-bold">
+                                Step {idx + 1}
+                              </span>
+                            </div>
+                            <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                              {stepTitle}
+                            </h3>
+                            {stepDescBlocks.length > 0 && (
+                              <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                                {renderRichText(stepDescBlocks)}
+                              </div>
+                            )}
                           </div>
-                          <h3 className="font-title-md text-title-md font-bold text-on-surface">
-                            {faq.question}
-                          </h3>
-                        </div>
-                        <div
-                          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                            isOpen
-                              ? "bg-primary-fixed text-primary rotate-180"
-                              : "bg-surface-container text-on-surface-variant"
-                          }`}
-                        >
-                          <ChevronDown className="w-5 h-5" />
-                        </div>
-                      </button>
 
-                      {isOpen && (
-                        <div className="px-space-lg pb-space-lg pt-0 border-t border-surface-container-low/60 mt-space-xs">
-                          <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed pt-space-md pl-14">
-                            {faq.answer}
-                          </p>
+                          {/* Step Media: Strapi Image or Empty Placeholder */}
+                          <div
+                            className={`lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
+                              isEven ? "order-2" : "order-2 lg:order-1"
+                            }`}
+                          >
+                            {card.Image?.url ? (
+                              <img
+                                src={getStrapiMediaUrl(card.Image.url)}
+                                alt={stepTitle}
+                                className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
+                              />
+                            ) : (
+                              <ImagePlaceholder
+                                title={`Step ${idx + 1} Screenshot`}
+                                subtitle={stepTitle}
+                                aspectRatio="aspect-[16/10]"
+                              />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+            );
+          })}
+
+          {/* Operational Workflows (from Strapi QuestionCards - No Dummy Icons) */}
+          {questionCards.length > 0 && (
+            <section className="w-full py-margin-lg bg-surface border-t border-surface-container">
+              <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                <div className="max-w-3xl flex flex-col gap-space-xs">
+                  <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
+                    OPERATIONAL WORKFLOWS
+                  </span>
+                  <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+                    In-Depth Curriculum Workflows
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+                  {questionCards.map((card: any, idx: number) => (
+                    <div
+                      key={card.id || idx}
+                      className="p-space-xl rounded-2xl bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col gap-space-md hover:border-primary/40 transition-colors"
+                    >
+                      <span className="font-label-xs text-label-xs uppercase tracking-wider font-bold text-primary">
+                        Focus Area 0{idx + 1}
+                      </span>
+                      <h3 className="font-title-lg text-title-lg font-bold text-on-surface">
+                        {card.Question?.trim()}
+                      </h3>
+                      {card.Answer && (
+                        <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                          {renderRichText(card.Answer)}
                         </div>
                       )}
                     </div>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
-          {/* CTA Banner */}
-          <section className="w-full py-margin-lg bg-surface">
-            <div className="max-w-7xl mx-auto px-margin">
-              <div className="relative rounded-xl bg-gray-900 text-white p-space-lg lg:p-margin-md overflow-hidden shadow-xl">
-                <div className="relative z-10 max-w-3xl flex flex-col gap-space-md">
-                  <h2 className="font-headline-lg text-headline-lg font-extrabold tracking-tight leading-tight text-white">
-                    Keep Curriculum Progress Clear with SchoolsOS
+          {/* Frequently Asked Questions Section (100% Strapi-Driven - No Dummy Icons) */}
+          {faqItems.length > 0 && (
+            <section
+              className="w-full py-margin-lg bg-surface-container-low border-t border-surface-container"
+              id="faq"
+            >
+              <div className="max-w-4xl mx-auto px-margin flex flex-col gap-space-xl">
+                <div className="text-center flex flex-col items-center gap-space-xs max-w-2xl mx-auto">
+                  <span className="px-space-md py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-xs text-label-xs font-bold uppercase tracking-wider">
+                    QUESTIONS & ANSWERS
+                  </span>
+                  <h2 className="font-headline-lg text-headline-lg font-extrabold text-on-surface tracking-tight">
+                    {faqTitle}
                   </h2>
-                  <p className="font-body-lg text-body-lg text-gray-300 leading-relaxed">
-                    View curriculum progress according to the class, section, and subject you need. With SchoolsOS Course Progress, teachers can review overall subject progress, monitor chapter-level completion, and access curriculum progress from web and mobile interfaces.
-                  </p>
-                  <div className="flex flex-wrap items-center gap-space-md pt-space-xs">
-                    <Link href="/SchoolsOS" className="px-space-xl py-space-md rounded-lg bg-[#f48120] text-white font-title-sm text-title-sm font-bold shadow-md hover:bg-[#d97018] transition-all active:scale-[0.98] flex items-center gap-2">
-                      <Calendar className="w-5 h-5" /> Book a SchoolsOS Demo
-                    </Link>
+                </div>
+
+                <div className="flex flex-col gap-space-md">
+                  {faqItems.map((faq: any, index: number) => {
+                    const isOpen = openFaq === index;
+                    return (
+                      <div
+                        key={faq.id || index}
+                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${
+                          isOpen
+                            ? "bg-surface-container-lowest border-primary-container/40 shadow-md ring-1 ring-primary-container/20"
+                            : "bg-surface-container-lowest border-surface-container hover:border-surface-container-high shadow-xs"
+                        }`}
+                      >
+                        <button
+                          onClick={() => setOpenFaq(isOpen ? null : index)}
+                          className="w-full p-space-lg text-left flex items-center justify-between gap-space-md transition-colors cursor-pointer"
+                        >
+                          <h3 className="font-title-md text-title-md font-bold text-on-surface pr-4">
+                            {faq.Question?.trim()}
+                          </h3>
+                          <div
+                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
+                              isOpen
+                                ? "bg-primary-fixed text-primary rotate-180"
+                                : "bg-surface-container text-on-surface-variant"
+                            }`}
+                          >
+                            <ChevronDown className="w-5 h-5" />
+                          </div>
+                        </button>
+
+                        {isOpen && (
+                          <div className="px-space-lg pb-space-lg pt-0 border-t border-surface-container-low/60 mt-space-xs">
+                            <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed pt-space-md">
+                              {renderRichText(faq.Answer)}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* CTA Banner Section (100% Strapi-Driven) */}
+          {ctaSection && (
+            <section className="w-full py-margin-lg bg-surface">
+              <div className="max-w-7xl mx-auto px-margin">
+                <div className="relative rounded-2xl bg-gray-900 text-white p-space-lg lg:p-margin-md overflow-hidden shadow-xl">
+                  <div className="relative z-10 max-w-3xl flex flex-col gap-space-md">
+                    {ctaTitle && (
+                      <h2 className="font-headline-lg text-headline-lg font-extrabold tracking-tight leading-tight text-white">
+                        {ctaTitle}
+                      </h2>
+                    )}
+                    {ctaDescBlocks.length > 0 ? (
+                      <div className="font-body-lg text-body-lg text-gray-300 leading-relaxed">
+                        {renderRichText(ctaDescBlocks)}
+                      </div>
+                    ) : pageDescription ? (
+                      <p className="font-body-lg text-body-lg text-gray-300 leading-relaxed">
+                        {pageDescription}
+                      </p>
+                    ) : null}
+                    {ctaButtonName && (
+                      <div className="flex flex-wrap items-center gap-space-md pt-space-xs">
+                        <Link
+                          href={ctaButtonRoute}
+                          className="px-space-xl py-space-md rounded-xl bg-[#f48120] text-white font-title-sm text-title-sm font-bold shadow-md hover:bg-[#d97018] transition-all active:scale-[0.98] inline-flex items-center gap-2"
+                        >
+                          <span>{ctaButtonName}</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
-            </div>
-          </section>
-
+            </section>
+          )}
         </div>
       </main>
     </div>

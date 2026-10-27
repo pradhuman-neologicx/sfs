@@ -4,6 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
+import FooterDetailContainer from "./footer-detail-container"
 
 interface FooterLink {
     label: string
@@ -56,7 +57,16 @@ export default function Footer() {
         return (
             <footer className="w-full bg-[#231F20] text-white py-10 lg:py-14 px-6 md:px-8">
                 <div className="max-w-[1400px] mx-auto animate-pulse flex flex-col gap-10">
-                    <div className="h-48 bg-gray-600/30 rounded-lg w-full"></div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+                        <div className="h-48 bg-gray-600/30 rounded-lg"></div>
+                        <div className="h-48 bg-gray-600/30 rounded-lg"></div>
+                        <div className="h-48 bg-gray-600/30 rounded-lg"></div>
+                        <div className="h-48 bg-gray-600/30 rounded-lg"></div>
+                    </div>
+                    <div className="pt-8 border-t border-gray-600/50 flex flex-col gap-6">
+                        <div className="h-4 bg-gray-600/30 rounded w-64"></div>
+                        <div className="h-36 bg-gray-600/30 rounded-xl w-full max-w-xl"></div>
+                    </div>
                 </div>
             </footer>
         )
@@ -120,7 +130,7 @@ export default function Footer() {
                 ))}
             </div>
 
-            {/* Footer Bottom Line */}
+            {/* Footer Bottom Line & Content Container Below Copyright */}
             <div className="max-w-[1400px] mx-auto mt-10 lg:mt-12 pt-8 border-t border-gray-600/50">
                 <div className="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-4">
                     {/* Left: Copyright */}
@@ -156,6 +166,11 @@ export default function Footer() {
                             })}
                         </div>
                     )}
+                </div>
+
+                {/* Below Copyright line: Container on footer left */}
+                <div className="mt-8 flex justify-start">
+                    <FooterDetailContainer className="w-full max-w-xl" />
                 </div>
             </div>
         </footer>

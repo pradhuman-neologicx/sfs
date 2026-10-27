@@ -22,8 +22,10 @@ function getHref(title: string) {
   if (lower.includes("leaders") || lower.includes("our leaders")) return "/our-leaders";
   if (lower.includes("schoolsos")) return "/SchoolsOS";
   if (lower.includes("robotics") || lower.includes("stem") || lower.includes("ai")) return "/robotics-ai-stem";
+  if (lower.includes("blog")) return "/blog";
   if (lower.includes("resources")) return "/resources";
   if (lower.includes("contact")) return "/contact";
+  if (lower.includes("thank you") || lower.includes("thankyou") || lower.includes("thank")) return "/thank-you";
   
   return `/${title.trim().toLowerCase().replace(/\s+/g, '-')}`;
 }
@@ -33,6 +35,7 @@ const DEFAULT_NAV_ITEMS: NavItem[] = [
   { label: "About Us", href: "/about-us" },
   { label: "SchoolsOS", href: "/SchoolsOS" },
   { label: "Robotics & STEM", href: "/robotics-ai-stem" },
+  { label: "Blog", href: "/blog" },
   { label: "Resources", href: "/resources" },
   { label: "Contact", href: "/contact" },
 ]
@@ -99,14 +102,30 @@ export default function Navbar() {
             
             const lowerLabel = label.toLowerCase()
             const isOurLeaders = lowerLabel.includes("our leaders") || lowerLabel.includes("leaders")
+            const isThankYou = lowerLabel.includes("thank you") || lowerLabel.includes("thankyou") || lowerLabel.includes("thank") || href === "/thank-you"
             
-            // User requested to completely remove "Our Leaders" from the navbar
-            if (isOurLeaders) {
+            // User requested to completely remove "Our Leaders" and "Thank You" from the navbar
+            if (isOurLeaders || isThankYou) {
               return
             }
             
             fetchedItems.push({ label, href })
           })
+
+          // Ensure "Blog" is in fetchedItems if not returned by Strapi
+          const hasBlog = fetchedItems.some(
+            (item) => item.label.toLowerCase() === "blog" || item.href === "/blog"
+          )
+          if (!hasBlog) {
+            const resourcesIdx = fetchedItems.findIndex(
+              (i) => i.href === "/resources" || i.label.toLowerCase() === "resources"
+            )
+            if (resourcesIdx !== -1) {
+              fetchedItems.splice(resourcesIdx, 0, { label: "Blog", href: "/blog" })
+            } else {
+              fetchedItems.push({ label: "Blog", href: "/blog" })
+            }
+          }
           
           setNavItems(fetchedItems)
         }

@@ -56,7 +56,7 @@ export async function GET() {
                             else if (labelLower === "robotics-ai-stem" || labelLower.includes("robotics")) href = "/robotics-ai-stem"
                             else if (labelLower === "tech lab setup") href = "/tech-lab-setup"
                             else if (labelLower === "services") href = "/resources"
-                            else if (labelLower === "blog & articles") href = "/resources"
+                            else if (labelLower === "blog & articles" || labelLower === "blog") href = "/blog"
                             else if (labelLower === "case studies") href = "/resources"
                             else if (labelLower === "careers") href = "/resources"
                             else if (labelLower === "privacy policy") href = "/privacy-policy"

@@ -51,6 +51,26 @@ const SITEMAP_ENTRIES: Array<{
     priority: 0.9,
   },
   {
+    path: "/SchoolsOS/dashboard",
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
+  {
+    path: "/SchoolsOS/student-attendance",
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
+  {
+    path: "/SchoolsOS/course-progress",
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
+  {
+    path: "/thank-you",
+    changeFrequency: "monthly",
+    priority: 0.7,
+  },
+  {
     path: "/robotics-ai-stem",
     changeFrequency: "weekly",
     priority: 0.9,
@@ -74,6 +94,16 @@ const SITEMAP_ENTRIES: Array<{
   },
 
   // ─── Secondary Pages ─────────────────────────────────────
+  {
+    path: "/blog",
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    path: "/blog/what-is-school-for-schools",
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
   {
     path: "/resources",
     changeFrequency: "monthly",

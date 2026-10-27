@@ -1158,43 +1158,50 @@ export default function ErpPlatformInActionSection() {
                 const activeSidebarItem = sidebarItems.find(item => item.id === activeItem);
                 const currentLabel = activeSidebarItem?.label?.toLowerCase().trim() || "";
 
-                // Only render the Learn More button for the top 6 approved framework screens.
-                // For all other sections (Self Attendance Overview, Leave Management, Student Management,
-                // Timetable, Transport Bus Attendance, Profile and Settings, Marks Entry, Report Cards, Events, etc.),
-                // the button is commented out / disabled.
-                let targetSection: string | null = null;
+                // Render the Learn More button for approved framework screens:
+                // Dedicated standalone screens (/SchoolsOS/...) or framework screens (/framework?section=...).
+                let targetUrl: string | null = null;
 
-                if (currentLabel === "dashboard") {
-                  targetSection = "dashboard";
+                if (currentLabel.includes("self") || currentLabel.includes("self attendance")) {
+                  targetUrl = "/SchoolsOS/self-attendance";
+                } else if (currentLabel.includes("bus") || currentLabel.includes("transport")) {
+                  targetUrl = "/SchoolsOS/transport-bus-attendance";
                 } else if (
                   currentLabel.includes("student attendance") ||
-                  (currentLabel.includes("attendance") && !currentLabel.includes("self") && !currentLabel.includes("bus") && !currentLabel.includes("transport"))
+                  (currentLabel.includes("attendance") && !currentLabel.includes("bus") && !currentLabel.includes("transport"))
                 ) {
-                  targetSection = "student-attendance";
-                } else if (currentLabel.includes("progress") || currentLabel.includes("course")) {
-                  targetSection = "course-progress";
-                } else if (currentLabel.includes("circular") || currentLabel.includes("message") || currentLabel.includes("messaging")) {
-                  targetSection = "circular-messages";
-                } else if (currentLabel.includes("poll")) {
-                  targetSection = "school-polls";
+                  targetUrl = "/SchoolsOS/student-attendance";
+                } else if (currentLabel.includes("student") || currentLabel.includes("student management") || currentLabel.includes("students")) {
+                  targetUrl = "/SchoolsOS/student-management";
+                } else if (currentLabel.includes("leave")) {
+                  targetUrl = "/SchoolsOS/leave-management";
                 } else if (currentLabel.includes("diary")) {
-                  targetSection = "teacher-diary";
-                /*
-                // Temporarily commented out - not pushing to live yet:
+                  targetUrl = "/SchoolsOS/teacher-diary";
                 } else if (currentLabel.includes("mark")) {
-                  targetSection = "marks-entry-on-the-go";
+                  targetUrl = "/SchoolsOS/marks-entry-on-the-go";
                 } else if (currentLabel.includes("report") || currentLabel.includes("card")) {
-                  targetSection = "digital-report-cards";
+                  targetUrl = "/SchoolsOS/digital-report-cards";
                 } else if (currentLabel.includes("event") || currentLabel.includes("holiday")) {
-                  targetSection = "events-holidays";
-                */
+                  targetUrl = "/SchoolsOS/events-holidays";
+                } else if (currentLabel.includes("timetable") || currentLabel.includes("time-table") || currentLabel.includes("time table")) {
+                  targetUrl = "/SchoolsOS/time-table";
+                } else if (currentLabel.includes("profile") || currentLabel.includes("settings") || currentLabel.includes("account")) {
+                  targetUrl = "/SchoolsOS/profile-settings";
+                } else if (currentLabel === "dashboard") {
+                  targetUrl = "/SchoolsOS/dashboard";
+                } else if (currentLabel.includes("progress") || currentLabel.includes("course")) {
+                  targetUrl = "/SchoolsOS/course-progress";
+                } else if (currentLabel.includes("circular") || currentLabel.includes("message") || currentLabel.includes("messaging")) {
+                  targetUrl = "/framework?section=circular-messages";
+                } else if (currentLabel.includes("poll")) {
+                  targetUrl = "/framework?section=school-polls";
                 }
 
-                if (!targetSection) {
+                if (!targetUrl) {
                   return null;
                 }
                 return (
-                  <Link href={`/framework?section=${targetSection}`}>
+                  <Link href={targetUrl}>
                     <button className="group inline-flex items-center gap-1.5 px-5 py-2 sm:py-2.5 rounded-full bg-[#F48120] text-white font-medium text-xs sm:text-sm shadow-sm hover:shadow hover:bg-[#d97018] transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer">
                       <span>Learn More</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />

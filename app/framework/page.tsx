@@ -11,6 +11,12 @@ import TeacherDiaryFramework from "@/components/new-home/teacher-diary-framework
 import MarksEntryFramework from "@/components/new-home/marks-entry-framework";
 import DigitalReportCardsFramework from "@/components/new-home/digital-report-cards-framework";
 import EventsHolidaysFramework from "@/components/new-home/events-holidays-framework";
+import SelfAttendanceFramework from "@/components/new-home/self-attendance-framework";
+import LeaveManagementFramework from "@/components/new-home/leave-management-framework";
+import StudentManagementFramework from "@/components/new-home/student-management-framework";
+import TimetableFramework from "@/components/new-home/timetable-framework";
+import TransportBusAttendanceFramework from "@/components/new-home/transport-bus-attendance-framework";
+import ProfileSettingsFramework from "@/components/new-home/profile-settings-framework";
 
 function FrameworkContent() {
   const searchParams = useSearchParams();
@@ -22,7 +28,13 @@ function FrameworkContent() {
   useEffect(() => {
     if (sectionParam) {
       const lower = sectionParam.toLowerCase();
-      if (lower.includes("attendance")) {
+      if (lower.includes("self")) {
+        setActiveTab("self-attendance");
+      } else if (lower.includes("bus") || lower.includes("transport")) {
+        setActiveTab("transport-bus-attendance");
+      } else if (lower.includes("profile") || lower.includes("account-setting") || lower.includes("account setting") || lower.includes("settings")) {
+        setActiveTab("profile-settings");
+      } else if (lower.includes("attendance")) {
         setActiveTab("student-attendance");
       } else if (lower.includes("progress") || lower.includes("course")) {
         setActiveTab("course-progress");
@@ -38,6 +50,12 @@ function FrameworkContent() {
         setActiveTab("digital-report-cards");
       } else if (lower.includes("event") || lower.includes("holiday")) {
         setActiveTab("events-holidays");
+      } else if (lower.includes("leave")) {
+        setActiveTab("leave-management");
+      } else if (lower.includes("student") && (lower.includes("management") || !lower.includes("attendance"))) {
+        setActiveTab("student-management");
+      } else if (lower.includes("timetable") || lower.includes("time-table") || lower.includes("time table")) {
+        setActiveTab("timetable");
       } else {
         setActiveTab("dashboard");
       }
@@ -48,6 +66,30 @@ function FrameworkContent() {
     setActiveTab(tab);
     router.push(`/framework?section=${tab}`);
   };
+
+  if (activeTab === "self-attendance" || activeTab === "self-attendance-overview") {
+    return <SelfAttendanceFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  }
+
+  if (activeTab === "leave-management" || activeTab === "leave") {
+    return <LeaveManagementFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  }
+
+  if (activeTab === "student-management" || activeTab === "students-management" || activeTab === "student") {
+    return <StudentManagementFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  }
+
+  if (activeTab === "timetable" || activeTab === "time-table") {
+    return <TimetableFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  }
+
+  if (activeTab === "transport-bus-attendance" || activeTab === "bus-attendance" || activeTab === "transport") {
+    return <TransportBusAttendanceFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  }
+
+  if (activeTab === "profile-settings" || activeTab === "profile" || activeTab === "account-settings" || activeTab === "profile-and-account-settings" || activeTab === "settings") {
+    return <ProfileSettingsFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  }
 
   if (activeTab === "student-attendance") {
     return <StudentAttendanceFramework activeTab={activeTab} onTabChange={handleTabChange} />;
