@@ -116,10 +116,6 @@ export default function CenteredContactForm() {
                     resetData[nameAttr] = "";
                 });
                 setFormData(resetData);
-
-                setTimeout(() => {
-                    router.push("/thank-you");
-                }, 1200);
             } else {
                 setStatus("error");
                 setErrorMessage(data.error || "Failed to submit. Please try again.");
@@ -266,7 +262,7 @@ export default function CenteredContactForm() {
                             {status === "success" && (
                                 <div className="w-full flex items-center justify-center gap-2 p-3.5 text-sm text-green-800 bg-green-50 border border-green-200 rounded-xl">
                                     <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0" />
-                                    <span>Thank you! Your inquiry has been sent successfully. Redirecting...</span>
+                                    <span>Thank you! Your inquiry has been sent successfully. Our team will get back to you shortly.</span>
                                 </div>
                             )}
 

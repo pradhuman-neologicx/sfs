@@ -116,11 +116,6 @@ export default function ContactForm() {
                     resetData[nameAttr] = "";
                 });
                 setFormData(resetData);
-
-                // Smooth redirect to Thank You page
-                setTimeout(() => {
-                    router.push("/thank-you");
-                }, 1200);
             } else {
                 setStatus("error");
                 setErrorMessage(data.error || "Failed to send your inquiry. Please try again.");
@@ -267,7 +262,7 @@ export default function ContactForm() {
                         {status === "success" && (
                             <div className="flex items-center gap-2 p-3.5 text-sm text-green-800 bg-green-50 border border-green-200 rounded-lg">
                                 <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0" />
-                                <span>Thank you! Your inquiry has been sent successfully. Redirecting to thank-you page...</span>
+                                <span>Thank you! Your inquiry has been sent successfully. Our team will get back to you shortly.</span>
                             </div>
                         )}
 

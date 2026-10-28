@@ -39,11 +39,14 @@ function FrameworkContent() {
       } else if (lower.includes("progress") || lower.includes("course")) {
         setActiveTab("course-progress");
       } else if (lower.includes("circular") || lower.includes("message") || lower.includes("messaging")) {
-        setActiveTab("circular-messages");
+        router.replace("/SchoolsOS/circular-messages");
+        return;
       } else if (lower.includes("poll") || lower.includes("polls")) {
-        setActiveTab("school-polls");
+        router.replace("/SchoolsOS/poll");
+        return;
       } else if (lower.includes("diary") || lower.includes("teacher-diary")) {
-        setActiveTab("teacher-diary");
+        router.replace("/SchoolsOS/teacher-diary");
+        return;
       } else if (lower.includes("mark")) {
         setActiveTab("marks-entry-on-the-go");
       } else if (lower.includes("report") || lower.includes("card")) {
@@ -63,6 +66,19 @@ function FrameworkContent() {
   }, [sectionParam]);
 
   const handleTabChange = (tab: string) => {
+    const lower = tab.toLowerCase();
+    if (lower.includes("poll")) {
+      router.push("/SchoolsOS/poll");
+      return;
+    }
+    if (lower.includes("circular") || lower.includes("message")) {
+      router.push("/SchoolsOS/circular-messages");
+      return;
+    }
+    if (lower.includes("diary")) {
+      router.push("/SchoolsOS/teacher-diary");
+      return;
+    }
     setActiveTab(tab);
     router.push(`/framework?section=${tab}`);
   };
@@ -103,12 +119,26 @@ function FrameworkContent() {
     return <CircularMessageFramework activeTab={activeTab} onTabChange={handleTabChange} />;
   }
 
-  if (activeTab === "school-polls") {
-    return <SchoolPollFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  if (activeTab === "school-polls" || sectionParam?.toLowerCase().includes("poll")) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center">
+        <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-4"></div>
+        <p className="text-on-surface-variant font-medium text-sm">
+          Redirecting to /SchoolsOS/poll...
+        </p>
+      </div>
+    );
   }
 
-  if (activeTab === "teacher-diary") {
-    return <TeacherDiaryFramework activeTab={activeTab} onTabChange={handleTabChange} />;
+  if (activeTab === "teacher-diary" || sectionParam?.toLowerCase().includes("diary")) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center">
+        <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-4"></div>
+        <p className="text-on-surface-variant font-medium text-sm">
+          Redirecting to /SchoolsOS/teacher-diary...
+        </p>
+      </div>
+    );
   }
 
   if (activeTab === "marks-entry-on-the-go" || activeTab === "marks-entry") {

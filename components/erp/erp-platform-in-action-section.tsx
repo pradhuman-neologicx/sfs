@@ -1192,9 +1192,9 @@ export default function ErpPlatformInActionSection() {
                 } else if (currentLabel.includes("progress") || currentLabel.includes("course")) {
                   targetUrl = "/SchoolsOS/course-progress";
                 } else if (currentLabel.includes("circular") || currentLabel.includes("message") || currentLabel.includes("messaging")) {
-                  targetUrl = "/framework?section=circular-messages";
+                  targetUrl = "/SchoolsOS/circular-messages";
                 } else if (currentLabel.includes("poll")) {
-                  targetUrl = "/framework?section=school-polls";
+                  targetUrl = "/SchoolsOS/poll";
                 }
 
                 if (!targetUrl) {

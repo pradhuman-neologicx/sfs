@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 import FooterDetailContainer from "./footer-detail-container"
@@ -30,6 +31,8 @@ interface FooterData {
 }
 
 export default function Footer() {
+    const pathname = usePathname()
+    const isSchoolsOSPage = pathname?.toLowerCase() === "/schoolsos" || pathname?.toLowerCase() === "/schoolsos/"
     const [footerData, setFooterData] = useState<FooterData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
@@ -65,7 +68,9 @@ export default function Footer() {
                     </div>
                     <div className="pt-8 border-t border-gray-600/50 flex flex-col gap-6">
                         <div className="h-4 bg-gray-600/30 rounded w-64"></div>
-                        <div className="h-36 bg-gray-600/30 rounded-xl w-full max-w-xl"></div>
+                        {isSchoolsOSPage && (
+                            <div className="h-36 bg-gray-600/30 rounded-xl w-full max-w-xl"></div>
+                        )}
                     </div>
                 </div>
             </footer>
@@ -168,10 +173,12 @@ export default function Footer() {
                     )}
                 </div>
 
-                {/* Below Copyright line: Container on footer left */}
-                <div className="mt-8 flex justify-start">
-                    <FooterDetailContainer className="w-full max-w-xl" />
-                </div>
+                {/* Below Copyright line: Container on footer left - ONLY shown on /SchoolsOS */}
+                {isSchoolsOSPage && (
+                    <div className="mt-8 flex justify-start">
+                        <FooterDetailContainer className="w-full max-w-xl" />
+                    </div>
+                )}
             </div>
         </footer>
     )

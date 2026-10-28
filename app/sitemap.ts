@@ -66,6 +66,21 @@ const SITEMAP_ENTRIES: Array<{
     priority: 0.85,
   },
   {
+    path: "/SchoolsOS/circular-messages",
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
+  {
+    path: "/SchoolsOS/poll",
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
+  {
+    path: "/SchoolsOS/teacher-diary",
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
+  {
     path: "/thank-you",
     changeFrequency: "monthly",
     priority: 0.7,

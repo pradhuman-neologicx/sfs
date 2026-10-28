@@ -26,6 +26,7 @@ export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = 
   const [pageData, setPageData] = useState<any>(null);
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -58,6 +59,7 @@ export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = 
   ) => {
       const { name, value } = e.target;
       setFormData({ ...formData, [name]: value });
+      if (isSuccess) setIsSuccess(false);
       if (fieldErrors[name]) {
           setFieldErrors((prev) => {
               const updated = { ...prev };
@@ -70,6 +72,7 @@ export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = 
 
   const handleSelectChange = (nameAttr: string, val: string) => {
       setFormData({ ...formData, [nameAttr]: val });
+      if (isSuccess) setIsSuccess(false);
       if (fieldErrors[nameAttr]) {
           setFieldErrors((prev) => {
               const updated = { ...prev };
@@ -136,7 +139,14 @@ export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = 
           });
           const data = await res.json();
           if (res.ok && data.success) {
-              router.push('/thank-you');
+              setIsSuccess(true);
+              setErrorMessage("");
+              const resetData: Record<string, string> = {};
+              pageData?.Form?.FormField?.forEach((field: any) => {
+                  const nameAttr = field.Label.toLowerCase().replace(/[^a-z0-9]/g, "");
+                  resetData[nameAttr] = "";
+              });
+              setFormData(resetData);
           } else {
               setErrorMessage(data.error || "Failed to submit enquiry. Please try again.");
           }
@@ -280,6 +290,13 @@ export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = 
                         );
                     })}
                   </div>
+
+                  {/* Success Feedback */}
+                  {isSuccess && (
+                    <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm text-center font-medium shadow-xs">
+                      Thank you! Your enquiry has been submitted successfully. Our team will get back to you shortly.
+                    </div>
+                  )}
 
                   {/* Error Feedback */}
                   {errorMessage && (

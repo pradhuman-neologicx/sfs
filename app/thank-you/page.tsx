@@ -155,9 +155,9 @@ export default function ThankYouPage() {
         {/* ========================================================= */}
         {/* RIGHT COLUMN: WHAT HAPPENS NEXT (TIMELINE & PROSPECTUS)   */}
         {/* ========================================================= */}
-        <div className="flex flex-col">
+        <div className="flex flex-col lg:pt-8 xl:pt-10">
           {/* Header */}
-          <div className="flex items-center justify-between gap-3 mb-6">
+          <div className="flex items-end justify-between gap-3 mb-6">
             <div>
               <span className="text-[11px] font-bold tracking-wider uppercase text-[#C4532B] block mb-1">
                 NEXT STEPS
@@ -167,20 +167,21 @@ export default function ThankYouPage() {
               </h2>
             </div>
 
-            <span className="text-xs text-[#71685C] font-medium tracking-wide shrink-0">
+            <span className="text-xs text-[#71685C] font-medium tracking-wide shrink-0 mb-1">
               Estimated 2–3 Days
             </span>
           </div>
 
-          {/* Stepper Timeline (Separate individual cards, no outer box) */}
-          <div className="relative flex flex-col gap-4 pl-1">
-            {/* Connecting Vertical Line */}
-            <div className="absolute left-[15px] top-6 bottom-6 w-0.5 bg-[#E8DDD0] -z-0" />
-
+          {/* Stepper Timeline (Separate individual cards, clean connectors) */}
+          <div className="relative flex flex-col gap-4">
             {/* Step 1 Card */}
             <div className="relative flex items-start gap-3 sm:gap-4 z-10">
-              <div className="w-8 h-8 rounded-full bg-[#D65B2E] text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0 mt-1">
-                1
+              <div className="relative flex flex-col items-center shrink-0 self-stretch w-8">
+                <div className="w-8 h-8 rounded-full bg-[#D65B2E] text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0 z-10 mt-4 sm:mt-[22px]">
+                  1
+                </div>
+                {/* Connecting line to Step 2 */}
+                <div className="w-0.5 bg-[#E8DDD0] absolute top-[48px] sm:top-[54px] -bottom-[36px] sm:-bottom-[42px] left-1/2 -translate-x-1/2 z-0" />
               </div>
               <div className="flex-1 bg-white border border-[#EFE7DC] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#D65B2E]/40 transition-colors">
                 <div className="flex items-center justify-between gap-2">
@@ -201,8 +202,12 @@ export default function ThankYouPage() {
 
             {/* Step 2 Card */}
             <div className="relative flex items-start gap-3 sm:gap-4 z-10">
-              <div className="w-8 h-8 rounded-full bg-white border-2 border-[#D8CEBF] text-[#71685C] font-bold flex items-center justify-center text-sm shrink-0 mt-1">
-                2
+              <div className="relative flex flex-col items-center shrink-0 self-stretch w-8">
+                <div className="w-8 h-8 rounded-full bg-white border-2 border-[#D8CEBF] text-[#71685C] font-bold flex items-center justify-center text-sm shrink-0 z-10 mt-4 sm:mt-[22px]">
+                  2
+                </div>
+                {/* Connecting line to Step 3 */}
+                <div className="w-0.5 bg-[#E8DDD0] absolute top-[48px] sm:top-[54px] -bottom-[36px] sm:-bottom-[42px] left-1/2 -translate-x-1/2 z-0" />
               </div>
               <div className="flex-1 bg-white border border-[#EFE7DC] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#D65B2E]/40 transition-colors">
                 <div className="flex items-center justify-between gap-2">
@@ -223,8 +228,10 @@ export default function ThankYouPage() {
 
             {/* Step 3 Card */}
             <div className="relative flex items-start gap-3 sm:gap-4 z-10">
-              <div className="w-8 h-8 rounded-full bg-white border-2 border-[#D8CEBF] text-[#71685C] font-bold flex items-center justify-center text-sm shrink-0 mt-1">
-                3
+              <div className="relative flex flex-col items-center shrink-0 w-8">
+                <div className="w-8 h-8 rounded-full bg-white border-2 border-[#D8CEBF] text-[#71685C] font-bold flex items-center justify-center text-sm shrink-0 z-10 mt-4 sm:mt-[22px]">
+                  3
+                </div>
               </div>
               <div className="flex-1 bg-white border border-[#EFE7DC] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#D65B2E]/40 transition-colors">
                 <div className="flex items-center justify-between gap-2">
@@ -242,25 +249,6 @@ export default function ThankYouPage() {
                 </p>
               </div>
             </div>
-          </div>
-
-          {/* Curriculum & Insights Prospectus Download Banner */}
-          <div className="mt-5 bg-white border border-[#EFE7DC] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#C4532B] block">
-                CURRICULUM &amp; INSIGHTS
-              </span>
-              <span className="font-bold text-base sm:text-lg text-[#1E293B] block mt-0.5">
-                Academic Prospectus 2025–26
-              </span>
-            </div>
-
-            <button
-              type="button"
-              className="w-full sm:w-auto bg-[#2B1432] hover:bg-[#3E1C48] text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all text-center cursor-pointer active:scale-95 shadow-xs"
-            >
-              Download PDF
-            </button>
           </div>
         </div>
       </div>
