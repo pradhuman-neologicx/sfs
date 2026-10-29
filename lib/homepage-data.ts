@@ -15,6 +15,17 @@ export interface WhyGoForUsSectionData {
   tabs: WhyGoForUsTab[]
 }
 
+function getOptimizedWhyMediaUrl(mediaUrl: string): string {
+  const normalizedUrl = mediaUrl.toLowerCase()
+
+  if (normalizedUrl.includes("ladder_to_core")) return "/images/ladder-core.webp"
+  if (normalizedUrl.includes("ladder_to_dna")) return "/images/ladder-dna.webp"
+  if (normalizedUrl.includes("ladder_to_bridge")) return "/images/ladder-bridge.webp"
+  if (normalizedUrl.includes("ladder_to_infinite")) return "/images/ladder-infinite.webp"
+
+  return getStrapiMediaUrl(mediaUrl)
+}
+
 /**
  * Fetch Main Hero video URL server-side with 5-minute caching.
  */
@@ -93,7 +104,7 @@ export async function getWhyGoForUsData(): Promise<WhyGoForUsSectionData | null>
         tabTitle: tab.tab_title || "",
         title: tab.banner_title || "",
         description: tab.banner_description || "",
-        gifUrl: mediaUrl ? getStrapiMediaUrl(mediaUrl) : "",
+        gifUrl: mediaUrl ? getOptimizedWhyMediaUrl(mediaUrl) : "",
       }
     })
 
