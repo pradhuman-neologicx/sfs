@@ -6,7 +6,7 @@ import "./globals.css"
 import Navbar from "@/components/navbar"
 import GlobalPreloader from "@/components/global-preloader"
 import ScrollToTop from "@/components/ScrollToTop"
-import Script from "next/script"
+import DeferredAnalytics from "@/components/deferred-analytics"
 
 import { getStrapiMediaUrl, getStrapiHeaders, getStrapiUrl, STRAPI_CONFIG } from "@/lib/strapi"
 
@@ -82,31 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/images/banner vector.svg" as="image" type="image/svg+xml" fetchPriority="high" />
       </head>
       <body className="font-sans antialiased scrollbar-hide">
-        <Script strategy="lazyOnload" src="https://www.googletagmanager.com/gtag/js?id=G-DYD3SQ8J5W" />
-        <Script id="google-analytics" strategy="lazyOnload">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-DYD3SQ8J5W');
-          `}
-        </Script>
-
-        {/* Meta Pixel Code */}
-        <Script id="meta-pixel" strategy="lazyOnload">
-          {`
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '2588193741649765');
-            fbq('track', 'PageView');
-          `}
-        </Script>
+        <DeferredAnalytics />
         <noscript>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
