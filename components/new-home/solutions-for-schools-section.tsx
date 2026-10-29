@@ -65,6 +65,15 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
     const [activeTabId, setActiveTabId] = useState<string>('')
     const [isLoading, setIsLoading] = useState(true)
     const [isMoreOpen, setIsMoreOpen] = useState(false)
+    const [canLoadVideo, setCanLoadVideo] = useState(false)
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            setCanLoadVideo(window.matchMedia('(min-width: 1024px)').matches)
+        }, 0)
+
+        return () => window.clearTimeout(timer)
+    }, [])
 
     useEffect(() => {
         const fetchData = async () => {
@@ -232,7 +241,7 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
 
                     {/* Col 2: Decorative Floating Card 1 */}
                     {currentContent.leftFloatingImages && currentContent.leftFloatingImages.length > 0 && (
-                        <div className="block relative h-full order-3 lg:order-none w-full lg:w-auto">
+                        <div className="hidden lg:block relative h-full order-3 lg:order-none w-full lg:w-auto">
                             <div className="lg:absolute top-0 left-0 flex lg:flex-col flex-row justify-center items-center gap-4 lg:gap-8 w-full pt-0 lg:pt-10 z-0">
                                 {/* Image 1: Hand Raise 1 */}
                                 <div className="relative w-24 h-24 lg:w-32 lg:h-32 hover:scale-105 transition-transform duration-300">
@@ -267,12 +276,14 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                             <div className="w-full flex justify-center items-center py-2 lg:py-0">
                                 {currentContent.centerMedia && currentContent.centerMedia !== '' ? (
                                     /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(currentContent.centerMedia) ? (
+                                        <>
                                         <video
                                             key={currentContent.centerMedia}
-                                            src={currentContent.centerMedia}
+                                            src={canLoadVideo ? currentContent.centerMedia : undefined}
                                             autoPlay
                                             muted
                                             playsInline
+                                            preload="none"
                                             onEnded={(e) => {
                                                 const video = e.currentTarget;
                                                 video.pause();
@@ -280,8 +291,12 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                                     video.currentTime = video.duration;
                                                 }
                                             }}
-                                            className="max-w-full max-h-[280px] sm:max-h-[380px] lg:max-h-[480px] w-auto h-auto object-contain rounded-xl scale-100 lg:scale-[1.3]"
+                                            className="hidden max-w-full max-h-[280px] sm:max-h-[380px] lg:block lg:max-h-[480px] w-auto h-auto object-contain rounded-xl scale-100 lg:scale-[1.3]"
                                         />
+                                        <div className="flex aspect-video w-full max-w-[700px] items-center justify-center rounded-3xl bg-gradient-to-br from-orange-50 to-gray-100 text-center text-sm font-semibold text-gray-500 lg:hidden">
+                                            Explore our school solutions
+                                        </div>
+                                        </>
                                     ) : (
                                         <Image
                                             src={currentContent.centerMedia}
@@ -300,12 +315,14 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                             <div className="relative w-[220px] h-[440px] sm:w-[280px] sm:h-[560px] lg:w-[320px] lg:h-[640px] mt-0 lg:-mt-32 transition-all duration-500">
                                 {currentContent.centerMedia && currentContent.centerMedia !== '' ? (
                                     /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(currentContent.centerMedia) ? (
+                                        <>
                                         <video
                                             key={currentContent.centerMedia}
-                                            src={currentContent.centerMedia}
+                                            src={canLoadVideo ? currentContent.centerMedia : undefined}
                                             autoPlay
                                             muted
                                             playsInline
+                                            preload="none"
                                             onEnded={(e) => {
                                                 const video = e.currentTarget;
                                                 video.pause();
@@ -313,9 +330,13 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
                                                     video.currentTime = video.duration;
                                                 }
                                             }}
-                                            className="w-full h-full object-contain"
+                                            className="hidden w-full h-full object-contain lg:block"
                                             style={{ mixBlendMode: 'multiply' }}
                                         />
+                                        <div className="flex h-full w-full items-center justify-center rounded-3xl bg-gradient-to-br from-orange-50 to-gray-100 text-center text-sm font-semibold text-gray-500 lg:hidden">
+                                            Explore our school solutions
+                                        </div>
+                                        </>
                                     ) : (
                                         <Image
                                             src={currentContent.centerMedia}
@@ -336,7 +357,7 @@ export default function SolutionsForSchoolsSection({ onTabChange }: { onTabChang
 
                     {/* Col 4: Decorative Floating Card 2 */}
                     {currentContent.rightFloatingImages && currentContent.rightFloatingImages.length > 0 && (
-                        <div className="block relative h-full order-4 lg:order-none w-full lg:w-auto">
+                        <div className="hidden lg:block relative h-full order-4 lg:order-none w-full lg:w-auto">
                             <div className="lg:absolute top-0 right-0 flex lg:flex-col flex-row justify-center items-center gap-4 lg:gap-8 w-full pt-0 lg:pt-10 z-0">
                                 {/* Image 1: Hand Raise 2 */}
                                 <div className="relative w-24 h-24 lg:w-32 lg:h-32 hover:scale-105 transition-transform duration-300">

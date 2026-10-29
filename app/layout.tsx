@@ -3,12 +3,10 @@ import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { Inter, Montserrat } from "next/font/google"
 import "./globals.css"
-import dynamic from "next/dynamic"
 import Navbar from "@/components/navbar"
 import GlobalPreloader from "@/components/global-preloader"
+import ScrollToTop from "@/components/ScrollToTop"
 import Script from "next/script"
-
-const ScrollToTop = dynamic(() => import("@/components/ScrollToTop"))
 
 import { getStrapiMediaUrl, getStrapiHeaders, getStrapiUrl, STRAPI_CONFIG } from "@/lib/strapi"
 
