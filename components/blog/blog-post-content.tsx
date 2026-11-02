@@ -108,6 +108,76 @@ const TABLE_OF_CONTENTS = [
   },
 ]
 
+// Visual Chapter Cards displayed on Hero Section (matching Oteria 3-card grid design)
+const HERO_CHAPTER_CARDS = [
+  {
+    id: "core-vision",
+    chapterNum: "01",
+    badge: "Strategic Vision",
+    category: "Architecture & Vision",
+    title: "Building Smarter, Connected Schools",
+    description: "Connecting school leadership, teachers, and digital infrastructure into a cohesive campus ecosystem.",
+    image: "/images/blog/blog_img-001.png",
+    imageAlt: "SchoolsOS Strategic Vision and Connected Digital Ecosystem",
+    readTime: "2 min read",
+  },
+  {
+    id: "morning-challenge",
+    chapterNum: "02",
+    badge: "Daily Reality",
+    category: "Operational Challenge",
+    title: "The Morning Reality in School Management",
+    description: "Overcoming the friction of paper rosters, scattered spreadsheets, and disconnected school software.",
+    image: "/images/blog/blog_img-002.png",
+    imageAlt: "A typical morning in school operations with connected technology",
+    readTime: "2 min read",
+  },
+  {
+    id: "sofisto-ai",
+    chapterNum: "03",
+    badge: "Conversational AI",
+    category: "SOFISTO Assistant",
+    title: "Plain-English Retrieval with SOFISTO AI",
+    description: "Ask questions in conversational natural language to retrieve attendance, timetables, and student details in seconds.",
+    image: "/images/blog/blog_img-003.png",
+    imageAlt: "SOFISTO AI Conversational School Assistant Interface",
+    readTime: "2 min read",
+  },
+  {
+    id: "teacher-support",
+    chapterNum: "04",
+    badge: "Educator Support",
+    category: "Human-Centric Tech",
+    title: "Empowering Administrators & Supporting Teachers",
+    description: "Automating routine paperwork so educators can focus their energy on human empathy, mentorship, and teaching.",
+    image: "/images/blog/blog_img-004.png",
+    imageAlt: "Educators and teachers using digital classroom technology",
+    readTime: "2 min read",
+  },
+  {
+    id: "stakeholders",
+    chapterNum: "05",
+    badge: "Community",
+    category: "Stakeholder Ecosystem",
+    title: "Connected Portals for the Entire School Community",
+    description: "Dedicated, secure mobile and web experiences designed for school leaders, teachers, students, and parents.",
+    image: "/images/blog/blog_img-005.png",
+    imageAlt: "Stakeholder portal interfaces for school community",
+    readTime: "2 min read",
+  },
+  {
+    id: "future-ready",
+    chapterNum: "06",
+    badge: "Future-Ready",
+    category: "Forward-Looking",
+    title: "What Truly Makes a School 'Future-Ready'?",
+    description: "Evaluating educational technology by real utility and long-term learning outcomes rather than just screens.",
+    image: "/images/blog/blog_img-006.png",
+    imageAlt: "Future-ready modern school campus with robotics and STEM learning",
+    readTime: "2 min read",
+  },
+]
+
 // 6 Core Pillars from PDF
 const CORE_PILLARS = [
   {
@@ -511,82 +581,114 @@ export default function BlogPostContent() {
               </div>
             </div>
 
-            {/* Featured Hero Showcase Card */}
-            <div className="mt-4 sm:mt-6 p-3 sm:p-5 lg:p-6 rounded-2xl sm:rounded-3xl bg-surface-container-lowest border border-surface-container shadow-sm flex flex-col gap-3">
-              <div className="relative w-full aspect-[16/9] sm:aspect-[21/10] rounded-xl sm:rounded-2xl overflow-hidden bg-surface-container-low border border-surface-container/60">
-                <Image
-                  src="/images/blog/blog_img-000.png"
-                  alt="School For Schools Ecosystem - AI-Powered School Management"
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1200px"
-                  className="object-contain p-2 sm:p-4"
-                />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-on-surface-variant">
-                <span className="font-semibold text-primary">
-                  SchoolsOS Integrated Campus Architecture
-                </span>
-                <span className="text-[11px] italic">
-                  Unified Cloud Infrastructure &bull; Web &amp; Mobile &bull; Conversational AI
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* 2. TABLE OF CONTENTS / EDITORIAL ROADMAP                                   */}
-        {/* ========================================================================= */}
-        <section className="w-full py-10 sm:py-14 bg-surface-container-low/50 border-b border-surface-container">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl border border-surface-container p-4 sm:p-6 lg:p-10 shadow-sm relative overflow-hidden">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-surface-container">
+            {/* ========================================================================= */}
+            {/* Visual Chapter Cards Grid (Matching Reference Layout from Oteria)         */}
+            {/* ========================================================================= */}
+            <div className="mt-8 sm:mt-10 flex flex-col gap-6">
+              {/* Directory Sub-Header */}
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-surface-container">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed/40 text-primary text-xs font-bold uppercase tracking-wider mb-2">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 text-[#f48120] border border-orange-200/80 text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-[#f48120]" />
-                    <span>Editorial Roadmap</span>
+                    <span>Interactive Chapter Directory</span>
                   </div>
                   <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-on-surface tracking-tight">
-                    Table of Contents
+                    Explore Guide Sections
                   </h2>
-                  <p className="text-xs sm:text-sm text-on-surface-variant mt-1 max-w-xl leading-relaxed">
-                    Explore the 9 core operational, architectural, and educational areas covered in this guide.
+                  <p className="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed max-w-2xl">
+                    Click any chapter card below to jump directly to that in-depth section in the article.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-on-surface-variant font-medium shrink-0">
                   <Clock className="w-4 h-4 text-[#f48120]" />
-                  <span>8 min read • 9 chapters</span>
+                  <span>6 Visual Chapters &bull; Click to Jump</span>
                 </div>
               </div>
 
-              {/* Grid of 9 Chapters */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 pt-5 sm:pt-6">
-                {TABLE_OF_CONTENTS.map((item) => {
-                  const Icon = item.icon
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => scrollToSection(item.id)}
-                      className="group p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-surface-container-low/40 hover:bg-surface-container-low hover:border-[#f48120]/40 border border-surface-container transition-all text-left flex items-start justify-between gap-3 cursor-pointer"
-                    >
-                      <div className="flex items-start gap-3">
-                        <span className="font-mono text-xs font-bold text-[#f48120] px-2 py-1 rounded-lg bg-surface-container-lowest border border-surface-container shrink-0 mt-0.5">
-                          {item.num}
-                        </span>
-                        <div>
-                          <h3 className="text-xs sm:text-sm font-bold text-on-surface group-hover:text-[#f48120] transition-colors flex items-center gap-1.5">
-                            <span>{item.label}</span>
-                          </h3>
-                          <p className="text-xs text-on-surface-variant line-clamp-2 mt-0.5 sm:mt-1 leading-relaxed">
-                            {item.subtitle}
-                          </p>
-                        </div>
+              {/* 3-Column Responsive Grid (1 col mobile, 2 col sm/md, 3 col lg/xl) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 lg:gap-8">
+                {HERO_CHAPTER_CARDS.map((card) => (
+                  <button
+                    key={card.id}
+                    onClick={() => scrollToSection(card.id)}
+                    className="group text-left w-full flex flex-col gap-3.5 cursor-pointer rounded-2xl p-3 sm:p-3.5 bg-surface-container-lowest hover:bg-[#FAF5EE]/70 border border-surface-container hover:border-[#f48120]/60 shadow-xs hover:shadow-md transition-all duration-300"
+                    aria-label={`Jump to chapter: ${card.title}`}
+                  >
+                    {/* Visual Card Image Frame */}
+                    <div className="relative w-full aspect-[16/10] rounded-xl sm:rounded-2xl overflow-hidden bg-gradient-to-br from-[#FAF5EE] via-[#F4EBE0] to-[#EAE0D2] border border-[#E4D7C8]/80 shadow-2xs group-hover:border-[#f48120]/40 transition-colors">
+                      <Image
+                        src={card.image}
+                        alt={card.imageAlt}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-contain p-3 sm:p-4 group-hover:scale-105 transition-transform duration-300 ease-out"
+                      />
+                      {/* Hover Jump Indicator */}
+                      <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#1B2533]/90 text-white text-[10px] sm:text-[11px] font-semibold backdrop-blur-md shadow-xs opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center gap-1">
+                        <span>Jump to Section</span>
+                        <ArrowRight className="w-3 h-3 text-[#f48120]" />
                       </div>
-                      <ArrowRight className="w-4 h-4 text-on-surface-variant group-hover:text-[#f48120] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
-                    </button>
-                  )
-                })}
+                    </div>
+
+                    {/* Content under Image matching Oteria reference */}
+                    <div className="flex flex-col gap-1.5 px-0.5">
+                      <div className="flex items-center justify-between text-[11px] text-on-surface-variant font-medium">
+                        <span className="text-[#f48120] font-bold uppercase tracking-wider">
+                          {card.category}
+                        </span>
+                        <span className="text-on-surface-variant/70">
+                          {card.readTime}
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif lg:font-sans text-base sm:text-lg font-bold text-[#1B2533] leading-snug group-hover:text-[#f48120] transition-colors line-clamp-2">
+                        {card.title}
+                      </h3>
+
+                      <p className="text-xs sm:text-sm text-[#556070] leading-relaxed line-clamp-2 font-sans">
+                        {card.description}
+                      </p>
+
+                      <div className="pt-1 flex items-center gap-1.5 text-xs font-semibold text-[#f48120] group-hover:translate-x-1 transition-transform">
+                        <span>Read Chapter</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Quick Jump Bar for Non-visual Guide Sections */}
+              <div className="mt-2 pt-4 border-t border-surface-container flex flex-col md:flex-row md:items-center justify-between gap-3 bg-surface-container-low/40 p-3.5 sm:p-4 rounded-2xl border border-surface-container">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#f48120] shrink-0" />
+                  <span className="text-xs sm:text-sm font-bold text-on-surface">
+                    Additional Guide Sections:
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => scrollToSection("core-pillars")}
+                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 hover:text-[#f48120] border border-surface-container text-xs font-semibold transition-all cursor-pointer shadow-2xs hover:border-[#f48120]/40 flex items-center gap-1.5"
+                  >
+                    <Layers className="w-3.5 h-3.5 text-[#f48120]" />
+                    <span>6 Core Pillars</span>
+                  </button>
+                  <button
+                    onClick={() => scrollToSection("comparison")}
+                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 hover:text-[#f48120] border border-surface-container text-xs font-semibold transition-all cursor-pointer shadow-2xs hover:border-[#f48120]/40 flex items-center gap-1.5"
+                  >
+                    <Building2 className="w-3.5 h-3.5 text-[#f48120]" />
+                    <span>Systemic Comparison</span>
+                  </button>
+                  <button
+                    onClick={() => scrollToSection("faqs")}
+                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 hover:text-[#f48120] border border-surface-container text-xs font-semibold transition-all cursor-pointer shadow-2xs hover:border-[#f48120]/40 flex items-center gap-1.5"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5 text-[#f48120]" />
+                    <span>11 FAQs</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -598,7 +700,7 @@ export default function BlogPostContent() {
         {/* ========================================================================= */}
         {/* 3. SECTION: STRATEGIC VISION & WHAT IS SCHOOL FOR SCHOOLS                  */}
         {/* ========================================================================= */}
-        <section id="core-vision" className="relative w-full py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-surface via-surface-container-lowest to-surface overflow-hidden">
+        <section id="core-vision" className="relative w-full py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-surface via-surface-container-lowest to-surface overflow-hidden scroll-mt-20 sm:scroll-mt-24">
           {/* Subtle ambient background glow */}
           <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#f48120]/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -697,7 +799,7 @@ export default function BlogPostContent() {
         {/* ========================================================================= */}
         {/* 4. SECTION: THE MORNING CHALLENGE & WHY CONNECTED TECH                     */}
         {/* ========================================================================= */}
-        <section id="morning-challenge" className="w-full py-12 sm:py-16 lg:py-20 bg-surface-container-low">
+        <section id="morning-challenge" className="w-full py-12 sm:py-16 lg:py-20 bg-surface-container-low scroll-mt-20 sm:scroll-mt-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 sm:gap-10 lg:gap-12">
             {/* Header */}
             <div className="max-w-3xl flex flex-col gap-2.5 sm:gap-3">
@@ -819,7 +921,7 @@ export default function BlogPostContent() {
         {/* ========================================================================= */}
         {/* 5. SECTION: 6 CORE EVERYDAY MANAGEMENT PILLARS                             */}
         {/* ========================================================================= */}
-        <section id="core-pillars" className="w-full py-12 sm:py-16 lg:py-20 bg-surface">
+        <section id="core-pillars" className="w-full py-12 sm:py-16 lg:py-20 bg-surface scroll-mt-20 sm:scroll-mt-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 sm:gap-10 lg:gap-12">
             {/* Header with Perfect Wrapping & Spacing */}
             <div className="max-w-3xl flex flex-col gap-2.5 sm:gap-3">
@@ -885,7 +987,7 @@ export default function BlogPostContent() {
         {/* ========================================================================= */}
         {/* 6. SECTION: SOFISTO CONVERSATIONAL AI                                      */}
         {/* ========================================================================= */}
-        <section id="sofisto-ai" className="w-full py-12 sm:py-16 lg:py-20 bg-surface-container-low border-y border-surface-container">
+        <section id="sofisto-ai" className="w-full py-12 sm:py-16 lg:py-20 bg-surface-container-low border-y border-surface-container scroll-mt-20 sm:scroll-mt-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 sm:gap-10 lg:gap-12">
             {/* Header */}
             <div className="max-w-3xl flex flex-col gap-2.5 sm:gap-3">
@@ -986,7 +1088,7 @@ export default function BlogPostContent() {
         {/* ========================================================================= */}
         {/* 7. SECTION: SUPPORTING TEACHERS & ADMINS                                   */}
         {/* ========================================================================= */}
-        <section id="teacher-support" className="w-full py-12 sm:py-16 lg:py-20 bg-surface">
+        <section id="teacher-support" className="w-full py-12 sm:py-16 lg:py-20 bg-surface scroll-mt-20 sm:scroll-mt-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 sm:gap-10 lg:gap-12">
             {/* Header */}
             <div className="max-w-3xl flex flex-col gap-2.5 sm:gap-3">
@@ -1050,7 +1152,7 @@ export default function BlogPostContent() {
         {/* ========================================================================= */}
         {/* 8. SECTION: STAKEHOLDER BENEFIT ECOSYSTEM                                  */}
         {/* ========================================================================= */}
-        <section id="stakeholders" className="w-full py-12 sm:py-16 lg:py-20 bg-surface-container-low">
+        <section id="stakeholders" className="w-full py-12 sm:py-16 lg:py-20 bg-surface-container-low scroll-mt-20 sm:scroll-mt-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 sm:gap-10 lg:gap-12">
             {/* Header */}
             <div className="max-w-3xl flex flex-col gap-2.5 sm:gap-3">
@@ -1142,7 +1244,7 @@ export default function BlogPostContent() {
         {/* ========================================================================= */}
         {/* 9. SECTION: FUTURE-READY SCHOOLS & CRITERIA                                */}
         {/* ========================================================================= */}
-        <section id="future-ready" className="w-full py-12 sm:py-16 lg:py-20 bg-surface">
+        <section id="future-ready" className="w-full py-12 sm:py-16 lg:py-20 bg-surface scroll-mt-20 sm:scroll-mt-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 sm:gap-10 lg:gap-12">
             {/* Header */}
             <div className="max-w-3xl flex flex-col gap-2.5 sm:gap-3">
@@ -1205,7 +1307,7 @@ export default function BlogPostContent() {
         {/* ========================================================================= */}
         <section
           id="comparison"
-          className="w-full py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-stone-50/70 via-white to-stone-50/40 border-y border-surface-container"
+          className="w-full py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-stone-50/70 via-white to-stone-50/40 border-y border-surface-container scroll-mt-20 sm:scroll-mt-24"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 sm:gap-10 lg:gap-12">
             {/* Header */}
@@ -1356,7 +1458,7 @@ export default function BlogPostContent() {
         {/* ========================================================================= */}
         {/* 11. SECTION: FREQUENTLY ASKED QUESTIONS (FAQ ACCORDION)                   */}
         {/* ========================================================================= */}
-        <section id="faqs" className="w-full py-12 sm:py-16 lg:py-20 bg-surface border-t border-surface-container">
+        <section id="faqs" className="w-full py-12 sm:py-16 lg:py-20 bg-surface border-t border-surface-container scroll-mt-20 sm:scroll-mt-24">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 sm:gap-10">
             {/* Header */}
             <div className="text-center flex flex-col items-center gap-2 max-w-2xl mx-auto">

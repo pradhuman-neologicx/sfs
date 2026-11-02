@@ -147,6 +147,7 @@ export default function ErpGetDemoSection({ bgStyle }: ErpGetDemoSectionProps = 
                   resetData[nameAttr] = "";
               });
               setFormData(resetData);
+              router.push("/thank-you");
           } else {
               setErrorMessage(data.error || "Failed to submit enquiry. Please try again.");
           }

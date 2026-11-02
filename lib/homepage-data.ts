@@ -1,6 +1,9 @@
 import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 
+const HOMEPAGE_REVALIDATE_SECONDS = 3600
+const HOMEPAGE_DATA_TIMEOUT_MS = 1000
+
 export interface WhyGoForUsTab {
   id: number
   tabTitle: string
@@ -27,12 +30,13 @@ function getOptimizedWhyMediaUrl(mediaUrl: string): string {
 }
 
 /**
- * Fetch Main Hero video URL server-side with 5-minute caching.
+ * Fetch Main Hero video URL server-side with 1-hour caching.
  */
 export async function getMainHeroVideoUrl(): Promise<string | null> {
   try {
     const json = await fetchStrapi("/api/hero-section?populate=*", {
-      next: { revalidate: 300 },
+      next: { revalidate: HOMEPAGE_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(HOMEPAGE_DATA_TIMEOUT_MS),
     })
 
     const data = json?.data
@@ -60,7 +64,7 @@ export async function getMainHeroVideoUrl(): Promise<string | null> {
 }
 
 /**
- * Fetch Why Go For Us section data server-side with 5-minute caching.
+ * Fetch Why Go For Us section data server-side with 1-hour caching.
  */
 export async function getWhyGoForUsData(): Promise<WhyGoForUsSectionData | null> {
   const defaultTitle = 'Why Go <span class="text-[#E05300]">For</span> Us?'
@@ -70,7 +74,8 @@ export async function getWhyGoForUsData(): Promise<WhyGoForUsSectionData | null>
   try {
     const endpoint = "/api/why-go-for-uses?populate=tabs.banner_media"
     const json = await fetchStrapi(endpoint, {
-      next: { revalidate: 300 },
+      next: { revalidate: HOMEPAGE_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(HOMEPAGE_DATA_TIMEOUT_MS),
     })
 
     if (!json?.data || (Array.isArray(json.data) && json.data.length === 0)) {

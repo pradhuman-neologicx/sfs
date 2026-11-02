@@ -4,6 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
+import { MapPin } from "lucide-react"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 import FooterDetailContainer from "./footer-detail-container"
 
@@ -119,6 +120,16 @@ export default function Footer() {
                                             >
                                                 {link.label}
                                             </a>
+                                        ) : currentHref === "#" ? (
+                                            <span
+                                                className="text-gray-300 text-sm flex items-start gap-2 text-left break-words w-full leading-relaxed"
+                                                style={{ wordBreak: 'break-word' }}
+                                            >
+                                                {(link.label.includes("Unit No") || link.label.toLowerCase().includes("delhi")) && (
+                                                    <MapPin className="w-4 h-4 text-[#F48120] shrink-0 mt-0.5" />
+                                                )}
+                                                <span>{link.label}</span>
+                                            </span>
                                         ) : (
                                             <Link
                                                 href={currentHref}
@@ -173,10 +184,10 @@ export default function Footer() {
                     )}
                 </div>
 
-                {/* Below Copyright line: Container on footer left - ONLY shown on /SchoolsOS */}
+                {/* Below Copyright line: Container on footer - ONLY shown on /SchoolsOS */}
                 {isSchoolsOSPage && (
-                    <div className="mt-8 flex justify-start">
-                        <FooterDetailContainer className="w-full max-w-xl" />
+                    <div className="mt-10 w-full">
+                        <FooterDetailContainer className="w-full" />
                     </div>
                 )}
             </div>

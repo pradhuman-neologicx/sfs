@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Phone, Mail } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock, ShieldCheck, Sparkles } from "lucide-react";
 import Footer from "@/components/new-home/footer";
 
 export const metadata: Metadata = {
-  title: "Application Received — Thank You | School For Schools",
+  title: "Thank You for Your Interest in SchoolsOS | School For Schools",
   description:
-    "We have safely received your inquiry and will review all details within 24 business hours.",
+    "Your enquiry has been received. Our team will connect with you shortly to understand your school’s needs and demonstrate how SchoolsOS simplifies everyday school management.",
   openGraph: {
-    title: "Application Received — Thank You | School For Schools",
+    title: "Thank You for Your Interest in SchoolsOS | School For Schools",
     description:
-      "We have safely received your inquiry and will review all details within 24 business hours.",
+      "Your enquiry has been received. Our team will connect with you shortly to understand your school’s needs and demonstrate how SchoolsOS simplifies everyday school management.",
     url: "https://schoolforschools.ai/thank-you",
     type: "website",
   },
@@ -18,243 +18,153 @@ export const metadata: Metadata = {
 
 export default function ThankYouPage() {
   return (
-    <div className="min-h-screen bg-[#FBF7F0] text-[#1E293B] flex flex-col items-center selection:bg-[#FCEEE6] selection:text-[#C4532B] w-full">
+    <div className="min-h-screen bg-gradient-to-b from-[#F7EFE6] via-[#FAF5EE] to-[#EFE7DC] text-[#1E293B] flex flex-col items-center selection:bg-[#FCEEE6] selection:text-[#C4532B] w-full overflow-x-hidden relative font-sans">
+      {/* Ambient Background Shading Layers */}
+      <div className="absolute inset-0 pointer-events-none -z-0 overflow-hidden" aria-hidden="true">
+        {/* Subtle Architectural Dot Matrix */}
+        <div className="absolute inset-0 bg-[radial-gradient(#D65B2E_0.8px,transparent_0.8px)] [background-size:28px_28px] opacity-[0.035]" />
+
+        {/* Top Radiant Warm Ambient Glow */}
+        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[1100px] max-w-[95vw] h-[540px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#FBD7BE]/55 via-[#F8EDE0]/25 to-transparent blur-3xl" />
+
+        {/* Left Side Soft Terracotta Ambient Shade */}
+        <div className="absolute top-1/4 -left-32 w-[460px] h-[460px] bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-[#F6D0B7]/35 via-[#FAF2E8]/15 to-transparent rounded-full blur-3xl" />
+
+        {/* Right Side Warm Golden Ambient Shade */}
+        <div className="absolute top-1/3 -right-32 w-[480px] h-[480px] bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-[#FCDFCA]/45 via-[#FCF5ED]/20 to-transparent rounded-full blur-3xl" />
+
+        {/* Bottom Shaded Vignette Blending to Footer */}
+        <div className="absolute bottom-0 left-0 right-0 h-44 bg-gradient-to-t from-[#E4D7C8]/70 to-transparent" />
+      </div>
+
       {/* Main Page Content */}
-      <main className="w-full pt-28 sm:pt-32 pb-20 px-4 sm:px-6 lg:px-10 xl:px-14 flex flex-col items-center relative flex-1">
-        {/* Background Subtle Warm Ambient Glow */}
-        <div className="absolute top-16 left-1/2 -translate-x-1/2 w-[900px] max-w-full h-[450px] bg-gradient-to-b from-[#FCEEE6]/70 via-[#FDF8F3]/30 to-transparent rounded-full blur-3xl pointer-events-none -z-0" />
-
-      {/* Main 2-Column Responsive Grid: Left (Hero + Admissions Concierge) & Right (What Happens Next) */}
-      <div className="w-full max-w-[1600px] grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 xl:gap-16 items-start z-10">
+      <main className="w-full pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 md:pb-24 px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 flex flex-col items-center relative flex-1 z-10">
         
-        {/* ========================================================= */}
-        {/* LEFT COLUMN: HERO (NO CONTAINER) + ADMISSIONS CONCIERGE   */}
-        {/* ========================================================= */}
-        <div className="flex flex-col">
-          {/* Top Gradient Accent Bar */}
-          <div className="w-16 h-1 rounded-full bg-gradient-to-r from-[#4A154B] via-[#9B3C58] to-[#E26D46] mb-5" />
-
-          {/* Heading - Unboxed & Natural */}
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-[46px] xl:text-[52px] font-medium tracking-tight text-[#1B2533] leading-[1.14]">
-            Application Received —{" "}
-            <span className="italic font-serif text-[#3D1445] font-normal">
-              Thank
-            </span>{" "}
-            <span className="font-serif text-[#C85327] font-semibold">You!</span>
-          </h1>
-
-          {/* Subtitle / Paragraph */}
-          <p className="text-[#556070] text-sm sm:text-base leading-relaxed mt-4 font-sans">
-            We are delighted to welcome your family to this journey. Our dedicated
-            admissions council has safely received your inquiry and will review
-            all details within{" "}
-            <strong className="font-semibold text-[#1E293B]">
-              24 business hours
-            </strong>
-            .
-          </p>
-
-          {/* Standard Confirmation Metadata Strip (Clean typography, NO pill container) */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3.5 border-y border-[#E8DDD0] my-6 text-xs sm:text-sm">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C7E70]">
-                REF ID:
+        {/* Main 2-Column Responsive Grid */}
+        <div className="w-full max-w-[1340px] grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 xl:gap-16 items-start z-10">
+          
+          {/* ========================================================= */}
+          {/* LEFT COLUMN: HERO CONFIRMATION & CTAS                     */}
+          {/* ========================================================= */}
+          <div className="flex flex-col w-full">
+            {/* Success Pill Badge */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-800 text-xs font-semibold mb-4 w-fit shadow-2xs">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
               </span>
-              <span className="font-mono font-bold text-[#1E293B]">
-                #MK-2025-0842
-              </span>
+              <span>Enquiry Successfully Received</span>
             </div>
-            <span className="hidden sm:inline text-[#D8CEBF]">•</span>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C7E70]">
-                SUBMITTED:
+
+            {/* Top Gradient Accent Bar */}
+            <div className="w-14 sm:w-16 h-1 rounded-full bg-gradient-to-r from-[#4A154B] via-[#9B3C58] to-[#E26D46] mb-4 sm:mb-5" />
+
+            {/* Main Left Heading */}
+            <h1 className="font-serif text-[28px] xs:text-3xl sm:text-4xl lg:text-[34px] xl:text-[38px] font-bold tracking-tight text-[#1B2533] leading-[1.2] break-words">
+              Thank You for Your Interest in{" "}
+              <span className="text-[#C4532B]">
+                SchoolsOS!
               </span>
-              <span className="font-medium text-[#1E293B]">
-                Today, 11:42 AM
+            </h1>
+
+            {/* Paragraph */}
+            <p className="text-[#556070] text-sm sm:text-base leading-relaxed mt-3.5 sm:mt-4 font-sans max-w-xl">
+              Your enquiry has been received. Our team will connect with you
+              shortly to understand your school’s needs and demonstrate how
+              SchoolsOS simplifies everyday school management.
+            </p>
+
+            {/* Status Strip (Enquiry Status: Received) */}
+            <div className="flex items-center gap-3 py-3 sm:py-3.5 border-y border-[#E2D5C5] my-5 sm:my-6 text-xs sm:text-sm max-w-xl">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A7B6E]">
+                Enquiry Status:
               </span>
-            </div>
-            <span className="hidden sm:inline text-[#D8CEBF]">•</span>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C7E70]">
-                STATUS:
-              </span>
-              <span className="font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-2 font-semibold text-emerald-700">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                 Received
               </span>
             </div>
-          </div>
 
-          {/* Action Row */}
-          <div className="flex items-center gap-3">
-            <Link
-              href="/SchoolsOS/dashboard"
-              aria-label="Back to Dashboard"
-              title="Back to Dashboard"
-              className="w-10 h-10 rounded-xl border border-[#D8CEBF] bg-white hover:bg-[#F9F6F0] text-[#334155] hover:text-[#1E293B] transition-all active:scale-95 flex items-center justify-center shadow-2xs shrink-0"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-            <Link
-              href="/contact"
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#D65B2E] to-[#B8441A] hover:from-[#C85025] hover:to-[#A73C14] text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-1.5 active:scale-95"
-            >
-              <span>Book Priority Tour</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          {/* Contact Section Styled Exactly Like User Reference Pattern */}
-          <div className="mt-8 pt-8 border-t border-[#E8DDD0]">
-            <div className="text-sm font-normal text-[#475569] mb-1 font-sans">
-              Contact Us
+            {/* Two Action Buttons - Full-width stacked on mobile, side-by-side on sm+ */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1 w-full max-w-xl">
+              <Link
+                href="/contact"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#C4532B] hover:bg-[#B34017] text-white text-xs sm:text-sm font-semibold shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.98] text-center"
+              >
+                <span>Book a Demo</span>
+                <ArrowRight className="w-4 h-4 text-white shrink-0" />
+              </Link>
+              <Link
+                href="/SchoolsOS"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl border border-[#D5C7B7] bg-white hover:bg-[#FAF6F0] text-[#1B2533] hover:text-[#C4532B] text-xs sm:text-sm font-semibold shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-2 active:scale-[0.98] text-center"
+              >
+                <span>Know More About SchoolsOS</span>
+                <ArrowRight className="w-4 h-4 text-[#C4532B] shrink-0" />
+              </Link>
             </div>
-            <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#1B2533] tracking-tight">
-              Get In Touch
+          </div>
+
+          {/* ========================================================= */}
+          {/* RIGHT COLUMN: DISCOVER SCHOOLSOS & SOFISTO (NO CARD)      */}
+          {/* ========================================================= */}
+          <div className="flex flex-col w-full">
+            {/* Subheading */}
+            <span className="text-xs font-bold uppercase tracking-wider text-[#C4532B] block mb-4">
+              SMARTER SCHOOL MANAGEMENT STARTS HERE
+            </span>
+
+            {/* Top Accent Bar matching Left Column */}
+            <div className="w-14 sm:w-16 h-1 rounded-full bg-gradient-to-r from-[#E26D46] via-[#9B3C58] to-[#4A154B] mb-4 sm:mb-5" />
+
+            {/* Main Heading */}
+            <h2 className="font-serif text-[28px] xs:text-3xl sm:text-4xl lg:text-[34px] xl:text-[38px] font-bold text-[#1B2533] tracking-tight leading-[1.2] mb-3 sm:mb-4">
+              Discover SchoolsOS &amp; SOFISTO
             </h2>
-            <p className="text-sm sm:text-base text-[#475569] mt-3 leading-relaxed max-w-lg font-sans">
-              Have an urgent question or wish to reschedule your consultation?
-              Feel free to reach out to our admissions team directly.
+
+            {/* Description */}
+            <p className="text-[#556070] text-sm sm:text-base leading-relaxed font-sans max-w-xl">
+              Discover how SchoolsOS streamlines academics, administration and
+              daily school operations through one integrated platform.
             </p>
 
-            {/* Contact Card with Phone & Email (Matches User's Reference Card) */}
-            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-7 shadow-xs mt-6 max-w-lg">
-              {/* Phone Row */}
-              <div className="flex items-center gap-4">
-                <Phone className="w-5 h-5 text-[#1A5B40] shrink-0 stroke-[1.75]" />
-                <a
-                  href="tel:+919311898992"
-                  className="text-base sm:text-lg text-[#1E293B] font-medium hover:text-[#C4532B] transition-colors"
-                >
-                  +91 9311898992
-                </a>
+            {/* Secondary Heading: What Is SOFISTO? */}
+            <div className="py-4 sm:py-4.5 border-y border-[#E2D5C5] my-5 sm:my-6 max-w-xl">
+              <div className="flex items-center gap-2 mb-1.5">
+                <Sparkles className="w-4 h-4 text-[#C4532B] shrink-0" />
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#1B2533]">
+                  What Is SOFISTO?
+                </h3>
               </div>
-
-              {/* Divider Line */}
-              <div className="border-b border-[#E2E8F0] my-4 sm:my-5" />
-
-              {/* Email Row */}
-              <div className="flex items-center gap-4">
-                <Mail className="w-5 h-5 text-[#1A5B40] shrink-0 stroke-[1.75]" />
-                <a
-                  href="mailto:info@schoolforschools.ai"
-                  className="text-base sm:text-lg text-[#1E293B] font-medium hover:text-[#C4532B] transition-colors"
-                >
-                  info@schoolforschools.ai
-                </a>
-              </div>
+              <p className="text-xs sm:text-sm text-[#556070] leading-relaxed font-sans">
+                Meet SOFISTO, your AI-powered school assistant, designed to
+                simplify everyday tasks and make day-to-day school management
+                easier.
+              </p>
             </div>
 
-            {/* Subtle Hours & Confirmation Note */}
-            <div className="text-xs text-[#71685C] mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 max-w-lg px-1">
-              <span>Support Hours: Mon–Fri, 9:00 AM – 6:00 PM</span>
-              <span className="text-[#8C7E70]">Receipt dispatched to email</span>
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1 w-full max-w-xl">
+              <Link
+                href="/SchoolsOS"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl border border-[#D5C7B7] bg-white hover:bg-[#FAF6F0] text-[#1B2533] hover:text-[#C4532B] text-xs sm:text-sm font-semibold shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-2 active:scale-[0.98] text-center"
+              >
+                <span>Know More About SchoolsOS</span>
+                <ArrowRight className="w-4 h-4 text-[#C4532B] shrink-0" />
+              </Link>
+              <Link
+                href="/SchoolsOS#sofisto"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#C4532B] hover:bg-[#B34017] text-white text-xs sm:text-sm font-semibold shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.98] text-center"
+              >
+                <span>Discover SOFISTO</span>
+                <Sparkles className="w-4 h-4 text-white shrink-0" />
+              </Link>
             </div>
           </div>
+
         </div>
-
-        {/* ========================================================= */}
-        {/* RIGHT COLUMN: WHAT HAPPENS NEXT (TIMELINE & PROSPECTUS)   */}
-        {/* ========================================================= */}
-        <div className="flex flex-col lg:pt-8 xl:pt-10">
-          {/* Header */}
-          <div className="flex items-end justify-between gap-3 mb-6">
-            <div>
-              <span className="text-[11px] font-bold tracking-wider uppercase text-[#C4532B] block mb-1">
-                NEXT STEPS
-              </span>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1E293B]">
-                What Happens Next
-              </h2>
-            </div>
-
-            <span className="text-xs text-[#71685C] font-medium tracking-wide shrink-0 mb-1">
-              Estimated 2–3 Days
-            </span>
-          </div>
-
-          {/* Stepper Timeline (Separate individual cards, clean connectors) */}
-          <div className="relative flex flex-col gap-4">
-            {/* Step 1 Card */}
-            <div className="relative flex items-start gap-3 sm:gap-4 z-10">
-              <div className="relative flex flex-col items-center shrink-0 self-stretch w-8">
-                <div className="w-8 h-8 rounded-full bg-[#D65B2E] text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0 z-10 mt-4 sm:mt-[22px]">
-                  1
-                </div>
-                {/* Connecting line to Step 2 */}
-                <div className="w-0.5 bg-[#E8DDD0] absolute top-[48px] sm:top-[54px] -bottom-[36px] sm:-bottom-[42px] left-1/2 -translate-x-1/2 z-0" />
-              </div>
-              <div className="flex-1 bg-white border border-[#EFE7DC] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#D65B2E]/40 transition-colors">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-bold text-[#1E293B] text-base sm:text-lg">
-                    Application Review
-                  </h3>
-                  <span className="text-xs font-semibold text-amber-700 shrink-0">
-                    In Progress
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-[#64748B] mt-2 leading-relaxed">
-                  Our admissions council evaluates submitted student records,
-                  academic focus areas, and class cohort availability with
-                  attentive care.
-                </p>
-              </div>
-            </div>
-
-            {/* Step 2 Card */}
-            <div className="relative flex items-start gap-3 sm:gap-4 z-10">
-              <div className="relative flex flex-col items-center shrink-0 self-stretch w-8">
-                <div className="w-8 h-8 rounded-full bg-white border-2 border-[#D8CEBF] text-[#71685C] font-bold flex items-center justify-center text-sm shrink-0 z-10 mt-4 sm:mt-[22px]">
-                  2
-                </div>
-                {/* Connecting line to Step 3 */}
-                <div className="w-0.5 bg-[#E8DDD0] absolute top-[48px] sm:top-[54px] -bottom-[36px] sm:-bottom-[42px] left-1/2 -translate-x-1/2 z-0" />
-              </div>
-              <div className="flex-1 bg-white border border-[#EFE7DC] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#D65B2E]/40 transition-colors">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-bold text-[#1E293B] text-base sm:text-lg">
-                    Admissions Consultation
-                  </h3>
-                  <span className="text-xs font-medium text-[#64748B] shrink-0">
-                    Within 24 hrs
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-[#64748B] mt-2 leading-relaxed">
-                  A dedicated counselor contacts your family via phone or
-                  scheduled video call to understand your child&apos;s distinct
-                  aspirations and address questions.
-                </p>
-              </div>
-            </div>
-
-            {/* Step 3 Card */}
-            <div className="relative flex items-start gap-3 sm:gap-4 z-10">
-              <div className="relative flex flex-col items-center shrink-0 w-8">
-                <div className="w-8 h-8 rounded-full bg-white border-2 border-[#D8CEBF] text-[#71685C] font-bold flex items-center justify-center text-sm shrink-0 z-10 mt-4 sm:mt-[22px]">
-                  3
-                </div>
-              </div>
-              <div className="flex-1 bg-white border border-[#EFE7DC] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#D65B2E]/40 transition-colors">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-bold text-[#1E293B] text-base sm:text-lg">
-                    Campus Visit &amp; Prospectus Handover
-                  </h3>
-                  <span className="text-xs font-semibold text-[#C4532B] shrink-0">
-                    Final Step
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-[#64748B] mt-2 leading-relaxed">
-                  Experience our innovative classrooms, maker labs, and arts
-                  pavilion firsthand with an immersive personal campus
-                  walkthrough.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
       </main>
 
-      {/* Global Application Footer */}
+      {/* Global Application Footer with Quick Links, Legal Links & Contact details */}
       <Footer />
     </div>
   );

@@ -250,13 +250,14 @@
   /* Custom Footer Scrollbar */
   .custom-footer-scroll::-webkit-scrollbar {
     display: block !important;
-    width: 5px !important;
+    width: 6px !important;
   }
   .custom-footer-scroll::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.03) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-radius: 4px !important;
   }
   .custom-footer-scroll::-webkit-scrollbar-thumb {
-    background: #3f393b !important;
+    background: #524c4e !important;
     border-radius: 4px !important;
   }
   .custom-footer-scroll::-webkit-scrollbar-thumb:hover {

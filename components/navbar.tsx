@@ -34,7 +34,7 @@ const DEFAULT_NAV_ITEMS: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about-us" },
   { label: "SchoolsOS", href: "/SchoolsOS" },
-  { label: "Robotics & STEM", href: "/robotics-ai-stem" },
+  { label: "Robotics-AI-STEM", href: "/robotics-ai-stem" },
   { label: "Blog", href: "/blog" },
   { label: "Resources", href: "/resources" },
   { label: "Contact", href: "/contact" },
@@ -67,7 +67,6 @@ export default function Navbar() {
 
         // Handle logo
         const logoData = json?.data?.logo || json?.data?.attributes?.logo?.data || json?.data?.attributes?.logo
-
         if (logoData) {
           const logo = Array.isArray(logoData) ? logoData[0] : logoData
           const logoObj = logo?.attributes || logo
@@ -97,7 +96,7 @@ export default function Navbar() {
             const title = opt.Titel || ""
             if (!title) return
             
-            const label = title.trim()
+            let label = title.trim()
             const href = getHref(label)
             
             const lowerLabel = label.toLowerCase()
@@ -107,6 +106,11 @@ export default function Navbar() {
             // User requested to completely remove "Our Leaders" and "Thank You" from the navbar
             if (isOurLeaders || isThankYou) {
               return
+            }
+
+            // Update Robotics label to Robotics-AI-STEM
+            if (lowerLabel.includes("robotics") || lowerLabel.includes("stem")) {
+              label = "Robotics-AI-STEM"
             }
             
             fetchedItems.push({ label, href })

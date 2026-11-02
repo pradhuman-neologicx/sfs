@@ -14,12 +14,16 @@ export default function DeferredAnalytics() {
     const timer = window.setTimeout(enable, DEFER_MS)
 
     window.addEventListener("pointerdown", enable, { once: true, passive: true })
+    window.addEventListener("touchstart", enable, { once: true, passive: true })
     window.addEventListener("keydown", enable, { once: true, passive: true })
+    window.addEventListener("scroll", enable, { once: true, passive: true })
 
     return () => {
       window.clearTimeout(timer)
       window.removeEventListener("pointerdown", enable)
+      window.removeEventListener("touchstart", enable)
       window.removeEventListener("keydown", enable)
+      window.removeEventListener("scroll", enable)
     }
   }, [])
 
@@ -27,7 +31,19 @@ export default function DeferredAnalytics() {
 
   return (
     <>
-      <Script strategy="afterInteractive" src="https://www.googletagmanager.com/gtag/js?id=G-DYD3SQ8J5W" />
+      {/* Google Tag Manager (GTM-NMM7Q8NJ) */}
+      <Script
+        id="gtm-script"
+        strategy="afterInteractive"
+        src="https://www.googletagmanager.com/gtm.js?id=GTM-NMM7Q8NJ"
+      />
+
+      {/* Google Analytics 4 (G-DYD3SQ8J5W) & Shared DataLayer Initialization */}
+      <Script
+        id="google-gtag"
+        strategy="afterInteractive"
+        src="https://www.googletagmanager.com/gtag/js?id=G-DYD3SQ8J5W"
+      />
       <Script id="google-analytics" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
@@ -36,6 +52,8 @@ export default function DeferredAnalytics() {
           gtag('config', 'G-DYD3SQ8J5W');
         `}
       </Script>
+
+      {/* Meta Pixel */}
       <Script id="meta-pixel" strategy="afterInteractive">
         {`
           !function(f,b,e,v,n,t,s)

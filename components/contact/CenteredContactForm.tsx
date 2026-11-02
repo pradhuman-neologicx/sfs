@@ -116,6 +116,7 @@ export default function CenteredContactForm() {
                     resetData[nameAttr] = "";
                 });
                 setFormData(resetData);
+                router.push("/thank-you");
             } else {
                 setStatus("error");
                 setErrorMessage(data.error || "Failed to submit. Please try again.");

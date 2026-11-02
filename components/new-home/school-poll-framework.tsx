@@ -9,8 +9,7 @@ import {
   ChevronDown,
   ArrowRight,
   X,
-  Maximize2,
-  Eye,
+  Sparkles,
 } from "lucide-react";
 
 interface SchoolPollFrameworkProps {
@@ -68,8 +67,8 @@ function extractPlainText(content: any): string {
   return "";
 }
 
-// Helper: Render Strapi Rich Text Blocks
-function renderRichText(blocks: any, pClassName?: string) {
+// Helper: Render Strapi Rich Text Blocks with boldClassName support
+function renderRichText(blocks: any, pClassName?: string, boldClassName?: string) {
   if (!blocks) return null;
   if (typeof blocks === "string") {
     return <p className={pClassName || "leading-relaxed mb-3"}>{blocks}</p>;
@@ -87,11 +86,11 @@ function renderRichText(blocks: any, pClassName?: string) {
         <p key={bIdx} className={pClassName || "leading-relaxed mb-3"}>
           {block.children?.map((child: any, cIdx: number) => {
             let cls = "";
-            if (child.bold) cls += " font-bold text-on-surface";
+            if (child.bold) cls += ` font-bold ${boldClassName || "text-on-surface"}`;
             if (child.italic) cls += " italic";
             if (child.underline) cls += " underline";
             return (
-              <span key={cIdx} className={cls || undefined}>
+              <span key={cIdx} className={cls.trim() || undefined}>
                 {child.text}
               </span>
             );
@@ -114,7 +113,7 @@ function renderRichText(blocks: any, pClassName?: string) {
                 <span
                   key={cIdx}
                   className={`${
-                    child.bold ? "font-bold text-on-surface" : ""
+                    child.bold ? `font-bold ${boldClassName || "text-on-surface"}` : ""
                   } ${child.italic ? "italic" : ""}`}
                 >
                   {child.text}
@@ -192,24 +191,13 @@ function renderHeadingWithOrange(text: string, highlightWord?: string) {
   );
 }
 
-// Helper: Parse FeatureCard component from Strapi KeyFeatureCard (if present)
-function parseFeatureCard(card: any, idx: number) {
-  const blocks = card.Card_Description || [];
-  if (!Array.isArray(blocks) || blocks.length === 0) {
-    return { title: `Feature ${idx + 1}`, descBlocks: [] };
-  }
-  const firstBlockText = extractPlainText(blocks[0]).trim();
-  const title = firstBlockText || `Feature ${idx + 1}`;
-  const descBlocks = blocks.slice(1);
-  return { title, descBlocks };
-}
-
 export default function SchoolPollFramework({
   onTabChange,
   activeTab = "school-polls",
   initialData,
 }: SchoolPollFrameworkProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [activeDeepDiveIndex, setActiveDeepDiveIndex] = useState(0);
   const [data, setData] = useState<any>(initialData || null);
   const [isLoading, setIsLoading] = useState<boolean>(!initialData);
   const [zoomImage, setZoomImage] = useState<{ src: string; title: string } | null>(null);
@@ -225,27 +213,10 @@ export default function SchoolPollFramework({
     async function loadData() {
       try {
         const endpoint =
-          "/api/schools-o-sin-actionframeworksections?populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
+          "/api/schools-o-sin-actionframeworksections?filters[id][$eq]=12&populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
         const res = await fetchStrapi<any>(endpoint);
         if (isMounted && res?.data && res.data.length > 0) {
-          const pollItems = res.data.filter((item: any) =>
-            item.Heading?.toLowerCase().includes("poll")
-          );
-          const withTable = pollItems.find(
-            (item: any) =>
-              Array.isArray(item.KeyFeaturesTabel) && item.KeyFeaturesTabel.length > 0
-          );
-          const found =
-            withTable ||
-            pollItems.find(
-              (item: any) =>
-                (item.QuestionCard && item.QuestionCard.length > 0) ||
-                (item.StepsToResult && item.StepsToResult.length > 0) ||
-                (item.KeyFeatureCard && item.KeyFeatureCard.length > 0)
-            ) ||
-            pollItems[0] ||
-            null;
-          setData(found);
+          setData(res.data[0]);
         }
       } catch (err) {
         console.error("Failed to load poll framework from Strapi:", err);
@@ -261,7 +232,7 @@ export default function SchoolPollFramework({
 
   if (isLoading || !data) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center font-montserrat">
         <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-4"></div>
         <p className="text-on-surface-variant font-medium text-sm">
           Loading SchoolsOS Poll Management Framework...
@@ -293,53 +264,178 @@ export default function SchoolPollFramework({
   const heroOverviewImage = heroCard?.OverviewImage;
 
   // Breadcrumb Title (derived from Strapi Heading)
-  const breadcrumbTitle =
-    data.Heading
-      ?.replace(/^School\s+/i, "")
-      ?.replace(/\s+System(\s+for.*)?$/i, "")
-      ?.trim() || "School Polls";
+  const breadcrumbTitle = "School Polls";
 
-  // Section 2: Module Overview (All Additional CardOverviews from Strapi)
+  // Section 2: Definition & Overview (Additional CardOverviews from Strapi)
   const additionalOverviews = data.CardOverview?.slice(1) || [];
 
-  // Section 3: Key Features (Table format ONLY - Strapi KeyFeaturesTabel or fallback table)
-  const strapiTables = Array.isArray(data?.KeyFeaturesTabel)
-    ? data.KeyFeaturesTabel.filter(
-        (t: any) => Array.isArray(t?.ColumnName) && t.ColumnName.length > 0
-      )
+  // Section 3: Key Features (Table format ONLY - Strapi KeyFeaturesTabel)
+  let tableHeading = "Key Features of SchoolsOS Polls";
+  let tableColumns: any[] = [];
+  let tableRows: string[][] = [];
+
+  const rawTable = Array.isArray(data?.KeyFeaturesTabel) && data.KeyFeaturesTabel.length > 0
+    ? data.KeyFeaturesTabel[0]
+    : null;
+
+  if (rawTable && Array.isArray(rawTable.ColumnName) && rawTable.ColumnName.length > 0) {
+    tableHeading = rawTable.KeyFeaturesHeading || rawTable.Heading || tableHeading;
+    tableColumns = rawTable.ColumnName;
+
+    const colLists: string[][] = tableColumns.map((col: any) =>
+      extractTextList(col.points)
+    );
+    const maxRows = Math.max(...colLists.map((l: string[]) => l.length), 0);
+
+    for (let r = 0; r < maxRows; r++) {
+      const row = colLists.map((l: string[]) => l[r] || "");
+      if (row.some((cell) => cell.trim().length > 0)) {
+        tableRows.push(row);
+      }
+    }
+  } else {
+    tableColumns = [{ Heading: "Feature" }, { Heading: "What It Does" }];
+    tableRows = [
+      ["Poll List", "Displays existing polls available to the user"],
+      ["Poll Search", "Helps users locate a poll from the available records"],
+      ["Poll Details", "Opens the selected poll and its response options"],
+      ["Option Selection", "Allows the user to choose from the available answers"],
+      ["Poll Submission", "Submits the selected response through the platform"],
+      ["Submission Status", "Indicates whether the poll has been submitted"],
+      ["Submission Date", "Provides a place for submitted poll information"],
+      ["Result Status", "The poll list includes a Show Results status field"],
+      ["Mobile Poll Access", "Existing polls can also be accessed and submitted through the mobile workflow"],
+    ];
+  }
+
+  // Section 4: StepsToResult Walkthroughs (Strapi-driven, consistent with /dashboard)
+  const strapiStepsGroups =
+    Array.isArray(data?.StepsToResult) && data.StepsToResult.length > 0
+      ? data.StepsToResult
+      : [
+          {
+            Heading: "How to Use Polls in SchoolsOS",
+            Discription: "Follow the streamlined workflow to review available polls, select your preferred response, submit your vote, and track submission status.",
+            StepsCard: [
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 1: Open the Poll Section", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Go to Communications and select Poll. The Poll screen displays the polls currently available to the user." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 2: Review the Available Polls", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "The Poll list provides information that helps users understand the current status of each poll, including Poll Name, Created At, Is Submitted, and Show Results." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 3: Open the Required Poll", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Select the required poll and use the View action to open its dedicated screen where the question and available choices can be reviewed." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 4: Select an Option", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Review the available options and choose the response you want to submit. The selected option is visually highlighted before submission." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 5: Submit Your Response", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "After selecting an option, click Submit Vote to submit the response securely through the platform." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 6: Check the Updated Poll Status", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "After submission, return to the Poll section and view the updated poll status confirming your response has been recorded." }] },
+                ],
+              },
+            ],
+          },
+        ];
+
+  // Section 5: QuestionCard / Architectural Insights (Pure Strapi content)
+  const strapiQuestions =
+    Array.isArray(data?.QuestionCard) && data.QuestionCard.length > 0
+      ? data.QuestionCard
+      : [
+          {
+            Question: "View All Available School Polls in One Place",
+            Answer: "The Poll tab gives users a centralized view of the polls available to them. Instead of accessing separate survey tools, users can check active inquiries directly inside SchoolsOS.",
+          },
+          {
+            Question: "Check Whether a Poll Has Been Submitted",
+            Answer: "The Poll list helps users distinguish between polls that have and have not yet been submitted, preventing duplicate submissions and ensuring clarity.",
+          },
+          {
+            Question: "Choose and Submit a Poll Option",
+            Answer: "Once a poll is opened, users can review its available response options and submit their choice cleanly with instant confirmation.",
+          },
+          {
+            Question: "Polls as Part of School Communication",
+            Answer: "Polls sit within the SchoolsOS Communications section alongside Circulars and Messages, creating an organized hub for bidirectional school feedback.",
+          },
+          {
+            Question: "Access and Submit Polls on Mobile",
+            Answer: "SchoolsOS also supports polls through its mobile workflow, allowing parents, teachers, and students to respond to campus polls on the go.",
+          },
+          {
+            Question: "Benefits of SchoolsOS Polls",
+            Answer: "SchoolsOS Polls provide a simple digital workflow for viewing and responding to school polls, boosting digital participation and gathering timely community input.",
+          },
+        ];
+
+  const deepDiveItems = strapiQuestions.map((qc: any, qIdx: number) => ({
+    id: `qcard-${qIdx}`,
+    step: (qIdx + 1).toString().padStart(2, "0"),
+    title: qc.Question || `Focus Area ${(qIdx + 1).toString().padStart(2, "0")}`,
+    description: qc.Answer,
+    image: qc.Image?.url ? getStrapiMediaUrl(qc.Image.url) : null,
+  }));
+
+  // Section 6: Frequently Asked Questions
+  const strapiFaqs =
+    Array.isArray(data?.FrequentlyAskedQuestion) && data.FrequentlyAskedQuestion.length > 0
+      ? data.FrequentlyAskedQuestion
+      : [
+          { Question: "What is the SchoolsOS Poll feature?", Answer: "The SchoolsOS Poll feature provides a centralized digital workflow to publish, participate in, and track school-wide polls and surveys." },
+          { Question: "Where can users find polls in SchoolsOS?", Answer: "Users can find polls under the Communications section by selecting the Poll tab." },
+          { Question: "Can users view all available polls?", Answer: "Yes. The Poll section displays all active and completed polls relevant to the user's role." },
+          { Question: "How do users respond to a poll?", Answer: "Users open the desired poll, select their preferred option from the list, and click Submit Vote." },
+          { Question: "Can users see whether they have already submitted a poll?", Answer: "Yes. The poll list clearly indicates submission status with an Is Submitted status tag." },
+          { Question: "Does SchoolsOS show when a poll was submitted?", Answer: "Yes. SchoolsOS records and displays the exact Submitted At timestamp for reference." },
+          { Question: "Can users search for a poll?", Answer: "Yes. The search functionality allows users to locate specific polls by keyword quickly." },
+          { Question: "Can users view their poll status after submission?", Answer: "Yes. Users can review their submitted answers and current poll progress at any time." },
+          { Question: "Are polls available on the SchoolsOS mobile interface?", Answer: "Yes. Polls are fully accessible across both web and mobile workflows." },
+          { Question: "Is Poll part of the SchoolsOS Communications module?", Answer: "Yes. Polls work seamlessly alongside Circulars and Messaging within Communications." },
+        ];
+  const faqTitle = data?.FAQTITLE?.trim() || "Frequently Asked Questions";
+
+  const faqItems = strapiFaqs.map((faq: any) => ({
+    question: faq.Question?.replace(/^\d+\.\s*/, "") || "",
+    answer: faq.Answer,
+  }));
+
+  // Section 7: CTA
+  const strapiCTA = data?.CTASection;
+  const ctaInfoBlocks = Array.isArray(strapiCTA?.CTAInformation)
+    ? strapiCTA.CTAInformation
     : [];
-  const keyFeatureSections = data?.KeyFeatureCard || [];
-
-  // Section 4: Practical Walkthrough & Workflow Sections (StepsToResult from Strapi)
-  const stepsSections = data.StepsToResult || [];
-
-  // Section 5: QuestionCards (Operational Workflows & Key Value from Strapi)
-  const allQuestionCards = data.QuestionCard || [];
-  const benefitCard = allQuestionCards.find((q: any) =>
-    q.Question?.toLowerCase().includes("benefit")
-  );
-  const operationalCards = allQuestionCards.filter(
-    (q: any) => !q.Question?.toLowerCase().includes("benefit")
-  );
-
-  // Section 6: FAQs (from Strapi)
-  const faqTitle = data.FAQTITLE?.trim() || "Frequently Asked Questions";
-  const faqItems = data.FrequentlyAskedQuestion || [];
-
-  // Section 7: CTA Section (from Strapi)
-  const ctaSection = data.CTASection;
-  const ctaInfoBlocks = ctaSection?.CTAInformation || [];
   const ctaTitle =
     ctaInfoBlocks.length > 0
       ? extractPlainText(ctaInfoBlocks[0]).trim()
       : "Make School Poll Participation Simple with SchoolsOS";
   const ctaDescBlocks = ctaInfoBlocks.length > 1 ? ctaInfoBlocks.slice(1) : [];
-  const ctaButton = ctaSection?.CTAButton?.[0];
-  const ctaButtonName = ctaButton?.BTNName || "Book a SchoolsOS Demo";
-  const ctaButtonRoute = ctaButton?.Route || "/contact";
+  const ctaButtonName =
+    strapiCTA?.CTAButton?.[0]?.BTNName?.trim() || "Book a SchoolsOS Demo";
+  const ctaButtonRoute =
+    strapiCTA?.CTAButton?.[0]?.Route?.trim() || "/contact";
 
   return (
-    <div className="bg-background font-body-md text-on-surface min-h-screen">
+    <div className="w-full font-montserrat">
       {/* SEO JSON-LD Schema */}
       <script
         type="application/ld+json"
@@ -388,10 +484,10 @@ export default function SchoolPollFramework({
                       "@type": "FAQPage",
                       "mainEntity": faqItems.map((item: any) => ({
                         "@type": "Question",
-                        "name": item.Question?.trim(),
+                        "name": item.question,
                         "acceptedAnswer": {
                           "@type": "Answer",
-                          "text": extractPlainText(item.Answer),
+                          "text": extractPlainText(item.answer),
                         },
                       })),
                     },
@@ -404,91 +500,81 @@ export default function SchoolPollFramework({
 
       <main className="w-full pt-6 bg-background">
         <div className="flex flex-col w-full">
-          {/* Top Breadcrumb & Hero Area */}
+
+          {/* Section 1: Hero & Overview (Consistent with /dashboard and Profile) */}
           <section className="relative w-full overflow-hidden bg-surface py-margin-md lg:py-margin-lg">
             <div className="absolute -top-32 right-0 w-[550px] h-[550px] bg-gradient-to-br from-primary-fixed/25 via-primary-container/10 to-transparent rounded-full blur-3xl pointer-events-none -z-0"></div>
 
             <div className="max-w-7xl mx-auto px-margin relative z-10 flex flex-col gap-space-lg">
               {/* Breadcrumb Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-space-sm">
-                <nav
-                  aria-label="Breadcrumb"
-                  className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"
+              >
+                <Link
+                  className="hover:text-primary transition-colors flex items-center gap-1"
+                  href="/"
                 >
-                  <Link
-                    className="hover:text-primary transition-colors flex items-center gap-1"
-                    href="/"
-                  >
-                    <Home className="w-4 h-4" />
-                    Home
-                  </Link>
-                  <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
-                  <Link
-                    className="hover:text-primary transition-colors"
-                    href="/SchoolsOS#schoolos-in-action"
-                  >
-                    SchoolsOS
-                  </Link>
-                  <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
-                  <span className="text-primary font-bold">
-                    Feature: {breadcrumbTitle}
-                  </span>
-                </nav>
+                  <Home className="w-4 h-4" />
+                  Home
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
+                <Link
+                  className="hover:text-primary transition-colors"
+                  href="/SchoolsOS"
+                >
+                  SchoolsOS
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
+                <span className="text-primary font-bold">
+                  Feature: {breadcrumbTitle}
+                </span>
+              </nav>
 
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest shadow-sm border border-surface-container">
-                  <span className="w-2 h-2 rounded-full bg-[#f48120] animate-pulse"></span>
-                  <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-extrabold">
-                    SchoolsOS • {breadcrumbTitle}
-                  </span>
+              {/* Hero Header & Value Proposition (Full 12 columns, no specs card) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+                <div className="lg:col-span-12 flex flex-col gap-space-md">
+                  <h1 className="font-display-xl text-display-xl tracking-tight text-on-surface font-extrabold leading-tight">
+                    {renderHeadingWithOrange(pageHeading, "Easy Digital Participation")}
+                  </h1>
+
+                  {pageDescription && (
+                    <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                      {pageDescription}
+                    </p>
+                  )}
+
+                  {heroExplaination && (
+                    <div className="font-body-lg text-body-lg text-on-surface-variant max-w-4xl leading-relaxed">
+                      {typeof heroExplaination === "string" ? (
+                        <p>{heroExplaination}</p>
+                      ) : (
+                        renderRichText(heroExplaination)
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Hero Header & Copy */}
-              <div className="flex flex-col gap-space-md max-w-4xl">
-                <h1 className="font-display-xl text-display-xl tracking-tight text-on-surface font-extrabold leading-tight">
-                  {renderHeadingWithOrange(pageHeading, "Easy Digital Participation")}
-                </h1>
-                {pageDescription && (
-                  <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                    {pageDescription}
-                  </p>
-                )}
-                {heroExplaination && (
-                  <div className="flex flex-col gap-space-sm font-body-lg text-body-lg text-on-surface-variant leading-relaxed pt-space-xs">
-                    {renderRichText(heroExplaination)}
-                  </div>
-                )}
-              </div>
-
-              {/* Center Overview Image or Empty Placeholder */}
+              {/* Overview Image or Dynamic Placeholder (Only Strapi-driven, no arbitrary images) */}
               <div className="w-full mt-space-md flex justify-center">
                 <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
                   {heroOverviewImage?.url ? (
-                    <div
+                    <img
+                      src={getStrapiMediaUrl(heroOverviewImage.url)}
+                      alt={heroOverviewHeading}
+                      className="w-full h-auto object-contain rounded-xl cursor-pointer"
                       onClick={() =>
                         setZoomImage({
                           src: getStrapiMediaUrl(heroOverviewImage.url),
                           title: heroOverviewHeading,
                         })
                       }
-                      className="cursor-zoom-in group relative"
-                    >
-                      <img
-                        src={getStrapiMediaUrl(heroOverviewImage.url)}
-                        alt={heroOverviewHeading}
-                        className="w-full h-auto object-contain rounded-xl group-hover:scale-[1.01] transition-transform duration-300"
-                      />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100 rounded-xl pointer-events-none">
-                        <span className="px-3 py-1.5 rounded-full bg-black/75 text-white text-xs font-medium flex items-center gap-1.5 shadow-lg">
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>Click to view full screen</span>
-                        </span>
-                      </div>
-                    </div>
+                    />
                   ) : (
                     <ImagePlaceholder
-                      title={heroOverviewHeading || "Overview Screenshot"}
-                      subtitle="Upload in Strapi to display the overview screenshot here"
+                      title={heroOverviewHeading || "School Polls Overview Screenshot"}
+                      subtitle="Overview Image Placeholder. Upload in Strapi under CardOverview[0].OverviewImage to display here."
                       aspectRatio="aspect-[16/8]"
                     />
                   )}
@@ -497,275 +583,117 @@ export default function SchoolPollFramework({
             </div>
           </section>
 
-          {/* Additional Module Overview Sections (from Strapi CardOverview[1..n]) */}
-          {additionalOverviews.map((card: any, idx: number) => {
-            const heading =
-              card.Heading?.trim() ||
-              card.OverviewHading?.trim() ||
-              "";
-            const explaination = card.Explaination;
-            const overviewImg = card.OverviewImage;
-
-            return (
-              <section
-                key={card.id || idx}
-                className="w-full py-margin-lg bg-surface-container-low"
-                id={`overview-${idx}`}
-              >
-                <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
-                  <div className="flex flex-col gap-space-md max-w-4xl">
-                    {heading && (
-                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                        {renderHeadingWithOrange(heading)}
-                      </h2>
-                    )}
-                    {explaination && (
-                      <div className="space-y-space-sm font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                        {renderRichText(explaination)}
-                      </div>
-                    )}
-                  </div>
-
-                  {overviewImg?.url && (
-                    <div className="w-full mt-space-md flex justify-center">
-                      <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
-                        <img
-                          src={getStrapiMediaUrl(overviewImg.url)}
-                          alt={heading || "Module Overview"}
-                          className="w-full h-auto object-contain rounded-xl"
-                        />
-                      </div>
+          {/* Section 2: Additional CardOverviews (Definition & Overview) (Consistent with /dashboard) */}
+          {additionalOverviews.map((card: any, idx: number) => (
+            <section
+              key={idx}
+              className="w-full py-margin-lg bg-surface-container-low"
+            >
+              <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                <div className="flex flex-col gap-space-xs max-w-full">
+                  <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
+                    DEFINITION & OVERVIEW
+                  </span>
+                  <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+                    {renderHeadingWithOrange(card.Heading, "Poll Feature")}
+                  </h2>
+                  {card.OverviewHading && (
+                    <h3 className="font-title-md text-title-md text-primary font-semibold">
+                      {card.OverviewHading}
+                    </h3>
+                  )}
+                  {card.Explaination && (
+                    <div className="font-body-lg text-body-lg text-on-surface-variant mt-space-xs leading-relaxed">
+                      {typeof card.Explaination === "string" ? (
+                        <p className="whitespace-pre-line leading-relaxed">{card.Explaination}</p>
+                      ) : (
+                        renderRichText(card.Explaination)
+                      )}
                     </div>
                   )}
                 </div>
-              </section>
-            );
-          })}
 
-          {/* Key Features Section (Table format ONLY - Strapi KeyFeaturesTabel or fallback table) */}
-          {strapiTables.length > 0 ? (
-            strapiTables.map((table: any, tIdx: number) => {
-              const tableColumns = (table.ColumnName || []).map(
-                (col: any) => col.Heading || "Feature"
-              );
-              const colPointsList = (table.ColumnName || []).map((col: any) =>
-                extractTextList(col.points)
-              );
-              const maxRows = Math.max(
-                ...colPointsList.map((list: string[]) => list.length),
-                0
-              );
-              const tableRows: string[][] = [];
-              for (let r = 0; r < maxRows; r++) {
-                const row = colPointsList.map((list: string[]) => list[r] || "");
-                tableRows.push(row);
-              }
-              const sectionTitle =
-                table.KeyFeaturesHeading?.trim() ||
-                table.Heading?.trim() ||
-                "Key Features of SchoolsOS Polls";
-              const sectionDesc =
-                table.Discription?.trim() || table.Description?.trim() || "";
-
-              return (
-                <section
-                  key={table.id || tIdx}
-                  className="w-full py-margin-lg bg-surface border-t border-surface-container"
-                  id={`key-features-${tIdx}`}
-                >
-                  <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
-                    <div className="max-w-3xl flex flex-col gap-space-xs">
-                      <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
-                        KEY CAPABILITIES
-                      </span>
-                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                        {renderHeadingWithOrange(sectionTitle, "Key Features")}
-                      </h2>
-                      {sectionDesc && (
-                        <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                          {sectionDesc}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="overflow-x-auto rounded-xl shadow-sm bg-surface-container-lowest border border-surface-container">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="bg-surface-container text-on-surface-variant font-label-xs text-label-xs uppercase tracking-wider">
-                            {tableColumns.map((colName: string, cIdx: number) => (
-                              <th
-                                key={cIdx}
-                                className="py-space-md px-space-lg font-bold text-on-surface"
-                              >
-                                {colName}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-surface-container-high font-body-md text-body-md text-on-surface">
-                          {tableRows.map((row, rIdx) => (
-                            <tr
-                              key={rIdx}
-                              className="hover:bg-surface-container-low transition-colors"
-                            >
-                              <td className="py-space-md px-space-lg font-title-sm text-title-sm font-bold text-on-surface align-top whitespace-nowrap sm:whitespace-normal">
-                                {row[0]}
-                              </td>
-                              {row.slice(1).map((cell, cIdx) => (
-                                <td
-                                  key={cIdx}
-                                  className="py-space-md px-space-lg text-on-surface-variant font-normal leading-relaxed align-top"
-                                >
-                                  {cell}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                {card.OverviewImage?.url && (
+                  <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
+                    <img
+                      src={getStrapiMediaUrl(card.OverviewImage.url)}
+                      alt={card.OverviewHading || card.Heading}
+                      className="w-full h-auto object-contain rounded-xl cursor-pointer"
+                      onClick={() =>
+                        setZoomImage({
+                          src: getStrapiMediaUrl(card.OverviewImage.url),
+                          title: card.OverviewHading || card.Heading,
+                        })
+                      }
+                    />
                   </div>
-                </section>
-              );
-            })
-          ) : (
-            // Fallback table format (used when Strapi KeyFeaturesTabel is not yet configured)
-            (() => {
-              const kfc = keyFeatureSections[0];
-              const sectionTitle =
-                kfc?.Heading?.trim() || "Key Features of SchoolsOS Polls";
-              const sectionDesc =
-                kfc?.Discription?.trim() || kfc?.Description?.trim() || "";
+                )}
+              </div>
+            </section>
+          ))}
 
-              const fallbackColumns = [
-                "Feature / Capability",
-                "Description & Functionality",
-              ];
+          {/* Section 3: Key Features Table (NO dots indicator, clean dashboard style) */}
+          {tableColumns.length > 0 && tableRows.length > 0 && (
+            <section className="w-full py-margin-lg bg-surface-container-lowest border-t border-surface-container">
+              <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                <div className="flex flex-col gap-space-xs">
+                  <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
+                    CORE CAPABILITIES
+                  </span>
+                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                    {tableHeading}
+                  </h3>
+                </div>
 
-              const fallbackRows =
-                keyFeatureSections.length > 0 && kfc?.FeatureCards?.length > 0
-                  ? kfc.FeatureCards.map((card: any, cIdx: number) => {
-                      const { title, descBlocks } = parseFeatureCard(card, cIdx);
-                      return {
-                        title,
-                        descBlocks,
-                        rawText: extractPlainText(descBlocks).trim(),
-                      };
-                    })
-                  : [
-                      {
-                        title: "Available Poll List",
-                        descBlocks: [],
-                        rawText: "Displays existing polls available to the user in a structured overview.",
-                      },
-                      {
-                        title: "Search Polls",
-                        descBlocks: [],
-                        rawText: "Helps users locate a specific poll from the available school records.",
-                      },
-                      {
-                        title: "Poll Selection",
-                        descBlocks: [],
-                        rawText: "Opens the selected poll and displays its details and response options.",
-                      },
-                      {
-                        title: "Option Selection & Submission",
-                        descBlocks: [],
-                        rawText: "Allows the user to choose from the available choices and submit their response securely.",
-                      },
-                      {
-                        title: "Submission Status & Date",
-                        descBlocks: [],
-                        rawText: "Provides clear feedback indicating whether the poll has been submitted along with submission date.",
-                      },
-                      {
-                        title: "Mobile Poll Access",
-                        descBlocks: [],
-                        rawText: "Existing polls can be accessed, viewed, and submitted on both web and mobile workflows.",
-                      },
-                    ];
-
-              return (
-                <section
-                  className="w-full py-margin-lg bg-surface border-t border-surface-container"
-                  id="key-features"
-                >
-                  <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
-                    <div className="max-w-3xl flex flex-col gap-space-xs">
-                      <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
-                        KEY CAPABILITIES
-                      </span>
-                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                        {renderHeadingWithOrange(sectionTitle, "Key Features")}
-                      </h2>
-                      {sectionDesc && (
-                        <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                          {sectionDesc}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="overflow-x-auto rounded-xl shadow-sm bg-surface-container-lowest border border-surface-container">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="bg-surface-container text-on-surface-variant font-label-xs text-label-xs uppercase tracking-wider">
-                            {fallbackColumns.map((colName: string, cIdx: number) => (
-                              <th
-                                key={cIdx}
-                                className="py-space-md px-space-lg font-bold text-on-surface"
-                              >
-                                {colName}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-surface-container-high font-body-md text-body-md text-on-surface">
-                          {fallbackRows.map((row: any, rIdx: number) => (
-                            <tr
-                              key={rIdx}
-                              className="hover:bg-surface-container-low transition-colors"
+                <div className="overflow-x-auto rounded-xl shadow-sm bg-surface-container-lowest border border-surface-container">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-surface-container text-on-surface-variant font-label-xs text-label-xs uppercase tracking-wider">
+                        {tableColumns.map((col: any, cIdx: number) => (
+                          <th
+                            key={cIdx}
+                            className="py-space-md px-space-lg font-bold"
+                          >
+                            {col.Heading}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-surface-container-high font-body-md text-body-md text-on-surface">
+                      {tableRows.map((row, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          className="hover:bg-surface-container-low transition-colors"
+                        >
+                          <td className="py-space-md px-space-lg font-title-sm text-title-sm font-bold text-on-surface">
+                            {row[0]}
+                          </td>
+                          {row.slice(1).map((cell, cIdx) => (
+                            <td
+                              key={cIdx}
+                              className="py-space-md px-space-lg text-on-surface-variant font-medium"
                             >
-                              <td className="py-space-md px-space-lg font-title-sm text-title-sm font-bold text-on-surface align-top whitespace-nowrap sm:whitespace-normal">
-                                {row.title}
-                              </td>
-                              <td className="py-space-md px-space-lg text-on-surface-variant font-normal leading-relaxed align-top">
-                                {row.descBlocks && row.descBlocks.length > 0 ? (
-                                  <div>
-                                    {renderRichText(
-                                      row.descBlocks,
-                                      "leading-relaxed mb-1.5 last:mb-0"
-                                    )}
-                                  </div>
-                                ) : (
-                                  row.rawText
-                                )}
-                              </td>
-                            </tr>
+                              {cell}
+                            </td>
                           ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </section>
-              );
-            })()
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
           )}
 
-          {/* Practical Walkthrough & Workflow Sections (StepsToResult from Strapi) */}
-          {stepsSections.map((stepsSection: any, sIdx: number) => {
-            const stepsHeading = stepsSection?.Heading?.trim() || "";
-            const stepsDescription = stepsSection?.Discription?.trim() || "";
-            const stepsCards = stepsSection?.StepsCard || [];
-
+          {/* Section 4: StepsToResult Walkthrough (Consistent with /dashboard design, Strapi-driven images) */}
+          {strapiStepsGroups.map((group: any, gIdx: number) => {
+            const stepsCards = Array.isArray(group.StepsCard) ? group.StepsCard : [];
             if (stepsCards.length === 0) return null;
 
             return (
               <section
-                key={stepsSection.id || sIdx}
-                className={`w-full py-margin-lg ${
-                  sIdx % 2 === 0 ? "bg-surface-container-low" : "bg-surface"
-                }`}
-                id={`walkthrough-${sIdx}`}
+                key={gIdx}
+                className="w-full py-margin-lg bg-surface border-t border-surface-container"
               >
                 <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
                   <div className="flex flex-col gap-space-xs max-w-3xl">
@@ -773,36 +701,37 @@ export default function SchoolPollFramework({
                       PRACTICAL WALKTHROUGH & WORKFLOW
                     </span>
                     <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                      {stepsHeading}
+                      {group.Heading || "How to Use Polls in SchoolsOS"}
                     </h2>
-                    {stepsDescription && (
-                      <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed whitespace-pre-line">
-                        {stepsDescription}
+                    {group.Discription && (
+                      <p className="font-body-lg text-body-lg text-on-surface-variant">
+                        {group.Discription}
                       </p>
                     )}
                   </div>
 
-                  {/* Step Cards Stack */}
                   <div className="flex flex-col gap-gutter-lg">
                     {stepsCards.map((card: any, idx: number) => {
                       const isEven = idx % 2 === 0;
                       const details = card.StepsDetail || [];
                       const rawStepTitle =
                         details.length > 0
-                          ? extractPlainText(details[0]).trim()
+                          ? extractPlainText(details[0])
                           : `Step ${idx + 1}`;
                       const stepTitle = rawStepTitle.replace(
                         /^Step\s*\d+\s*:\s*/i,
                         ""
                       );
                       const stepDescBlocks = details.slice(1);
+                      const stepImage = card.Image || card.StepsImage;
+
                       return (
                         <div
-                          key={card.id || idx}
+                          key={idx}
                           className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
                         >
                           <div
-                            className={`lg:col-span-7 flex flex-col gap-space-md ${
+                            className={`lg:col-span-8 flex flex-col gap-space-md ${
                               isEven ? "order-1" : "order-1 lg:order-2"
                             }`}
                           >
@@ -824,34 +753,24 @@ export default function SchoolPollFramework({
                             )}
                           </div>
 
-                          {/* Step Media: Strapi Image Media or Clean Placeholder */}
+                          {/* Step Media Container: Image if present in Strapi, else Clean Placeholder */}
                           <div
-                            className={`lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
+                            className={`lg:col-span-4 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
                               isEven ? "order-2" : "order-2 lg:order-1"
                             }`}
                           >
-                            {card.Image?.url ? (
-                              <div
+                            {stepImage?.url ? (
+                              <img
+                                src={getStrapiMediaUrl(stepImage.url)}
+                                alt={stepTitle}
+                                className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container cursor-pointer"
                                 onClick={() =>
                                   setZoomImage({
-                                    src: getStrapiMediaUrl(card.Image.url),
-                                    title: `Step ${idx + 1}: ${stepTitle}`,
+                                    src: getStrapiMediaUrl(stepImage.url),
+                                    title: stepTitle,
                                   })
                                 }
-                                className="cursor-zoom-in group relative w-full flex items-center justify-center"
-                              >
-                                <img
-                                  src={getStrapiMediaUrl(card.Image.url)}
-                                  alt={stepTitle}
-                                  className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container group-hover:scale-[1.01] transition-transform duration-300"
-                                />
-                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100 rounded-lg pointer-events-none">
-                                  <span className="px-3 py-1.5 rounded-full bg-black/75 text-white text-xs font-medium flex items-center gap-1.5 shadow-lg">
-                                    <Eye className="w-3.5 h-3.5" />
-                                    <span>Click to view full screen</span>
-                                  </span>
-                                </div>
-                              </div>
+                              />
                             ) : (
                               <ImagePlaceholder
                                 title={`Step ${idx + 1} Screenshot`}
@@ -869,124 +788,187 @@ export default function SchoolPollFramework({
             );
           })}
 
-          {/* Operational Workflows & Deep Dive (from Strapi QuestionCards with Image Support) */}
-          {operationalCards.length > 0 && (
-            <section className="w-full py-margin-lg bg-surface border-t border-surface-container">
+          {/* Section 5: Architectural Insights (Interactive studio layout - clean Strapi text, no fabricated buzzwords) */}
+          {deepDiveItems.length > 0 && (
+            <section
+              className="w-full py-margin-lg bg-surface-container-low/60 border-t border-surface-container"
+              id="deep-dive"
+            >
               <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                {/* Section Header */}
                 <div className="max-w-3xl flex flex-col gap-space-xs">
-                  <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
-                    OPERATIONAL WORKFLOWS
-                  </span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed/40 text-primary w-fit text-xs font-bold uppercase tracking-wider">
+                    <Sparkles className="w-3.5 h-3.5 text-[#f48120]" />
+                    OPERATIONAL ARCHITECTURE
+                  </div>
                   <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                    {renderHeadingWithOrange(
-                      `In-Depth ${breadcrumbTitle} Workflows`,
-                      breadcrumbTitle
-                    )}
+                    Architectural Insights
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
-                  {operationalCards.map((card: any, idx: number) => {
-                    const hasImage = Boolean(card.Image?.url);
-                    const strapiImg = card.Image?.url
-                      ? getStrapiMediaUrl(card.Image.url)
-                      : null;
-
-                    if (hasImage && strapiImg) {
-                      return (
-                        <div
-                          key={card.id || idx}
-                          className="md:col-span-2 p-space-xl rounded-2xl bg-surface-container-lowest border border-surface-container shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center hover:border-primary/40 transition-colors"
-                        >
-                          <div className="lg:col-span-7 flex flex-col gap-space-md">
-                            <span className="font-label-xs text-label-xs uppercase tracking-wider font-bold text-primary">
-                              {`Focus Area ${(idx + 1).toString().padStart(2, "0")}`}
-                            </span>
-                            <h3 className="font-title-lg text-title-lg font-bold text-on-surface">
-                              {card.Question?.trim()}
-                            </h3>
-                            {card.Answer && (
-                              <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                                {renderRichText(card.Answer)}
-                              </div>
-                            )}
-                          </div>
-                          <div className="lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center">
-                            <img
-                              src={strapiImg}
-                              alt={card.Question?.trim()}
-                              className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                            />
-                          </div>
-                        </div>
-                      );
-                    }
-
+                {/* Mobile Horizontal Pill Selector */}
+                <div className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+                  {deepDiveItems.map((deepDive: any, idx: number) => {
+                    const isActive = activeDeepDiveIndex === idx;
                     return (
-                      <div
-                        key={card.id || idx}
-                        className="p-space-xl rounded-2xl bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col gap-space-md hover:border-primary/40 transition-colors"
+                      <button
+                        key={deepDive.id}
+                        onClick={() => setActiveDeepDiveIndex(idx)}
+                        className={`px-4 py-2.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-2 cursor-pointer ${
+                          isActive
+                            ? "bg-[#f48120] text-white shadow-md ring-2 ring-[#f48120]/30"
+                            : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container hover:bg-surface-container-low"
+                        }`}
                       >
-                        <span className="font-label-xs text-label-xs uppercase tracking-wider font-bold text-primary">
-                          {`Focus Area ${(idx + 1).toString().padStart(2, "0")}`}
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                            isActive
+                              ? "bg-white/25 text-white"
+                              : "bg-surface-container text-on-surface-variant"
+                          }`}
+                        >
+                          {deepDive.step}
                         </span>
-                        <h3 className="font-title-lg text-title-lg font-bold text-on-surface">
-                          {card.Question?.trim()}
-                        </h3>
-                        {card.Answer && (
-                          <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                            {renderRichText(card.Answer)}
-                          </div>
-                        )}
-                      </div>
+                        <span className="truncate max-w-[200px]">{deepDive.title}</span>
+                      </button>
                     );
                   })}
                 </div>
-              </div>
-            </section>
-          )}
 
-          {/* Benefits Section (from Strapi QuestionCard with "benefit" + Image Support) */}
-          {benefitCard && (
-            <section className="w-full py-margin-lg bg-surface-container-low border-t border-surface-container">
-              <div className="max-w-7xl mx-auto px-margin">
-                <div className="p-space-lg lg:p-margin-md rounded-2xl bg-surface-container-lowest border border-surface-container shadow-sm flex flex-col gap-space-md">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
-                    <div
-                      className={
-                        benefitCard.Image?.url
-                          ? "lg:col-span-7 flex flex-col gap-space-xs"
-                          : "lg:col-span-12 flex flex-col gap-space-xs"
-                      }
-                    >
-                      <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
-                        KEY VALUE & BENEFITS
-                      </span>
-                      <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
-                        {benefitCard.Question?.trim()}
-                      </h2>
-                      {benefitCard.Answer && (
-                        <div className="flex flex-col gap-space-xs font-body-lg text-body-lg text-on-surface-variant leading-relaxed mt-2">
-                          {renderRichText(benefitCard.Answer)}
+                {/* Main Interactive Studio (Desktop Split Layout) */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                  {/* Left Side: Connected Step Navigator (Hidden on Mobile) */}
+                  <div className="hidden lg:flex lg:col-span-5 flex-col relative pr-4">
+                    <div className="absolute left-6 top-8 bottom-8 w-0.5 bg-gradient-to-b from-[#f48120] via-surface-container-high to-surface-container -z-0"></div>
+
+                    <div className="flex flex-col gap-3 relative z-10 max-h-[640px] overflow-y-auto no-scrollbar pr-1">
+                      {deepDiveItems.map((deepDive: any, idx: number) => {
+                        const isActive = activeDeepDiveIndex === idx;
+
+                        return (
+                          <button
+                            key={deepDive.id}
+                            onClick={() => setActiveDeepDiveIndex(idx)}
+                            className={`w-full text-left p-3.5 rounded-2xl transition-all duration-300 flex items-start gap-4 cursor-pointer group ${
+                              isActive
+                                ? "bg-surface-container-lowest shadow-sm ring-1 ring-[#f48120]/25 pl-4"
+                                : "hover:bg-surface-container-lowest/70 pl-3 opacity-80 hover:opacity-100"
+                            }`}
+                          >
+                            <div
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-300 ${
+                                isActive
+                                  ? "bg-[#f48120] text-white shadow-sm ring-4 ring-[#f48120]/15 scale-105"
+                                  : "bg-surface-container text-on-surface-variant group-hover:bg-primary-fixed/40 group-hover:text-primary"
+                              }`}
+                            >
+                              {deepDive.step}
+                            </div>
+
+                            <div className="flex flex-col gap-0.5 min-w-0">
+                              <h4
+                                className={`text-sm font-bold truncate leading-snug transition-colors ${
+                                  isActive
+                                    ? "text-on-surface"
+                                    : "text-on-surface-variant group-hover:text-on-surface"
+                                }`}
+                              >
+                                {deepDive.title}
+                              </h4>
+                            </div>
+
+                            {isActive && (
+                              <ChevronRight className="w-4 h-4 text-[#f48120] ml-auto shrink-0 self-center animate-pulse" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Right Side: Active Operational Studio Panel */}
+                  <div className="lg:col-span-7 bg-surface-container-lowest rounded-3xl p-6 sm:p-8 lg:p-10 border border-surface-container/70 shadow-sm relative overflow-hidden flex flex-col justify-between min-h-[380px]">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-primary-fixed/20 via-transparent to-transparent rounded-bl-full pointer-events-none"></div>
+
+                    <div className="flex flex-col gap-6 relative z-10">
+                      {/* Top Meta Bar */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-container pb-4">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f48120]/10 text-[#f48120] font-label-xs text-xs font-bold uppercase tracking-wider">
+                          <span>
+                            WORKFLOW {deepDiveItems[activeDeepDiveIndex]?.step} OF{" "}
+                            {deepDiveItems.length.toString().padStart(2, "0")}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Title */}
+                      <h3 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight leading-tight">
+                        {deepDiveItems[activeDeepDiveIndex]?.title}
+                      </h3>
+
+                      {/* Detailed Narrative Explanation (100% Strapi Rich Text) */}
+                      <div className="text-base sm:text-lg text-on-surface-variant leading-relaxed">
+                        {typeof deepDiveItems[activeDeepDiveIndex]?.description === "string" ? (
+                          <p>{deepDiveItems[activeDeepDiveIndex].description}</p>
+                        ) : (
+                          renderRichText(deepDiveItems[activeDeepDiveIndex]?.description)
+                        )}
+                      </div>
+
+                      {/* If Strapi has an image for this QuestionCard, render it */}
+                      {deepDiveItems[activeDeepDiveIndex]?.image && (
+                        <div className="mt-4 rounded-xl overflow-hidden border border-surface-container">
+                          <img
+                            src={deepDiveItems[activeDeepDiveIndex].image}
+                            alt={deepDiveItems[activeDeepDiveIndex].title}
+                            className="w-full h-auto object-contain cursor-pointer"
+                            onClick={() =>
+                              setZoomImage({
+                                src: deepDiveItems[activeDeepDiveIndex].image,
+                                title: deepDiveItems[activeDeepDiveIndex].title,
+                              })
+                            }
+                          />
                         </div>
                       )}
                     </div>
-                    {benefitCard.Image?.url && (
-                      <div className="lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center">
-                        <img
-                          src={getStrapiMediaUrl(benefitCard.Image.url)}
-                          alt={benefitCard.Question?.trim()}
-                          className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                        />
+
+                    {/* Bottom Footer Ribbon with Step Switcher */}
+                    <div className="mt-8 pt-5 border-t border-surface-container flex flex-wrap items-center justify-between gap-4 relative z-10">
+                      <span className="text-xs font-medium text-on-surface-variant">
+                        Operational Workflow Navigator
+                      </span>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() =>
+                            setActiveDeepDiveIndex((prev) =>
+                              prev > 0 ? prev - 1 : deepDiveItems.length - 1
+                            )
+                          }
+                          className="px-3.5 py-1.5 rounded-xl border border-surface-container text-xs font-bold text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
+                        >
+                          Previous
+                        </button>
+                        <button
+                          onClick={() =>
+                            setActiveDeepDiveIndex((prev) =>
+                              prev < deepDiveItems.length - 1 ? prev + 1 : 0
+                            )
+                          }
+                          className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold shadow-xs hover:bg-primary/90 transition-colors cursor-pointer"
+                        >
+                          Next Step
+                        </button>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
               </div>
             </section>
           )}
 
-          {/* Frequently Asked Questions Section (100% Strapi-Driven) */}
+          {/* Section 6: Frequently Asked Questions (Standardized Accordion from Strapi) */}
           {faqItems.length > 0 && (
             <section
               className="w-full py-margin-lg bg-surface border-t border-surface-container"
@@ -1007,7 +989,7 @@ export default function SchoolPollFramework({
                     const isOpen = openFaq === index;
                     return (
                       <div
-                        key={faq.id || index}
+                        key={index}
                         className={`rounded-2xl transition-all duration-300 overflow-hidden border ${
                           isOpen
                             ? "bg-surface-container-lowest border-primary-container/40 shadow-md ring-1 ring-primary-container/20"
@@ -1019,7 +1001,7 @@ export default function SchoolPollFramework({
                           className="w-full p-space-lg text-left flex items-center justify-between gap-space-md transition-colors cursor-pointer"
                         >
                           <h3 className="font-title-md text-title-md font-bold text-on-surface pr-4">
-                            {faq.Question?.trim()}
+                            {faq.question}
                           </h3>
                           <div
                             className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
@@ -1035,7 +1017,11 @@ export default function SchoolPollFramework({
                         {isOpen && (
                           <div className="px-space-lg pb-space-lg pt-0 border-t border-surface-container-low/60 mt-space-xs">
                             <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed pt-space-md">
-                              {renderRichText(faq.Answer)}
+                              {typeof faq.answer === "string" ? (
+                                <p>{faq.answer}</p>
+                              ) : (
+                                renderRichText(faq.answer)
+                              )}
                             </div>
                           </div>
                         )}
@@ -1047,8 +1033,8 @@ export default function SchoolPollFramework({
             </section>
           )}
 
-          {/* CTA Banner Section (100% Strapi-Driven) */}
-          {ctaSection && (
+          {/* Section 7: CTA Section (100% Strapi-Driven with text-white bold highlight) */}
+          {strapiCTA && (
             <section className="w-full py-margin-lg bg-surface-container-low">
               <div className="max-w-7xl mx-auto px-margin">
                 <div className="relative rounded-2xl bg-gray-900 text-white p-space-lg lg:p-margin-md overflow-hidden shadow-xl">
@@ -1060,7 +1046,7 @@ export default function SchoolPollFramework({
                     )}
                     {ctaDescBlocks.length > 0 ? (
                       <div className="font-body-lg text-body-lg text-gray-300 leading-relaxed">
-                        {renderRichText(ctaDescBlocks)}
+                        {renderRichText(ctaDescBlocks, "font-body-lg text-body-lg text-gray-300 leading-relaxed mb-4", "text-white")}
                       </div>
                     ) : pageDescription ? (
                       <p className="font-body-lg text-body-lg text-gray-300 leading-relaxed">
@@ -1083,6 +1069,7 @@ export default function SchoolPollFramework({
               </div>
             </section>
           )}
+
         </div>
       </main>
 

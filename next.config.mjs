@@ -91,6 +91,25 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Keep repeat homepage visits fast while allowing periodic CMS refreshes.
+        source: '/',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/new-home',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
         // Public images: cache for 1 year
         source: '/images/:path*',
         headers: [

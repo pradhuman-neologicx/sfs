@@ -2,15 +2,15 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi";
 import {
   Home,
   ChevronRight,
   ChevronDown,
   ArrowRight,
+  Sparkles,
   X,
-  Eye,
 } from "lucide-react";
+import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi";
 
 interface TeacherDiaryFrameworkProps {
   onTabChange?: (tab: string) => void;
@@ -18,7 +18,7 @@ interface TeacherDiaryFrameworkProps {
   initialData?: any;
 }
 
-// Clean placeholder component for missing Strapi images
+// Reusable clean placeholder component for missing Strapi images (identical to /dashboard)
 interface ImagePlaceholderProps {
   title?: string;
   subtitle?: string;
@@ -34,7 +34,7 @@ function ImagePlaceholder({
 }: ImagePlaceholderProps) {
   return (
     <div
-      className={`w-full ${aspectRatio} min-h-[220px] rounded-2xl border-2 border-dashed border-primary/25 bg-surface-container-low/60 flex flex-col items-center justify-center p-6 sm:p-8 text-center transition-all ${className}`}
+      className={`w-full ${aspectRatio} min-h-[200px] rounded-2xl border-2 border-dashed border-primary/25 bg-surface-container-low/60 flex flex-col items-center justify-center p-6 sm:p-8 text-center transition-all ${className}`}
     >
       <span className="font-label-md text-label-md uppercase tracking-wider font-bold text-primary">
         {title}
@@ -68,7 +68,7 @@ function extractPlainText(content: any): string {
 }
 
 // Helper: Render Strapi Rich Text Blocks
-function renderRichText(blocks: any, pClassName?: string) {
+function renderRichText(blocks: any, pClassName?: string, boldClassName?: string) {
   if (!blocks) return null;
   if (typeof blocks === "string") {
     return <p className={pClassName || "leading-relaxed mb-3"}>{blocks}</p>;
@@ -86,11 +86,11 @@ function renderRichText(blocks: any, pClassName?: string) {
         <p key={bIdx} className={pClassName || "leading-relaxed mb-3"}>
           {block.children?.map((child: any, cIdx: number) => {
             let cls = "";
-            if (child.bold) cls += " font-bold text-on-surface";
+            if (child.bold) cls += ` font-bold ${boldClassName || "text-on-surface"}`;
             if (child.italic) cls += " italic";
             if (child.underline) cls += " underline";
             return (
-              <span key={cIdx} className={cls || undefined}>
+              <span key={cIdx} className={cls.trim() || undefined}>
                 {child.text}
               </span>
             );
@@ -140,7 +140,6 @@ function extractTextList(richText: any): string[] {
   if (!Array.isArray(richText)) return [];
 
   const items: string[] = [];
-
   for (const block of richText) {
     if (block.type === "paragraph" && block.children) {
       const text = block.children
@@ -189,18 +188,6 @@ function renderHeadingWithOrange(text: string, highlightWord?: string) {
   );
 }
 
-// Helper: Parse FeatureCard component from Strapi KeyFeatureCard (if present)
-function parseFeatureCard(card: any, idx: number) {
-  const blocks = card.Card_Description || [];
-  if (!Array.isArray(blocks) || blocks.length === 0) {
-    return { title: `Feature ${idx + 1}`, descBlocks: [] };
-  }
-  const firstBlockText = extractPlainText(blocks[0]).trim();
-  const title = firstBlockText || `Feature ${idx + 1}`;
-  const descBlocks = blocks.slice(1);
-  return { title, descBlocks };
-}
-
 export default function TeacherDiaryFramework({
   onTabChange,
   activeTab = "teacher-diary",
@@ -210,6 +197,7 @@ export default function TeacherDiaryFramework({
   const [data, setData] = useState<any>(initialData || null);
   const [isLoading, setIsLoading] = useState<boolean>(!initialData);
   const [zoomImage, setZoomImage] = useState<{ src: string; title: string } | null>(null);
+  const [activeDeepDiveIndex, setActiveDeepDiveIndex] = useState<number>(0);
 
   // Client-side fetch fallback if initialData was not provided via SSR
   useEffect(() => {
@@ -229,7 +217,7 @@ export default function TeacherDiaryFramework({
           return;
         }
 
-        // Fallback: search across all sections
+        // Secondary fallback search if filtered endpoint returns empty
         const fallbackEndpoint =
           "/api/schools-o-sin-actionframeworksections?populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
         const fallbackRes = await fetchStrapi<any>(fallbackEndpoint);
@@ -241,7 +229,10 @@ export default function TeacherDiaryFramework({
             (item: any) =>
               Array.isArray(item.KeyFeaturesTabel) && item.KeyFeaturesTabel.length > 0
           );
-          setData(withTable || diaryItems[0] || null);
+          if (withTable || diaryItems[0]) {
+            setData(withTable || diaryItems[0]);
+            return;
+          }
         }
       } catch (err) {
         console.error("Failed to load teacher diary framework from Strapi:", err);
@@ -255,606 +246,426 @@ export default function TeacherDiaryFramework({
     };
   }, [initialData]);
 
-  if (isLoading || !data) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center">
-        <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-4"></div>
-        <p className="text-on-surface-variant font-medium text-sm">
-          Loading SchoolsOS Teacher Diary Framework...
-        </p>
-      </div>
-    );
-  }
+  const toggleFaq = (index: number) => {
+    setOpenFaq(openFaq === index ? null : index);
+  };
 
   // =========================================================================
-  // 100% STRAPI-DRIVEN DATA EXTRACTION (NO HARDCODED/STATIC FALLBACK IMAGES)
+  // DATA EXTRACTION (100% STRAPI FIRST, EXACT SAME PATTERN AS /DASHBOARD)
   // =========================================================================
 
-  // 1. Top Level & Hero (from Strapi)
   const pageHeading =
-    data.Heading?.trim() ||
-    data.CardOverview?.[0]?.Heading?.trim() ||
+    data?.Heading?.trim() ||
+    data?.CardOverview?.[0]?.Heading?.trim() ||
     "Digital Teacher Diary Management System for Schools";
-  const pageDescription =
-    data.Discription?.trim() ||
-    "Manage daily teaching records with SchoolsOS Teacher Diary. Record class, section, subject, lessons, topics covered, modules, homework and notebook details.";
 
-  // Hero Card Overview
-  const heroCard = data.CardOverview?.[0];
-  const heroExplaination = heroCard?.Explaination;
+  // Section 1: Hero Card Overview
+  const heroCard = data?.CardOverview?.[0];
   const heroOverviewHeading =
     heroCard?.OverviewHading?.trim() ||
     heroCard?.Heading?.trim() ||
     pageHeading;
   const heroOverviewImage = heroCard?.OverviewImage;
+  const heroExplaination =
+    heroCard?.Explaination ||
+    data?.Discription ||
+    "Manage daily teaching records with SchoolsOS Teacher Diary. Record class, section, subject, lessons, topics covered, modules, homework and notebook details.";
 
-  // Breadcrumb Title (derived from Strapi Heading)
-  const breadcrumbTitle =
-    data.Heading
-      ?.replace(/^Digital\s+/i, "")
-      ?.replace(/\s+System(\s+for.*)?$/i, "")
-      ?.trim() || "Teacher Diary";
+  // Section 2: Additional CardOverview items (Definition & Overview)
+  const additionalOverviews =
+    Array.isArray(data?.CardOverview) && data.CardOverview.length > 1
+      ? data.CardOverview.slice(1)
+      : [
+          {
+            Heading: "What is the SchoolsOS Teacher Diary?",
+            Explaination:
+              "SchoolsOS Teacher Diary is a digital curriculum management tool designed to record classroom teaching activity.\n\nIt allows teachers to create daily records identifying the class, section, subject, lesson, and number of periods taught. Teachers can also document topics covered, modules completed, homework given, and notebook collection details. The module supports reviewing past diary entries and editing existing records whenever updates are needed.",
+          },
+        ];
 
-  // Section 2: Module Overview (All Additional CardOverviews from Strapi)
-  const additionalOverviews = data.CardOverview?.slice(1) || [];
+  // Section 3: Key Features Table
+  const strapiTable = data?.KeyFeaturesTabel?.[0];
+  const tableHeading =
+    strapiTable?.KeyFeaturesHeading?.trim() ||
+    "Key Features of SchoolsOS Teacher Diary";
 
-  // Section 3: Key Features (Table format ONLY - Strapi KeyFeaturesTabel or fallback table)
-  const strapiTables = Array.isArray(data?.KeyFeaturesTabel)
-    ? data.KeyFeaturesTabel.filter(
-        (t: any) => Array.isArray(t?.ColumnName) && t.ColumnName.length > 0
-      )
+  let tableColumns: any[] = [];
+  let tableRows: string[][] = [];
+
+  if (strapiTable?.ColumnName && strapiTable.ColumnName.length > 0) {
+    tableColumns = strapiTable.ColumnName;
+    const colLists = tableColumns.map((col: any) => extractTextList(col.points));
+    const maxRows = Math.max(...colLists.map((l: string[]) => l.length), 0);
+    for (let r = 0; r < maxRows; r++) {
+      const row = colLists.map((l: string[]) => l[r] || "");
+      if (row.some((cell) => cell.trim().length > 0)) {
+        tableRows.push(row);
+      }
+    }
+  } else {
+    tableColumns = [{ Heading: "Feature" }, { Heading: "What It Does" }];
+    tableRows = [
+      ["Class Selection", "Records the class for which the diary entry is being created"],
+      ["Section Selection", "Associates the entry with the required class section"],
+      ["Subject Selection", "Connects the diary entry with the relevant subject"],
+      ["Lesson Selection", "Allows teachers to select the lesson being taught"],
+      ["Number of Periods", "Records how many periods were used for the teaching session"],
+      ["Topics Covered", "Records the topics covered during classroom delivery"],
+      ["Modules Covered", "Records the module or modules covered"],
+      ["Homework Status", "Records whether homework was given to students"],
+      ["Notebook Collection", "Records whether student notebooks were collected for correction"],
+      ["Notebook Dates", "Stores notebook collection and return dates for audit"],
+      ["Existing Diary Records", "Provides access to previously created entries for review"],
+      ["Edit Diary", "Allows an existing Teacher Diary entry to be updated at any time"],
+    ];
+  }
+
+  // Section 4: StepsToResult Walkthroughs (Strapi-driven, consistent with /dashboard)
+  const strapiStepsGroups =
+    Array.isArray(data?.StepsToResult) && data.StepsToResult.length > 0
+      ? data.StepsToResult
+      : [
+          {
+            Heading: "How to Create a Teacher Diary in SchoolsOS",
+            Discription: "Follow the standardized 10-step workflow to record daily lessons, class topics, modules, homework, and notebook collection dates.",
+            StepsCard: [
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 1: Open Teacher Diary", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Go to Curriculum Management and select Teacher Diary. Choose the option to create a new Teacher Diary entry. The Create Teacher Diary screen provides all the fields required to record the teaching activity for a class." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 2: Select the Class", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Choose the class for which the Teacher Diary entry is being created. The SchoolsOS Teacher Diary workflow begins by selecting the relevant class before moving to the section and subject." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 3: Select the Section", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "After selecting the class, choose the required section. SchoolsOS allows the Teacher Diary record to be associated with the correct class and section, helping teachers maintain teaching records for the appropriate student group." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 4: Select the Subject", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Choose the subject for which the teaching activity is being recorded. The subject field connects the diary entry with the relevant academic subject." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 5: Select the Lesson", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Once the subject is selected, choose the relevant Lesson Name. The lesson list can contain the lessons or chapters available for the selected subject." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 6: Enter the Number of Periods", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Enter the number of periods used for the selected lesson. This provides a record of how many classroom periods were associated with that Teacher Diary entry." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 7: Record Notebook Collection", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "If notebooks were collected, enable the Is Notebook Collected option. When notebook collection is enabled, SchoolsOS provides fields for recording collection and return dates." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 8: Select the Topics Covered", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Choose the topic or topics covered during the teaching session. This allows the diary entry to contain a more detailed record of what was taught during the selected lesson." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 9: Select the Modules Covered", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Choose the module or modules covered during the classroom session. SchoolsOS specifically includes a Module Covered field when creating the Teacher Diary." }] },
+                ],
+              },
+              {
+                StepsDetail: [
+                  { type: "paragraph", children: [{ type: "text", text: "Step 10: Record Whether Homework Was Given", bold: true }] },
+                  { type: "paragraph", children: [{ type: "text", text: "Use the Homework Given field to record whether homework was assigned as part of the teaching session. Once all required details are completed, save the Teacher Diary entry." }] },
+                ],
+              },
+            ],
+          },
+        ];
+
+  // Section 5: QuestionCard / Architectural Insights (Pure Strapi content)
+  const strapiQuestions =
+    Array.isArray(data?.QuestionCard) && data.QuestionCard.length > 0
+      ? data.QuestionCard
+      : [
+          {
+            Question: "View Existing Teacher Diary Entries",
+            Answer: "SchoolsOS provides a dedicated Teacher Diary list where existing records can be accessed. Teachers can open the module to review previous entries according to class, section, and subject, maintaining visibility over historical lesson delivery.",
+          },
+          {
+            Question: "Edit an Existing Teacher Diary",
+            Answer: "If information in a Teacher Diary entry needs to be updated, teachers can open the existing record and make corrections. This ensures teaching logs accurately reflect classroom progress even when lesson plans change.",
+          },
+          {
+            Question: "Maintain Class and Section-Wise Teaching Records",
+            Answer: "A teacher may teach the same subject across different classes or sections. SchoolsOS allows a Teacher Diary entry to be assigned to the correct class and section, preventing entries from overlapping between rosters.",
+          },
+          {
+            Question: "Record Lessons and Topics Covered",
+            Answer: "The Teacher Diary allows users to move beyond simply recording that a class took place. Teachers can document the specific lesson name and granular topics delivered during the period.",
+          },
+          {
+            Question: "Track Modules Covered",
+            Answer: "Teachers can also record the modules covered during the selected lesson. The Module Covered field allows schools to check curriculum progress against expected syllabi milestones.",
+          },
+          {
+            Question: "Record Homework Information",
+            Answer: "SchoolsOS Teacher Diary includes a dedicated Homework Given field. Teachers can record whether homework was assigned, making it clear to department heads and coordinators when tasks were assigned.",
+          },
+          {
+            Question: "Manage Notebook Collection and Return Dates",
+            Answer: "When notebooks are collected from students, teachers can enable notebook collection within the Teacher Diary and log the exact collection date and expected return date for structured turnaround monitoring.",
+          },
+          {
+            Question: "Teacher Diary on Mobile",
+            Answer: "SchoolsOS provides access to Teacher Diary through its mobile interface. Teachers can open the module on their mobile devices to check scheduled classes and review recent entries on the go.",
+          },
+          {
+            Question: "Add or Edit Teacher Diary Entries on Mobile",
+            Answer: "SchoolsOS documentation confirms that users can add new Teacher Diary entries or edit existing ones directly from mobile. This gives teachers the flexibility to log period delivery right from the classroom.",
+          },
+          {
+            Question: "Benefits of SchoolsOS Teacher Diary",
+            Answer: "SchoolsOS Teacher Diary brings classroom teaching records into a structured digital format. Teachers can log lessons, topics, modules, homework, and notebook dates, access records across web and mobile, and keep academic logs coordinated.",
+          },
+        ];
+
+  const deepDiveItems = strapiQuestions.map((qc: any, qIdx: number) => ({
+    id: `qcard-${qIdx}`,
+    step: (qIdx + 1).toString().padStart(2, "0"),
+    title: qc.Question || `Focus Area ${(qIdx + 1).toString().padStart(2, "0")}`,
+    description: qc.Answer,
+    image: qc.Image?.url ? getStrapiMediaUrl(qc.Image.url) : null,
+  }));
+
+  // Section 6: Frequently Asked Questions
+  const strapiFaqs =
+    Array.isArray(data?.FrequentlyAskedQuestion) && data.FrequentlyAskedQuestion.length > 0
+      ? data.FrequentlyAskedQuestion
+      : [
+          { Question: "What is SchoolsOS Teacher Diary?", Answer: "SchoolsOS Teacher Diary is a digital curriculum management tool designed to record classroom teaching activity." },
+          { Question: "Can teachers create new Teacher Diary entries?", Answer: "Yes. Teachers can open Curriculum Management, navigate to Teacher Diary, and create a new diary entry." },
+          { Question: "Can Teacher Diary entries be maintained class-wise and section-wise?", Answer: "Yes. The workflow begins with class and section selection to keep teaching records organized by student group." },
+          { Question: "Can teachers select the subject and lesson?", Answer: "Yes. Teachers select both the subject and the lesson name for the session." },
+          { Question: "Can teachers record the number of periods?", Answer: "Yes. SchoolsOS includes a field for recording how many periods were spent on the lesson." },
+          { Question: "Can teachers record the topics and modules covered?", Answer: "Yes. The entry screen provides fields for logging the topics and modules covered during classroom delivery." },
+          { Question: "Can homework information be recorded?", Answer: "Yes. The Teacher Diary includes an option to record whether homework was given." },
+          { Question: "Can notebook collection details be recorded?", Answer: "Yes. Teachers can mark whether notebooks were collected and log collection and return dates." },
+          { Question: "Can existing Teacher Diary entries be edited?", Answer: "Yes. Existing entries can be opened and edited whenever updates or corrections are required." },
+          { Question: "Is Teacher Diary available on mobile?", Answer: "Yes. SchoolsOS includes a mobile Teacher Diary workflow where teachers can view, add, and edit entries." },
+        ];
+  const faqTitle = data?.FAQTITLE?.trim() || "Frequently Asked Questions";
+
+  const faqItems = strapiFaqs.map((faq: any) => ({
+    question: faq.Question?.replace(/^\d+\.\s*/, "") || "",
+    answer: faq.Answer,
+  }));
+
+  // Section 7: CTA
+  const strapiCTA = data?.CTASection;
+  const ctaInfoBlocks = Array.isArray(strapiCTA?.CTAInformation)
+    ? strapiCTA.CTAInformation
     : [];
-  const keyFeatureSections = data?.KeyFeatureCard || [];
-
-  // Section 4: Practical Walkthrough & Workflow Sections (StepsToResult from Strapi)
-  const stepsSections = data.StepsToResult || [];
-
-  // Section 5: QuestionCards (Operational Workflows & Key Value from Strapi)
-  const allQuestionCards = data.QuestionCard || [];
-  const benefitCard = allQuestionCards.find((q: any) =>
-    q.Question?.toLowerCase().includes("benefit")
-  );
-  const operationalCards = allQuestionCards.filter(
-    (q: any) => !q.Question?.toLowerCase().includes("benefit")
-  );
-
-  // Section 6: FAQs (from Strapi)
-  const faqTitle = data.FAQTITLE?.trim() || "Frequently Asked Questions";
-  const faqItems = data.FrequentlyAskedQuestion || [];
-
-  // Section 7: CTA Section (from Strapi)
-  const ctaSection = data.CTASection;
-  const ctaInfoBlocks = ctaSection?.CTAInformation || [];
   const ctaTitle =
     ctaInfoBlocks.length > 0
       ? extractPlainText(ctaInfoBlocks[0]).trim()
-      : "Keep Daily Teaching Records Organized with SchoolsOS";
+      : "Digitize Classroom Teaching Records with SchoolsOS";
   const ctaDescBlocks = ctaInfoBlocks.length > 1 ? ctaInfoBlocks.slice(1) : [];
-  const ctaButton = ctaSection?.CTAButton?.[0];
-  const ctaButtonName = ctaButton?.BTNName || "Book a SchoolsOS Demo";
-  const ctaButtonRoute = ctaButton?.Route || "/contact";
+  const ctaButtonName =
+    strapiCTA?.CTAButton?.[0]?.BTNName?.trim() || "Book a SchoolsOS Demo";
+  const ctaButtonRoute =
+    strapiCTA?.CTAButton?.[0]?.Route?.trim() || "/contact";
 
   return (
-    <div className="bg-background font-body-md text-on-surface min-h-screen">
-      {/* SEO JSON-LD Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "SoftwareApplication",
-                "name": pageHeading,
-                "operatingSystem": "Web-based, Android, iOS",
-                "applicationCategory": "EducationalApplication",
-                "description": pageDescription,
-                "offers": {
-                  "@type": "Offer",
-                  "price": "0",
-                  "priceCurrency": "USD",
-                },
-              },
-              {
-                "@type": "BreadcrumbList",
-                "itemListElement": [
-                  {
-                    "@type": "ListItem",
-                    "position": 1,
-                    "name": "Home",
-                    "item": "https://schoolforschools.ai/",
-                  },
-                  {
-                    "@type": "ListItem",
-                    "position": 2,
-                    "name": "SchoolsOS",
-                    "item": "https://schoolforschools.ai/SchoolsOS",
-                  },
-                  {
-                    "@type": "ListItem",
-                    "position": 3,
-                    "name": breadcrumbTitle,
-                    "item": "https://schoolforschools.ai/SchoolsOS/teacher-diary",
-                  },
-                ],
-              },
-              ...(faqItems.length > 0
-                ? [
-                    {
-                      "@type": "FAQPage",
-                      "mainEntity": faqItems.map((item: any) => ({
-                        "@type": "Question",
-                        "name": item.Question?.trim(),
-                        "acceptedAnswer": {
-                          "@type": "Answer",
-                          "text": extractPlainText(item.Answer),
-                        },
-                      })),
-                    },
-                  ]
-                : []),
-            ],
-          }),
-        }}
-      />
-
-      {/* Lightbox Modal for Fullscreen Image Zoom */}
-      {zoomImage && (
-        <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
-          onClick={() => setZoomImage(null)}
-        >
-          <div
-            className="relative max-w-5xl w-full bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden border border-surface-container flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-surface-container bg-surface-container-low">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[#f48120]"></span>
-                <h3 className="font-title-sm text-sm font-bold text-on-surface">
-                  {zoomImage.title}
-                </h3>
-              </div>
-              <button
-                onClick={() => setZoomImage(null)}
-                className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-                aria-label="Close fullscreen preview"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-4 sm:p-6 bg-surface-container-lowest flex items-center justify-center max-h-[80vh] overflow-auto">
-              <img
-                src={zoomImage.src}
-                alt={zoomImage.title}
-                className="w-auto h-auto max-h-[75vh] max-w-full object-contain rounded-lg shadow-sm"
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
+    <div className="w-full font-montserrat">
       <main className="w-full pt-6 bg-background">
         <div className="flex flex-col w-full">
-          {/* Top Breadcrumb & Hero Area */}
+
+          {/* Section 1: Hero & Overview (Consistent with /dashboard and Profile) */}
           <section className="relative w-full overflow-hidden bg-surface py-margin-md lg:py-margin-lg">
             <div className="absolute -top-32 right-0 w-[550px] h-[550px] bg-gradient-to-br from-primary-fixed/25 via-primary-container/10 to-transparent rounded-full blur-3xl pointer-events-none -z-0"></div>
 
             <div className="max-w-7xl mx-auto px-margin relative z-10 flex flex-col gap-space-lg">
               {/* Breadcrumb Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-space-sm">
-                <nav
-                  aria-label="Breadcrumb"
-                  className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"
-                >
-                  <Link
-                    className="hover:text-primary transition-colors flex items-center gap-1"
-                    href="/"
-                  >
-                    <Home className="w-4 h-4" />
-                    Home
-                  </Link>
-                  <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
-                  <Link
-                    className="hover:text-primary transition-colors"
-                    href="/SchoolsOS#schoolos-in-action"
-                  >
-                    SchoolsOS
-                  </Link>
-                  <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
-                  <span className="text-primary font-bold">
-                    Feature: {breadcrumbTitle}
-                  </span>
-                </nav>
-
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest shadow-sm border border-surface-container">
-                  <span className="w-2 h-2 rounded-full bg-[#f48120] animate-pulse"></span>
-                  <span className="font-label-xs text-label-xs uppercase tracking-wider text-primary font-extrabold">
-                    SchoolsOS • {breadcrumbTitle}
-                  </span>
-                </div>
-              </div>
-
-              {/* Hero Header & Copy */}
-              <div className="flex flex-col gap-space-md max-w-4xl">
-                <h1 className="font-display-xl text-display-xl tracking-tight text-on-surface font-extrabold leading-tight">
-                  {renderHeadingWithOrange(pageHeading, "Teaching Records")}
-                </h1>
-                {pageDescription && (
-                  <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                    {pageDescription}
-                  </p>
-                )}
-                {heroExplaination && (
-                  <div className="p-space-md sm:p-space-lg rounded-2xl bg-surface-container-low border border-outline-variant/30 space-y-space-sm font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                    {renderRichText(heroExplaination)}
-                  </div>
-                )}
-              </div>
-
-              {/* Hero Showcase / Media */}
-              {heroOverviewImage?.url ? (
-                <div className="w-full mt-space-md flex justify-center">
-                  <div
-                    onClick={() =>
-                      setZoomImage({
-                        src: getStrapiMediaUrl(heroOverviewImage.url),
-                        title: heroOverviewHeading,
-                      })
-                    }
-                    className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4 cursor-zoom-in group relative"
-                  >
-                    <img
-                      src={getStrapiMediaUrl(heroOverviewImage.url)}
-                      alt={heroOverviewHeading}
-                      className="w-full h-auto object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.01]"
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100 rounded-xl">
-                      <span className="px-4 py-2 rounded-full bg-black/80 text-white text-xs font-semibold flex items-center gap-2 shadow-lg">
-                        <Eye className="w-4 h-4" />
-                        <span>Click to expand software interface</span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="w-full mt-space-md flex justify-center">
-                  <ImagePlaceholder
-                    title={`${heroOverviewHeading} Interface`}
-                    subtitle="Software interface screenshot from SchoolsOS Teacher Diary"
-                    aspectRatio="aspect-[16/9]"
-                  />
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* Additional Module Overview Sections (from Strapi CardOverview[1..n]) */}
-          {additionalOverviews.map((card: any, idx: number) => {
-            const heading =
-              card.Heading?.trim() ||
-              card.OverviewHading?.trim() ||
-              "";
-            const explaination = card.Explaination;
-            const overviewImg = card.OverviewImage;
-
-            return (
-              <section
-                key={card.id || idx}
-                className="w-full py-margin-lg bg-surface-container-low"
-                id={`overview-${idx}`}
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"
               >
-                <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
-                  <div className="flex flex-col gap-space-md max-w-4xl">
-                    {heading && (
-                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                        {renderHeadingWithOrange(heading)}
-                      </h2>
-                    )}
-                    {explaination && (
-                      <div className="space-y-space-sm font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                        {renderRichText(explaination)}
-                      </div>
-                    )}
-                  </div>
+                <Link
+                  className="hover:text-primary transition-colors flex items-center gap-1"
+                  href="/"
+                >
+                  <Home className="w-4 h-4" />
+                  Home
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
+                <Link
+                  className="hover:text-primary transition-colors"
+                  href="/SchoolsOS"
+                >
+                  SchoolsOS
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 text-outline-variant" />
+                <span className="text-primary font-bold">
+                  Feature: Teacher Diary
+                </span>
+              </nav>
 
-                  {overviewImg?.url && (
-                    <div className="w-full mt-space-md flex justify-center">
-                      <div
-                        onClick={() =>
-                          setZoomImage({
-                            src: getStrapiMediaUrl(overviewImg.url),
-                            title: heading || "Module Overview",
-                          })
-                        }
-                        className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4 cursor-zoom-in group relative"
-                      >
-                        <img
-                          src={getStrapiMediaUrl(overviewImg.url)}
-                          alt={heading || "Module Overview"}
-                          className="w-full h-auto object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.01]"
-                        />
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100 rounded-xl">
-                          <span className="px-3.5 py-1.5 rounded-full bg-black/80 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg">
-                            <Eye className="w-4 h-4" />
-                            <span>Click to expand</span>
-                          </span>
-                        </div>
-                      </div>
+              {/* Hero Header & Value Proposition */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+                <div className="lg:col-span-12 flex flex-col gap-space-md">
+                  <h1 className="font-display-xl text-display-xl tracking-tight text-on-surface font-extrabold leading-tight">
+                    {renderHeadingWithOrange(pageHeading, "Teaching Records")}
+                  </h1>
+
+                  {heroExplaination && (
+                    <div className="font-body-lg text-body-lg text-on-surface-variant max-w-3xl leading-relaxed">
+                      {typeof heroExplaination === "string" ? (
+                        <p>{heroExplaination}</p>
+                      ) : (
+                        renderRichText(heroExplaination)
+                      )}
                     </div>
                   )}
                 </div>
-              </section>
-            );
-          })}
+              </div>
 
-          {/* Key Features Section (Table format ONLY - Strapi KeyFeaturesTabel or fallback table) */}
-          {strapiTables.length > 0 ? (
-            strapiTables.map((table: any, tIdx: number) => {
-              const tableColumns = (table.ColumnName || []).map(
-                (col: any) => col.Heading || "Feature"
-              );
-              const colPointsList = (table.ColumnName || []).map((col: any) =>
-                extractTextList(col.points)
-              );
-              const maxRows = Math.max(
-                ...colPointsList.map((list: string[]) => list.length),
-                0
-              );
-              const tableRows: string[][] = [];
-              for (let r = 0; r < maxRows; r++) {
-                const row = colPointsList.map((list: string[]) => list[r] || "");
-                tableRows.push(row);
-              }
-              const sectionTitle =
-                table.KeyFeaturesHeading?.trim() ||
-                table.Heading?.trim() ||
-                `Key Features of SchoolsOS ${breadcrumbTitle}`;
-              const sectionDesc =
-                table.Discription?.trim() || table.Description?.trim() || "";
+              {/* Overview Image or Dynamic Placeholder (Only Strapi-driven, no arbitrary images) */}
+              <div className="w-full mt-space-md flex justify-center">
+                <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
+                  {heroOverviewImage?.url ? (
+                    <img
+                      src={getStrapiMediaUrl(heroOverviewImage.url)}
+                      alt={heroOverviewHeading}
+                      className="w-full h-auto object-contain rounded-xl"
+                    />
+                  ) : (
+                    <ImagePlaceholder
+                      title={heroOverviewHeading || "Teacher Diary Overview Screenshot"}
+                      subtitle="Overview Image Placeholder. Upload in Strapi under CardOverview[1].OverviewImage to display here."
+                      aspectRatio="aspect-[16/8]"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
 
-              return (
-                <section
-                  key={table.id || tIdx}
-                  className="w-full py-margin-lg bg-surface border-t border-surface-container"
-                  id={`key-features-${tIdx}`}
-                >
-                  <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
-                    <div className="max-w-3xl flex flex-col gap-space-xs">
-                      <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
-                        KEY CAPABILITIES
-                      </span>
-                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                        {renderHeadingWithOrange(sectionTitle, "Key Features")}
-                      </h2>
-                      {sectionDesc && (
-                        <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                          {sectionDesc}
-                        </p>
+          {/* Section 2: Additional CardOverviews (Definition & Overview) (Consistent with /dashboard) */}
+          {additionalOverviews.map((card: any, idx: number) => (
+            <section
+              key={idx}
+              className="w-full py-margin-lg bg-surface-container-low"
+            >
+              <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                <div className="flex flex-col gap-space-xs max-w-full">
+                  <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
+                    DEFINITION & OVERVIEW
+                  </span>
+                  <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+                    {renderHeadingWithOrange(card.Heading, "Teacher Diary")}
+                  </h2>
+                  {card.OverviewHading && (
+                    <h3 className="font-title-md text-title-md text-primary font-semibold">
+                      {card.OverviewHading}
+                    </h3>
+                  )}
+                  {card.Explaination && (
+                    <div className="font-body-lg text-body-lg text-on-surface-variant mt-space-xs leading-relaxed">
+                      {typeof card.Explaination === "string" ? (
+                        <p className="whitespace-pre-line leading-relaxed">{card.Explaination}</p>
+                      ) : (
+                        renderRichText(card.Explaination)
                       )}
                     </div>
+                  )}
+                </div>
 
-                    <div className="overflow-x-auto rounded-xl shadow-sm bg-surface-container-lowest border border-surface-container">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="bg-surface-container text-on-surface-variant font-label-xs text-label-xs uppercase tracking-wider">
-                            {tableColumns.map((colName: string, cIdx: number) => (
-                              <th
-                                key={cIdx}
-                                className="py-space-md px-space-lg font-bold text-on-surface"
-                              >
-                                {colName}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-surface-container-high font-body-md text-body-md text-on-surface">
-                          {tableRows.map((row, rIdx) => (
-                            <tr
-                              key={rIdx}
-                              className="hover:bg-surface-container-low transition-colors"
-                            >
-                              <td className="py-space-md px-space-lg font-title-sm text-title-sm font-bold text-on-surface align-top whitespace-nowrap sm:whitespace-normal">
-                                {row[0]}
-                              </td>
-                              {row.slice(1).map((cell, cIdx) => (
-                                <td
-                                  key={cIdx}
-                                  className="py-space-md px-space-lg text-on-surface-variant font-normal leading-relaxed align-top"
-                                >
-                                  {cell}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                {card.OverviewImage?.url && (
+                  <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
+                    <img
+                      src={getStrapiMediaUrl(card.OverviewImage.url)}
+                      alt={card.OverviewHading || card.Heading}
+                      className="w-full h-auto object-contain rounded-xl"
+                    />
                   </div>
-                </section>
-              );
-            })
-          ) : (
-            // Fallback table format (used when Strapi KeyFeaturesTabel is not yet configured)
-            (() => {
-              const kfc = keyFeatureSections[0];
-              const sectionTitle =
-                kfc?.Heading?.trim() ||
-                `Key Features of SchoolsOS ${breadcrumbTitle}`;
-              const sectionDesc =
-                kfc?.Discription?.trim() || kfc?.Description?.trim() || "";
+                )}
+              </div>
+            </section>
+          ))}
 
-              const fallbackColumns = [
-                "Feature / Capability",
-                "Description & Functionality",
-              ];
+          {/* Section 3: Key Features Table (NO dots indicator, clean dashboard style) */}
+          {tableColumns.length > 0 && tableRows.length > 0 && (
+            <section className="w-full py-margin-lg bg-surface-container-lowest border-t border-surface-container">
+              <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                <div className="flex flex-col gap-space-xs">
+                  <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
+                    CORE CAPABILITIES
+                  </span>
+                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                    {tableHeading}
+                  </h3>
+                </div>
 
-              const fallbackRows =
-                keyFeatureSections.length > 0 && kfc?.FeatureCards?.length > 0
-                  ? kfc.FeatureCards.map((card: any, cIdx: number) => {
-                      const { title, descBlocks } = parseFeatureCard(card, cIdx);
-                      return {
-                        title,
-                        descBlocks,
-                        rawText: extractPlainText(descBlocks).trim(),
-                      };
-                    })
-                  : [
-                      {
-                        title: "Class Selection",
-                        descBlocks: [],
-                        rawText:
-                          "Records the class for which the diary entry is being created.",
-                      },
-                      {
-                        title: "Section Selection",
-                        descBlocks: [],
-                        rawText:
-                          "Associates the entry with the required class section.",
-                      },
-                      {
-                        title: "Subject Selection",
-                        descBlocks: [],
-                        rawText:
-                          "Connects the diary entry with the relevant subject.",
-                      },
-                      {
-                        title: "Lesson Selection",
-                        descBlocks: [],
-                        rawText:
-                          "Allows teachers to select the lesson being taught.",
-                      },
-                      {
-                        title: "Number of Periods",
-                        descBlocks: [],
-                        rawText:
-                          "Records how many periods were used for the teaching session.",
-                      },
-                      {
-                        title: "Topics Covered",
-                        descBlocks: [],
-                        rawText:
-                          "Records the topics covered during classroom delivery.",
-                      },
-                      {
-                        title: "Modules Covered",
-                        descBlocks: [],
-                        rawText:
-                          "Records the module or modules covered.",
-                      },
-                      {
-                        title: "Homework Status",
-                        descBlocks: [],
-                        rawText:
-                          "Records whether homework was given to students.",
-                      },
-                      {
-                        title: "Notebook Collection",
-                        descBlocks: [],
-                        rawText:
-                          "Records whether student notebooks were collected for correction.",
-                      },
-                      {
-                        title: "Notebook Dates",
-                        descBlocks: [],
-                        rawText:
-                          "Stores notebook collection and return dates for audit.",
-                      },
-                      {
-                        title: "Existing Diary Records",
-                        descBlocks: [],
-                        rawText:
-                          "Provides access to previously created entries for review.",
-                      },
-                      {
-                        title: "Edit Diary",
-                        descBlocks: [],
-                        rawText:
-                          "Allows an existing Teacher Diary entry to be updated at any time.",
-                      },
-                    ];
-
-              return (
-                <section
-                  className="w-full py-margin-lg bg-surface border-t border-surface-container"
-                  id="key-features"
-                >
-                  <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
-                    <div className="max-w-3xl flex flex-col gap-space-xs">
-                      <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
-                        KEY CAPABILITIES
-                      </span>
-                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                        {renderHeadingWithOrange(sectionTitle, "Key Features")}
-                      </h2>
-                      {sectionDesc && (
-                        <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                          {sectionDesc}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="overflow-x-auto rounded-xl shadow-sm bg-surface-container-lowest border border-surface-container">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="bg-surface-container text-on-surface-variant font-label-xs text-label-xs uppercase tracking-wider">
-                            {fallbackColumns.map((colName: string, cIdx: number) => (
-                              <th
-                                key={cIdx}
-                                className="py-space-md px-space-lg font-bold text-on-surface"
-                              >
-                                {colName}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-surface-container-high font-body-md text-body-md text-on-surface">
-                          {fallbackRows.map((row: any, rIdx: number) => (
-                            <tr
-                              key={rIdx}
-                              className="hover:bg-surface-container-low transition-colors"
+                <div className="overflow-x-auto rounded-xl shadow-sm bg-surface-container-lowest border border-surface-container">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-surface-container text-on-surface-variant font-label-xs text-label-xs uppercase tracking-wider">
+                        {tableColumns.map((col: any, cIdx: number) => (
+                          <th
+                            key={cIdx}
+                            className="py-space-md px-space-lg font-bold"
+                          >
+                            {col.Heading}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-surface-container-high font-body-md text-body-md text-on-surface">
+                      {tableRows.map((row, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          className="hover:bg-surface-container-low transition-colors"
+                        >
+                          <td className="py-space-md px-space-lg font-title-sm text-title-sm font-bold text-on-surface">
+                            {row[0]}
+                          </td>
+                          {row.slice(1).map((cell, cIdx) => (
+                            <td
+                              key={cIdx}
+                              className="py-space-md px-space-lg text-on-surface-variant font-medium"
                             >
-                              <td className="py-space-md px-space-lg font-title-sm text-title-sm font-bold text-on-surface align-top whitespace-nowrap sm:whitespace-normal">
-                                {row.title}
-                              </td>
-                              <td className="py-space-md px-space-lg text-on-surface-variant font-normal leading-relaxed align-top">
-                                {row.descBlocks && row.descBlocks.length > 0 ? (
-                                  <div>
-                                    {renderRichText(
-                                      row.descBlocks,
-                                      "leading-relaxed mb-1.5 last:mb-0"
-                                    )}
-                                  </div>
-                                ) : (
-                                  row.rawText
-                                )}
-                              </td>
-                            </tr>
+                              {cell}
+                            </td>
                           ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </section>
-              );
-            })()
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
           )}
 
-          {/* Practical Walkthrough & Workflow Sections (StepsToResult from Strapi) */}
-          {stepsSections.map((stepsSection: any, sIdx: number) => {
-            const stepsHeading = stepsSection?.Heading?.trim() || "";
-            const stepsDescription = stepsSection?.Discription?.trim() || "";
-            const stepsCards = stepsSection?.StepsCard || [];
-
+          {/* Section 4: StepsToResult Walkthrough (Consistent with /dashboard design, Strapi-driven images) */}
+          {strapiStepsGroups.map((group: any, gIdx: number) => {
+            const stepsCards = Array.isArray(group.StepsCard) ? group.StepsCard : [];
             if (stepsCards.length === 0) return null;
 
             return (
               <section
-                key={stepsSection.id || sIdx}
-                className={`w-full py-margin-lg ${
-                  sIdx % 2 === 0 ? "bg-surface-container-low" : "bg-surface"
-                }`}
-                id={`walkthrough-${sIdx}`}
+                key={gIdx}
+                className="w-full py-margin-lg bg-surface border-t border-surface-container"
               >
                 <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
                   <div className="flex flex-col gap-space-xs max-w-3xl">
@@ -862,36 +673,33 @@ export default function TeacherDiaryFramework({
                       PRACTICAL WALKTHROUGH & WORKFLOW
                     </span>
                     <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                      {stepsHeading}
+                      {group.Heading || "How to Create a Teacher Diary in SchoolsOS"}
                     </h2>
-                    {stepsDescription && (
-                      <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed whitespace-pre-line">
-                        {stepsDescription}
+                    {group.Discription && (
+                      <p className="font-body-lg text-body-lg text-on-surface-variant">
+                        {group.Discription}
                       </p>
                     )}
                   </div>
 
-                  {/* Step Cards Stack */}
                   <div className="flex flex-col gap-gutter-lg">
                     {stepsCards.map((card: any, idx: number) => {
                       const isEven = idx % 2 === 0;
                       const details = card.StepsDetail || [];
-                      const rawStepTitle =
+                      const stepTitle =
                         details.length > 0
-                          ? extractPlainText(details[0]).trim()
+                          ? extractPlainText(details[0])
                           : `Step ${idx + 1}`;
-                      const stepTitle = rawStepTitle.replace(
-                        /^Step\s*\d+\s*:\s*/i,
-                        ""
-                      );
                       const stepDescBlocks = details.slice(1);
+                      const stepImage = card.Image || card.StepsImage;
+
                       return (
                         <div
-                          key={card.id || idx}
+                          key={idx}
                           className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
                         >
                           <div
-                            className={`lg:col-span-7 flex flex-col gap-space-md ${
+                            className={`lg:col-span-8 flex flex-col gap-space-md ${
                               isEven ? "order-1" : "order-1 lg:order-2"
                             }`}
                           >
@@ -913,34 +721,24 @@ export default function TeacherDiaryFramework({
                             )}
                           </div>
 
-                          {/* Step Media: Strapi Image Media or Clean Placeholder */}
+                          {/* Step Media Container: Image if present in Strapi, else Clean Placeholder */}
                           <div
-                            className={`lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
+                            className={`lg:col-span-4 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
                               isEven ? "order-2" : "order-2 lg:order-1"
                             }`}
                           >
-                            {card.Image?.url ? (
-                              <div
+                            {stepImage?.url ? (
+                              <img
+                                src={getStrapiMediaUrl(stepImage.url)}
+                                alt={stepTitle}
+                                className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container cursor-pointer"
                                 onClick={() =>
                                   setZoomImage({
-                                    src: getStrapiMediaUrl(card.Image.url),
+                                    src: getStrapiMediaUrl(stepImage.url),
                                     title: stepTitle,
                                   })
                                 }
-                                className="w-full cursor-zoom-in group relative rounded-lg overflow-hidden"
-                              >
-                                <img
-                                  src={getStrapiMediaUrl(card.Image.url)}
-                                  alt={stepTitle}
-                                  className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container transition-transform duration-300 group-hover:scale-[1.01]"
-                                />
-                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100 rounded-lg">
-                                  <span className="px-3 py-1 rounded-full bg-black/80 text-white text-xs font-medium flex items-center gap-1.5">
-                                    <Eye className="w-3.5 h-3.5" />
-                                    <span>Click to view full screen</span>
-                                  </span>
-                                </div>
-                              </div>
+                              />
                             ) : (
                               <ImagePlaceholder
                                 title={`Step ${idx + 1} Screenshot`}
@@ -958,156 +756,172 @@ export default function TeacherDiaryFramework({
             );
           })}
 
-          {/* Operational Workflows & Deep Dive (from Strapi QuestionCards with Image Support) */}
-          {operationalCards.length > 0 && (
-            <section className="w-full py-margin-lg bg-surface border-t border-surface-container">
+          {/* Section 5: Architectural Insights (Interactive studio layout - clean Strapi text, no fabricated buzzwords) */}
+          {deepDiveItems.length > 0 && (
+            <section
+              className="w-full py-margin-lg bg-surface-container-low/60 border-t border-surface-container"
+              id="deep-dive"
+            >
               <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
+                {/* Section Header */}
                 <div className="max-w-3xl flex flex-col gap-space-xs">
-                  <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
-                    OPERATIONAL WORKFLOWS
-                  </span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed/40 text-primary w-fit text-xs font-bold uppercase tracking-wider">
+                    <Sparkles className="w-3.5 h-3.5 text-[#f48120]" />
+                    OPERATIONAL ARCHITECTURE
+                  </div>
                   <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-                    {renderHeadingWithOrange(
-                      `In-Depth ${breadcrumbTitle} Workflows`,
-                      breadcrumbTitle
-                    )}
+                    Architectural Insights
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
-                  {operationalCards.map((card: any, idx: number) => {
-                    const hasImage = Boolean(card.Image?.url);
-                    const strapiImg = card.Image?.url
-                      ? getStrapiMediaUrl(card.Image.url)
-                      : null;
-
-                    if (hasImage && strapiImg) {
-                      return (
-                        <div
-                          key={card.id || idx}
-                          className="md:col-span-2 p-space-xl rounded-2xl bg-surface-container-lowest border border-surface-container shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center hover:border-primary/40 transition-colors"
-                        >
-                          <div className="lg:col-span-7 flex flex-col gap-space-md">
-                            <span className="font-label-xs text-label-xs uppercase tracking-wider font-bold text-primary">
-                              {`Focus Area ${(idx + 1).toString().padStart(2, "0")}`}
-                            </span>
-                            <h3 className="font-title-lg text-title-lg font-bold text-on-surface">
-                              {card.Question?.trim()}
-                            </h3>
-                            {card.Answer && (
-                              <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                                {renderRichText(card.Answer)}
-                              </div>
-                            )}
-                          </div>
-                          <div
-                            onClick={() =>
-                              setZoomImage({
-                                src: strapiImg,
-                                title: card.Question?.trim(),
-                              })
-                            }
-                            className="lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center cursor-zoom-in group relative"
-                          >
-                            <img
-                              src={strapiImg}
-                              alt={card.Question?.trim()}
-                              className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container transition-transform duration-300 group-hover:scale-[1.01]"
-                            />
-                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100 rounded-xl">
-                              <span className="px-3 py-1 rounded-full bg-black/80 text-white text-xs font-medium flex items-center gap-1.5">
-                                <Eye className="w-3.5 h-3.5" />
-                                <span>Click to enlarge</span>
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    }
-
+                {/* Mobile Horizontal Pill Selector */}
+                <div className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+                  {deepDiveItems.map((deepDive: any, idx: number) => {
+                    const isActive = activeDeepDiveIndex === idx;
                     return (
-                      <div
-                        key={card.id || idx}
-                        className="p-space-xl rounded-2xl bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col gap-space-md hover:border-primary/40 transition-colors"
+                      <button
+                        key={deepDive.id}
+                        onClick={() => setActiveDeepDiveIndex(idx)}
+                        className={`px-4 py-2.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-2 cursor-pointer ${
+                          isActive
+                            ? "bg-[#f48120] text-white shadow-md ring-2 ring-[#f48120]/30"
+                            : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container hover:bg-surface-container-low"
+                        }`}
                       >
-                        <span className="font-label-xs text-label-xs uppercase tracking-wider font-bold text-primary">
-                          {`Focus Area ${(idx + 1).toString().padStart(2, "0")}`}
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                            isActive
+                              ? "bg-white/25 text-white"
+                              : "bg-surface-container text-on-surface-variant"
+                          }`}
+                        >
+                          {deepDive.step}
                         </span>
-                        <h3 className="font-title-lg text-title-lg font-bold text-on-surface">
-                          {card.Question?.trim()}
-                        </h3>
-                        {card.Answer && (
-                          <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                            {renderRichText(card.Answer)}
-                          </div>
-                        )}
-                      </div>
+                        <span className="truncate max-w-[200px]">{deepDive.title}</span>
+                      </button>
                     );
                   })}
                 </div>
-              </div>
-            </section>
-          )}
 
-          {/* Benefits Section (from Strapi QuestionCard with "benefit" + Image Support) */}
-          {benefitCard && (
-            <section className="w-full py-margin-lg bg-surface-container-low border-t border-surface-container">
-              <div className="max-w-7xl mx-auto px-margin">
-                <div className="p-space-lg lg:p-margin-md rounded-2xl bg-surface-container-lowest border border-surface-container shadow-sm flex flex-col gap-space-md">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
-                    <div
-                      className={
-                        benefitCard.Image?.url
-                          ? "lg:col-span-7 flex flex-col gap-space-xs"
-                          : "lg:col-span-12 flex flex-col gap-space-xs"
-                      }
-                    >
-                      <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
-                        KEY VALUE & BENEFITS
-                      </span>
-                      <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
-                        {benefitCard.Question?.trim()}
-                      </h2>
-                      {benefitCard.Answer && (
-                        <div className="flex flex-col gap-space-xs font-body-lg text-body-lg text-on-surface-variant leading-relaxed mt-2">
-                          {renderRichText(benefitCard.Answer)}
-                        </div>
-                      )}
+                {/* Main Interactive Studio (Desktop Split Layout) */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                  {/* Left Side: Connected Step Navigator (Hidden on Mobile) */}
+                  <div className="hidden lg:flex lg:col-span-5 flex-col relative pr-4">
+                    <div className="absolute left-6 top-8 bottom-8 w-0.5 bg-gradient-to-b from-[#f48120] via-surface-container-high to-surface-container -z-0"></div>
+
+                    <div className="flex flex-col gap-3 relative z-10 max-h-[640px] overflow-y-auto no-scrollbar pr-1">
+                      {deepDiveItems.map((deepDive: any, idx: number) => {
+                        const isActive = activeDeepDiveIndex === idx;
+
+                        return (
+                          <button
+                            key={deepDive.id}
+                            onClick={() => setActiveDeepDiveIndex(idx)}
+                            className={`w-full text-left p-3.5 rounded-2xl transition-all duration-300 flex items-start gap-4 cursor-pointer group ${
+                              isActive
+                                ? "bg-surface-container-lowest shadow-sm ring-1 ring-[#f48120]/25 pl-4"
+                                : "hover:bg-surface-container-lowest/70 pl-3 opacity-80 hover:opacity-100"
+                            }`}
+                          >
+                            <div
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-300 ${
+                                isActive
+                                  ? "bg-[#f48120] text-white shadow-sm ring-4 ring-[#f48120]/15 scale-105"
+                                  : "bg-surface-container text-on-surface-variant group-hover:bg-primary-fixed/40 group-hover:text-primary"
+                              }`}
+                            >
+                              {deepDive.step}
+                            </div>
+
+                            <div className="flex flex-col gap-0.5 min-w-0">
+                              <h4
+                                className={`text-sm font-bold truncate leading-snug transition-colors ${
+                                  isActive
+                                    ? "text-on-surface"
+                                    : "text-on-surface-variant group-hover:text-on-surface"
+                                }`}
+                              >
+                                {deepDive.title}
+                              </h4>
+                            </div>
+
+                            {isActive && (
+                              <ChevronRight className="w-4 h-4 text-[#f48120] ml-auto shrink-0 self-center animate-pulse" />
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
-                    {benefitCard.Image?.url && (
-                      <div
-                        onClick={() =>
-                          setZoomImage({
-                            src: getStrapiMediaUrl(benefitCard.Image.url),
-                            title: benefitCard.Question?.trim(),
-                          })
-                        }
-                        className="lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center cursor-zoom-in group relative"
-                      >
-                        <img
-                          src={getStrapiMediaUrl(benefitCard.Image.url)}
-                          alt={benefitCard.Question?.trim()}
-                          className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container transition-transform duration-300 group-hover:scale-[1.01]"
-                        />
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100 rounded-xl">
-                          <span className="px-3 py-1 rounded-full bg-black/80 text-white text-xs font-medium flex items-center gap-1.5">
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>Click to enlarge</span>
+                  </div>
+
+                  {/* Right Side: Active Operational Studio Panel */}
+                  <div className="lg:col-span-7 bg-surface-container-lowest rounded-3xl p-6 sm:p-8 lg:p-10 border border-surface-container/70 shadow-sm relative overflow-hidden flex flex-col justify-between min-h-[380px]">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-primary-fixed/20 via-transparent to-transparent rounded-bl-full pointer-events-none"></div>
+
+                    <div className="flex flex-col gap-6 relative z-10">
+                      {/* Top Meta Bar */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-container pb-4">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f48120]/10 text-[#f48120] font-label-xs text-xs font-bold uppercase tracking-wider">
+                          <span>
+                            WORKFLOW {deepDiveItems[activeDeepDiveIndex]?.step} OF{" "}
+                            {deepDiveItems.length.toString().padStart(2, "0")}
                           </span>
                         </div>
                       </div>
-                    )}
+
+                      {/* Title */}
+                      <h3 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight leading-tight">
+                        {deepDiveItems[activeDeepDiveIndex]?.title}
+                      </h3>
+
+                      {/* Detailed Narrative Explanation (100% Strapi Rich Text) */}
+                      <div className="text-base sm:text-lg text-on-surface-variant leading-relaxed">
+                        {typeof deepDiveItems[activeDeepDiveIndex]?.description === "string" ? (
+                          <p>{deepDiveItems[activeDeepDiveIndex].description}</p>
+                        ) : (
+                          renderRichText(deepDiveItems[activeDeepDiveIndex]?.description)
+                        )}
+                      </div>
+
+                      {/* If Strapi has an image for this QuestionCard, render it */}
+                      {deepDiveItems[activeDeepDiveIndex]?.image && (
+                        <div className="mt-4 rounded-xl overflow-hidden border border-surface-container">
+                          <img
+                            src={deepDiveItems[activeDeepDiveIndex].image}
+                            alt={deepDiveItems[activeDeepDiveIndex].title}
+                            className="w-full h-auto object-contain"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Bottom Footer Ribbon with Step Switcher */}
+                    <div className="mt-8 pt-5 border-t border-surface-container flex flex-wrap items-center justify-between gap-4 relative z-10">
+                      <span className="text-xs font-medium text-on-surface-variant">
+                        Showing workflow {activeDeepDiveIndex + 1} of {deepDiveItems.length}
+                      </span>
+
+                      <button
+                        onClick={() =>
+                          setActiveDeepDiveIndex((prev) => (prev + 1) % deepDiveItems.length)
+                        }
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface-container text-on-surface hover:bg-[#f48120] hover:text-white transition-all text-xs font-bold cursor-pointer ml-auto"
+                      >
+                        <span>Next Workflow</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
             </section>
           )}
 
-          {/* Frequently Asked Questions Section (100% Strapi-Driven) */}
+          {/* Section 6: Frequently Asked Questions (Consistent with /dashboard and Profile) */}
           {faqItems.length > 0 && (
             <section
               className="w-full py-margin-lg bg-surface border-t border-surface-container"
-              id="faq"
+              id="faqs"
             >
               <div className="max-w-4xl mx-auto px-margin flex flex-col gap-space-xl">
                 <div className="text-center flex flex-col items-center gap-space-xs max-w-2xl mx-auto">
@@ -1124,19 +938,19 @@ export default function TeacherDiaryFramework({
                     const isOpen = openFaq === index;
                     return (
                       <div
-                        key={faq.id || index}
+                        key={index}
                         className={`rounded-2xl transition-all duration-300 overflow-hidden border ${
                           isOpen
                             ? "bg-surface-container-lowest border-primary-container/40 shadow-md ring-1 ring-primary-container/20"
-                            : "bg-surface-container-lowest border-surface-container hover:border-surface-container-high shadow-xs"
+                            : "bg-surface-container-lowest border-surface-container hover:border-surface-container-high shadow-sm"
                         }`}
                       >
                         <button
-                          onClick={() => setOpenFaq(isOpen ? null : index)}
+                          onClick={() => toggleFaq(index)}
                           className="w-full p-space-lg text-left flex items-center justify-between gap-space-md transition-colors cursor-pointer"
                         >
                           <h3 className="font-title-md text-title-md font-bold text-on-surface pr-4">
-                            {faq.Question?.trim()}
+                            {faq.question}
                           </h3>
                           <div
                             className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
@@ -1152,7 +966,11 @@ export default function TeacherDiaryFramework({
                         {isOpen && (
                           <div className="px-space-lg pb-space-lg pt-0 border-t border-surface-container-low/60 mt-space-xs">
                             <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed pt-space-md">
-                              {renderRichText(faq.Answer)}
+                              {typeof faq.answer === "string" ? (
+                                <p>{faq.answer}</p>
+                              ) : (
+                                renderRichText(faq.answer)
+                              )}
                             </div>
                           </div>
                         )}
@@ -1164,44 +982,74 @@ export default function TeacherDiaryFramework({
             </section>
           )}
 
-          {/* CTA Banner Section (100% Strapi-Driven) */}
-          {ctaSection && (
-            <section className="w-full py-margin-lg bg-surface-container-low">
-              <div className="max-w-7xl mx-auto px-margin">
-                <div className="relative rounded-2xl bg-gray-900 text-white p-space-lg lg:p-margin-md overflow-hidden shadow-xl">
-                  <div className="relative z-10 max-w-3xl flex flex-col gap-space-md">
-                    {ctaTitle && (
-                      <h2 className="font-headline-lg text-headline-lg font-extrabold tracking-tight leading-tight text-white">
-                        {ctaTitle}
-                      </h2>
-                    )}
+          {/* Section 7: CTA Banner (Consistent with /dashboard and Profile) */}
+          <section className="w-full py-margin-lg bg-surface-container-low">
+            <div className="max-w-7xl mx-auto px-margin">
+              <div className="relative rounded-2xl bg-gray-900 text-white p-space-lg lg:p-margin-md overflow-hidden shadow-xl">
+                <div className="relative z-10 max-w-3xl flex flex-col gap-space-md">
+                  <h2 className="font-headline-lg text-headline-lg font-extrabold tracking-tight leading-tight text-white">
+                    {ctaTitle}
+                  </h2>
+                  <div className="font-body-lg text-body-lg text-gray-300 leading-relaxed">
                     {ctaDescBlocks.length > 0 ? (
-                      <div className="font-body-lg text-body-lg text-gray-300 leading-relaxed">
-                        {renderRichText(ctaDescBlocks)}
-                      </div>
-                    ) : pageDescription ? (
-                      <p className="font-body-lg text-body-lg text-gray-300 leading-relaxed">
-                        {pageDescription}
+                      renderRichText(
+                        ctaDescBlocks,
+                        "text-gray-300 leading-relaxed mb-2 last:mb-0",
+                        "text-white"
+                      )
+                    ) : (
+                      <p>
+                        Keep curriculum delivery organized with digital lesson records. Track topics, modules, periods, homework, and notebook submissions effortlessly across web and mobile.
                       </p>
-                    ) : null}
-                    {ctaButtonName && (
-                      <div className="flex flex-wrap items-center gap-space-md pt-space-xs">
-                        <Link
-                          href={ctaButtonRoute}
-                          className="px-space-xl py-space-md rounded-xl bg-[#f48120] text-white font-title-sm text-title-sm font-bold shadow-md hover:bg-[#d97018] transition-all active:scale-[0.98] inline-flex items-center gap-2"
-                        >
-                          <span>{ctaButtonName}</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </Link>
-                      </div>
                     )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-space-md pt-space-xs">
+                    <Link
+                      href={ctaButtonRoute}
+                      className="px-space-xl py-space-md rounded-lg bg-[#f48120] text-white font-title-sm text-title-sm font-bold shadow-md hover:bg-[#d97018] transition-all active:scale-[0.98] inline-flex items-center gap-2"
+                    >
+                      <span>{ctaButtonName}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
                   </div>
                 </div>
               </div>
-            </section>
-          )}
+            </div>
+          </section>
         </div>
       </main>
+
+      {/* Lightbox Zoom Modal (Click-to-zoom for step or detail images) */}
+      {zoomImage && (
+        <div
+          onClick={() => setZoomImage(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl max-h-[90vh] bg-surface-container-lowest rounded-2xl p-4 shadow-2xl flex flex-col gap-3 cursor-default"
+          >
+            <div className="flex items-center justify-between border-b border-surface-container pb-2">
+              <span className="font-title-sm text-sm font-bold text-on-surface truncate pr-4">
+                {zoomImage.title}
+              </span>
+              <button
+                onClick={() => setZoomImage(null)}
+                className="p-1 rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="overflow-auto max-h-[75vh] flex items-center justify-center">
+              <img
+                src={zoomImage.src}
+                alt={zoomImage.title}
+                className="max-w-full max-h-[75vh] object-contain rounded-lg"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

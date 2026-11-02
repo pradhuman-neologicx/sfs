@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   description: "Combining expertise in education with cutting-edge technology",
 }
 
+export const revalidate = 3600
+
 export default async function Home() {
   const [heroVideoUrl, whyGoForUsData] = await Promise.all([
     getMainHeroVideoUrl(),

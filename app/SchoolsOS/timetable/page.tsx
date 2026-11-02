@@ -1,1 +1,1 @@
-export { default, metadata } from "../time-table/page";
+export { default, generateMetadata } from "../time-table/page";

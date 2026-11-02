@@ -29,7 +29,7 @@ async function getFaviconData(): Promise<{ url: string; mimeType?: string } | nu
     const url = getStrapiUrl('/api/fav-icons?populate=*')
     const res = await fetch(url, {
       headers: getStrapiHeaders(),
-      next: { revalidate: 300 }
+      next: { revalidate: 3600 }
     })
     if (!res.ok) return null
     const json = await res.json()
@@ -84,6 +84,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans antialiased scrollbar-hide">
         <DeferredAnalytics />
         <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-NMM7Q8NJ"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             height="1"

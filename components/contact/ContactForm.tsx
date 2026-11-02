@@ -116,6 +116,7 @@ export default function ContactForm() {
                     resetData[nameAttr] = "";
                 });
                 setFormData(resetData);
+                router.push("/thank-you");
             } else {
                 setStatus("error");
                 setErrorMessage(data.error || "Failed to send your inquiry. Please try again.");
