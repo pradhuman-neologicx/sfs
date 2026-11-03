@@ -5,36 +5,20 @@ import { getStrapiUrl, getStrapiHeaders } from "@/lib/strapi";
 async function getEventsHolidaysData() {
   try {
     const endpoint =
-      "api/schools-o-sin-actionframeworksections?populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
+      "api/schools-o-sin-actionframeworksections?filters[documentId][$eq]=s4nql5fz4n5s87omia71k6e3&populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
     const fullUrl = getStrapiUrl(endpoint);
     const res = await fetch(fullUrl, {
       headers: getStrapiHeaders(),
       next: { revalidate: 60 },
     });
 
-    if (res.ok) {
-      const json = await res.json();
-      if (json?.data && json.data.length > 0) {
-        const eventItems = json.data.filter((item: any) =>
-          item.Heading?.toLowerCase().includes("event") ||
-          item.Heading?.toLowerCase().includes("holiday") ||
-          item.CardOverview?.some((c: any) =>
-            c.Heading?.toLowerCase().includes("event") ||
-            c.Heading?.toLowerCase().includes("holiday")
-          )
-        );
-
-        const withTable = eventItems.find(
-          (item: any) =>
-            Array.isArray(item.KeyFeaturesTabel) && item.KeyFeaturesTabel.length > 0
-        );
-        if (withTable) return withTable;
-
-        return eventItems[0] || null;
-      }
+    if (!res.ok) {
+      console.error(`Failed to fetch events and holidays framework from Strapi: ${res.status}`);
+      return null;
     }
 
-    return null;
+    const json = await res.json();
+    return json?.data?.[0] || null;
   } catch (error) {
     console.error("Failed to fetch events and holidays framework from Strapi:", error);
     return null;

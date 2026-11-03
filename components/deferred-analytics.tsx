@@ -38,6 +38,13 @@ export default function DeferredAnalytics() {
         src="https://www.googletagmanager.com/gtm.js?id=GTM-NMM7Q8NJ"
       />
 
+      {/* Google Ads (AW-18424548582) */}
+      <Script
+        id="google-ads-gtag"
+        strategy="afterInteractive"
+        src="https://www.googletagmanager.com/gtag/js?id=AW-18424548582"
+      />
+
       {/* Google Analytics 4 (G-DYD3SQ8J5W) & Shared DataLayer Initialization */}
       <Script
         id="google-gtag"
@@ -50,6 +57,7 @@ export default function DeferredAnalytics() {
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
           gtag('config', 'G-DYD3SQ8J5W');
+          gtag('config', 'AW-18424548582');
         `}
       </Script>
 

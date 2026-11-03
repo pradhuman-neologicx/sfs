@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Sparkles,
   X,
+  ZoomIn,
 } from "lucide-react";
 import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi";
 
@@ -103,18 +104,16 @@ function renderRichText(blocks: any, pClassName?: string, boldClassName?: string
       return (
         <ListTag
           key={bIdx}
-          className={`pl-5 mb-3 space-y-1.5 ${
-            block.format === "ordered" ? "list-decimal" : "list-disc"
-          }`}
+          className={`pl-5 mb-3 space-y-1.5 ${block.format === "ordered" ? "list-decimal" : "list-disc"
+            }`}
         >
           {block.children?.map((item: any, iIdx: number) => (
             <li key={iIdx} className="leading-relaxed">
               {item.children?.map((child: any, cIdx: number) => (
                 <span
                   key={cIdx}
-                  className={`${
-                    child.bold ? "font-bold text-on-surface" : ""
-                  } ${child.italic ? "italic" : ""}`}
+                  className={`${child.bold ? "font-bold text-on-surface" : ""
+                    } ${child.italic ? "italic" : ""}`}
                 >
                   {child.text}
                 </span>
@@ -198,32 +197,36 @@ export default function EventsHolidaysFramework({
   const [zoomImage, setZoomImage] = useState<{ src: string; title: string } | null>(null);
   const [activeDeepDiveIndex, setActiveDeepDiveIndex] = useState<number>(0);
 
-  // Client-side fetch fallback if initialData was not provided via SSR
+  // Sync state if initialData prop changes
+  const [prevInitialData, setPrevInitialData] = useState(initialData);
+  if (initialData !== prevInitialData) {
+    setPrevInitialData(initialData);
+    setData(initialData);
+    setIsLoading(false);
+  }
+
+  // Handle escape key to close zoom modal
   useEffect(() => {
-    if (initialData) {
-      setData(initialData);
-      setIsLoading(false);
-      return;
-    }
+    if (!zoomImage) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomImage(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [zoomImage]);
+
+  // Client-side fetch if initialData was not provided via SSR
+  useEffect(() => {
+    if (initialData) return;
+
     let isMounted = true;
     async function loadData() {
       try {
         const endpoint =
-          "/api/schools-o-sin-actionframeworksections?populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
+          "/api/schools-o-sin-actionframeworksections?filters[documentId][$eq]=s4nql5fz4n5s87omia71k6e3&populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
         const res = await fetchStrapi<any>(endpoint);
         if (isMounted && res?.data && res.data.length > 0) {
-          const eventItems = res.data.filter((item: any) =>
-            item.Heading?.toLowerCase().includes("event") ||
-            item.Heading?.toLowerCase().includes("holiday") ||
-            item.CardOverview?.some((c: any) =>
-              c.Heading?.toLowerCase().includes("event") ||
-              c.Heading?.toLowerCase().includes("holiday")
-            )
-          );
-          if (eventItems[0]) {
-            setData(eventItems[0]);
-            return;
-          }
+          setData(res.data[0]);
         }
       } catch (err) {
         console.error("Failed to load events & holidays framework from Strapi:", err);
@@ -241,17 +244,28 @@ export default function EventsHolidaysFramework({
     setOpenFaq(openFaq === index ? null : index);
   };
 
+  if (isLoading || !data) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center font-montserrat">
+        <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-4"></div>
+        <p className="text-on-surface-variant font-medium text-sm">
+          Loading SchoolsOS Events & Holidays Framework...
+        </p>
+      </div>
+    );
+  }
+
   // =========================================================================
-  // DATA EXTRACTION (100% STRAPI FIRST, EXACT SAME PATTERN AS /DASHBOARD)
+  // 100% STRAPI-DRIVEN DATA EXTRACTION (NO HARDCODED/STATIC FALLBACKS)
   // =========================================================================
 
   const pageHeading =
-    data?.Heading?.trim() ||
-    data?.CardOverview?.[0]?.Heading?.trim() ||
-    "School Events & Holiday Calendar for Better Schedule Visibility";
+    data.Heading?.trim() ||
+    data.CardOverview?.[0]?.Heading?.trim() ||
+    "";
 
   // Section 1: Hero Card Overview
-  const heroCard = data?.CardOverview?.[0];
+  const heroCard = data.CardOverview?.[0];
   const heroOverviewHeading =
     heroCard?.OverviewHading?.trim() ||
     heroCard?.Heading?.trim() ||
@@ -259,23 +273,16 @@ export default function EventsHolidaysFramework({
   const heroOverviewImage = heroCard?.OverviewImage;
   const heroExplaination =
     heroCard?.Explaination ||
-    data?.Discription ||
-    "View school events and holidays with SchoolsOS. Check monthly calendars, upcoming events, holiday dates and event details from web and mobile.";
+    data.Discription;
 
   // Section 2: Additional CardOverview items (Definition & Overview)
   const additionalOverviews =
-    Array.isArray(data?.CardOverview) && data.CardOverview.length > 1
+    Array.isArray(data.CardOverview) && data.CardOverview.length > 1
       ? data.CardOverview.slice(1)
-      : [
-          {
-            Heading: "What is the SchoolsOS Events & Holidays Calendar?",
-            Explaination:
-              "SchoolsOS Events & Holidays is a digital school calendar feature that allows users to view important school events and holidays according to month and date.\n\nThe web interface presents events in a monthly calendar format, while the mobile interface provides a calendar together with an Events List & Holidays section.\n\nThe SchoolsOS documentation confirms that users can view the Events & Calendars module and access upcoming events for each month.",
-          },
-        ];
+      : [];
 
   // Section 3: Key Features Table
-  const strapiTable = data?.KeyFeaturesTabel?.[0];
+  const strapiTable = data.KeyFeaturesTabel?.[0];
   const tableHeading =
     strapiTable?.KeyFeaturesHeading?.trim() ||
     "Key Features of SchoolsOS Events & Holidays";
@@ -294,109 +301,15 @@ export default function EventsHolidaysFramework({
       }
       tableRows.push(rowData);
     }
-  } else {
-    // Standard high-quality features from PDF specification
-    tableColumns = [{ Heading: "Feature" }, { Heading: "What It Does" }];
-    tableRows = [
-      ["Monthly Calendar View", "Displays school events within a month-based calendar"],
-      ["Events & Holidays", "Provides visibility into scheduled events and holidays"],
-      ["Month Navigation", "Allows users to move between previous and next months"],
-      ["Event Labels", "Displays events directly against relevant calendar dates"],
-      ["Colour-Coded Events", "Uses colour-coded labels to distinguish calendar events"],
-      ["Today Highlight", "Highlights the current date on the calendar"],
-      ["Upcoming Events", "Allows users to view upcoming school events"],
-      ["Mobile Calendar", "Provides event calendar access through mobile"],
-      ["Events List & Holidays", "Displays event and holiday information beneath the mobile calendar"],
-    ];
   }
 
-  // Section 4: StepsToResult Walkthroughs (Strapi-driven, consistent with /dashboard)
+  // Section 4: StepsToResult Walkthroughs (from Strapi StepsToResult)
   const strapiStepsGroups =
-    Array.isArray(data?.StepsToResult) && data.StepsToResult.length > 0
-      ? data.StepsToResult
-      : [
-          {
-            Heading: "How to View Events & Holidays in SchoolsOS",
-            Discription: "Follow the monthly calendar and mobile event viewing workflow.",
-            StepsCard: [
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 1: Open Events & Calendars", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Go to Events & Calendars from the SchoolsOS navigation menu. The Events Calendar opens in a monthly calendar format." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 2: View the Current Month", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "The calendar displays the dates for the selected month. Any available school event or holiday is shown against its corresponding date." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 3: Identify Events and Holidays", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Events appear as labels or chips on their scheduled calendar dates with colour-coded event labels." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 4: Move to the Previous or Next Month", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Use the Previous and Next buttons to navigate through different months without leaving the Events & Calendars module." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 5: Check the Current Date", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "The calendar identifies the current date with a visual Today Highlight to make current schedule tracking effortless." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 6: View Events & Holidays on Mobile", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Users can open the Events area and view a monthly calendar from their mobile device with navigation controls." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 7: View Events from Recent Updates", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Within the mobile interface, Events can also be accessed directly from the Recent Updates area." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 8: View the Events List & Holidays", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Along with the calendar view, SchoolsOS displays an Events List & Holidays section with detailed scheduled items." }] },
-                ],
-              },
-            ],
-          },
-        ];
+    Array.isArray(data.StepsToResult) ? data.StepsToResult : [];
 
-  // Section 5: QuestionCard / Architectural Insights (Pure Strapi or PDF content)
+  // Section 5: QuestionCard / Architectural Insights (from Strapi QuestionCard)
   const strapiQuestions =
-    Array.isArray(data?.QuestionCard) && data.QuestionCard.length > 0
-      ? data.QuestionCard
-      : [
-          {
-            Question: "View Upcoming School Events Month by Month",
-            Answer: "The Events & Calendars module is organized around monthly scheduling. Users can open a month, review the events scheduled within it, and then move forward or backward to check another month. The SchoolsOS mobile documentation specifically states that users can view upcoming events in the calendar for each month.",
-          },
-          {
-            Question: "Keep Holidays Visible Alongside School Events",
-            Answer: "School holidays are important dates that affect classes, activities, and everyday school schedules. SchoolsOS keeps holiday information connected with the wider school calendar. The Dashboard documentation also identifies Upcoming Events as a school events and holiday calendar, reinforcing the connection between event scheduling and holiday visibility within SchoolsOS.",
-          },
-          {
-            Question: "Use Colour-Coded Calendar Events",
-            Answer: "SchoolsOS uses event chips or labels to make scheduled items visible directly on calendar dates. These event labels are colour-coded, helping users visually identify scheduled items as they review the month. This gives the calendar more context than a date-only view.",
-          },
-          {
-            Question: "Access Events Across Web and Mobile",
-            Answer: "SchoolsOS provides Events & Calendars through both the web interface and mobile workflow. On the web, users can view the full monthly Events Calendar and navigate between months. On mobile, users can access the calendar together with an Events List & Holidays area and review upcoming dates while away from a desktop.",
-          },
-          {
-            Question: "Benefits of SchoolsOS Events & Holidays",
-            Answer: "SchoolsOS Events & Holidays gives users one structured place to check important school dates. Teachers and other authorized users can view events month by month, identify holidays, move between different months, see event labels against specific dates, and access upcoming events through mobile.",
-          },
-        ];
+    Array.isArray(data.QuestionCard) ? data.QuestionCard : [];
 
   const deepDiveItems = strapiQuestions.map((qc: any, qIdx: number) => ({
     id: `qcard-${qIdx}`,
@@ -408,21 +321,10 @@ export default function EventsHolidaysFramework({
 
   // Section 6: Frequently Asked Questions
   const strapiFaqs =
-    Array.isArray(data?.FrequentlyAskedQuestion) && data.FrequentlyAskedQuestion.length > 0
+    Array.isArray(data.FrequentlyAskedQuestion)
       ? data.FrequentlyAskedQuestion
-      : [
-          { Question: "What are SchoolsOS Events & Holidays?", Answer: "SchoolsOS Events & Holidays is a calendar feature that allows users to view school events, upcoming activities, and holidays according to month and date." },
-          { Question: "Can users view school events in a monthly calendar?", Answer: "Yes. SchoolsOS provides a monthly calendar showing school events." },
-          { Question: "Can users view school holidays?", Answer: "Yes. SchoolsOS supports viewing events and holidays within the calendar workflow, and the mobile interface includes an Events List & Holidays section." },
-          { Question: "Can users move between different months?", Answer: "Yes. The Events Calendar includes Previous and Next controls that allow users to change the displayed month." },
-          { Question: "How are events displayed on the calendar?", Answer: "Events are displayed as labels or event chips on their corresponding calendar dates." },
-          { Question: "Are calendar events colour-coded?", Answer: "Yes. The SchoolsOS documentation describes event chips as colour-coded event labels on calendar dates." },
-          { Question: "Does SchoolsOS highlight the current date?", Answer: "Yes. The Events Calendar includes a Today Highlight to make the current date easier to identify." },
-          { Question: "Can users see upcoming events?", Answer: "Yes. SchoolsOS allows users to view upcoming events in the calendar for each month." },
-          { Question: "Can Events & Holidays be viewed on mobile?", Answer: "Yes. SchoolsOS includes a mobile Events workflow where users can view the monthly calendar and upcoming event information." },
-          { Question: "Does SchoolsOS provide an events and holidays list?", Answer: "Yes. The mobile workflow includes an Events List & Holidays section, and the SchoolsOS training material confirms that users can view the list of events and holidays." },
-        ];
-  const faqTitle = data?.FAQTITLE?.trim() || "Frequently Asked Questions";
+      : [];
+  const faqTitle = data.FAQTITLE?.trim() || "Frequently Asked Questions";
 
   const faqItems = strapiFaqs.map((faq: any) => ({
     question: faq.Question?.replace(/^\d+\.\s*/, "") || "",
@@ -430,14 +332,14 @@ export default function EventsHolidaysFramework({
   }));
 
   // Section 7: CTA
-  const strapiCTA = data?.CTASection;
+  const strapiCTA = data.CTASection;
   const ctaInfoBlocks = Array.isArray(strapiCTA?.CTAInformation)
     ? strapiCTA.CTAInformation
     : [];
   const ctaTitle =
     ctaInfoBlocks.length > 0
       ? extractPlainText(ctaInfoBlocks[0]).trim()
-      : "Stay Updated with School Events & Holidays in SchoolsOS";
+      : "";
   const ctaDescBlocks = ctaInfoBlocks.length > 1 ? ctaInfoBlocks.slice(1) : [];
   const ctaButtonName =
     strapiCTA?.CTAButton?.[0]?.BTNName?.trim() || "Book a SchoolsOS Demo";
@@ -502,11 +404,26 @@ export default function EventsHolidaysFramework({
               <div className="w-full mt-space-md flex justify-center">
                 <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
                   {heroOverviewImage?.url ? (
-                    <img
-                      src={getStrapiMediaUrl(heroOverviewImage.url)}
-                      alt={heroOverviewHeading}
-                      className="w-full h-auto object-contain rounded-xl"
-                    />
+                    <div
+                      onClick={() =>
+                        setZoomImage({
+                          src: getStrapiMediaUrl(heroOverviewImage.url),
+                          title: heroOverviewHeading || "Events & Holidays Overview",
+                        })
+                      }
+                      className="group relative cursor-pointer overflow-hidden rounded-xl"
+                    >
+                      <img
+                        src={getStrapiMediaUrl(heroOverviewImage.url)}
+                        alt={heroOverviewHeading}
+                        className="w-full h-auto max-h-[520px] object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.01]"
+                      />
+                      <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-[1px] rounded-xl">
+                        <div className="px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 shadow-md">
+                          <ZoomIn className="w-4 h-4" /> Click to enlarge preview
+                        </div>
+                      </div>
+                    </div>
                   ) : (
                     <ImagePlaceholder
                       title={heroOverviewHeading || "Events & Holidays Overview Screenshot"}
@@ -550,12 +467,25 @@ export default function EventsHolidaysFramework({
                 </div>
 
                 {card.OverviewImage?.url && (
-                  <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
+                  <div
+                    onClick={() =>
+                      setZoomImage({
+                        src: getStrapiMediaUrl(card.OverviewImage.url),
+                        title: card.OverviewHading || card.Heading || "Events & Holidays Architecture",
+                      })
+                    }
+                    className="group relative cursor-pointer w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4 hover:border-primary/50 transition-all"
+                  >
                     <img
                       src={getStrapiMediaUrl(card.OverviewImage.url)}
                       alt={card.OverviewHading || card.Heading}
-                      className="w-full h-auto object-contain rounded-xl"
+                      className="w-full h-auto max-h-[520px] object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.01]"
                     />
+                    <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-[1px] rounded-xl m-2 sm:m-4">
+                      <div className="px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 shadow-md">
+                        <ZoomIn className="w-4 h-4" /> Click to enlarge preview
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -656,9 +586,8 @@ export default function EventsHolidaysFramework({
                           className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
                         >
                           <div
-                            className={`lg:col-span-8 flex flex-col gap-space-md ${
-                              isEven ? "order-1" : "order-1 lg:order-2"
-                            }`}
+                            className={`lg:col-span-8 flex flex-col gap-space-md ${isEven ? "order-1" : "order-1 lg:order-2"
+                              }`}
                           >
                             <div className="flex items-center gap-space-sm">
                               <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">
@@ -680,22 +609,30 @@ export default function EventsHolidaysFramework({
 
                           {/* Step Media Container: Image if present in Strapi, else Clean Placeholder */}
                           <div
-                            className={`lg:col-span-4 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
-                              isEven ? "order-2" : "order-2 lg:order-1"
-                            }`}
+                            className={`lg:col-span-4 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${isEven ? "order-2" : "order-2 lg:order-1"
+                              }`}
                           >
                             {card.Image?.url ? (
-                              <img
-                                src={getStrapiMediaUrl(card.Image.url)}
-                                alt={stepTitle}
-                                className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container cursor-pointer"
+                              <div
                                 onClick={() =>
                                   setZoomImage({
                                     src: getStrapiMediaUrl(card.Image.url),
                                     title: stepTitle,
                                   })
                                 }
-                              />
+                                className="group relative cursor-pointer w-full flex items-center justify-center overflow-hidden rounded-lg"
+                              >
+                                <img
+                                  src={getStrapiMediaUrl(card.Image.url)}
+                                  alt={stepTitle}
+                                  className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container transition-transform duration-300 group-hover:scale-[1.01]"
+                                />
+                                <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white rounded-lg backdrop-blur-[1px]">
+                                  <div className="px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 shadow-md">
+                                    <ZoomIn className="w-4 h-4" /> Click to enlarge preview
+                                  </div>
+                                </div>
+                              </div>
                             ) : (
                               <ImagePlaceholder
                                 title={`Step ${idx + 1} Screenshot`}
@@ -739,18 +676,16 @@ export default function EventsHolidaysFramework({
                       <button
                         key={deepDive.id}
                         onClick={() => setActiveDeepDiveIndex(idx)}
-                        className={`px-4 py-2.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-2 cursor-pointer ${
-                          isActive
-                            ? "bg-[#f48120] text-white shadow-md ring-2 ring-[#f48120]/30"
-                            : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container hover:bg-surface-container-low"
-                        }`}
+                        className={`px-4 py-2.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-2 cursor-pointer ${isActive
+                          ? "bg-[#f48120] text-white shadow-md ring-2 ring-[#f48120]/30"
+                          : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container hover:bg-surface-container-low"
+                          }`}
                       >
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                            isActive
-                              ? "bg-white/25 text-white"
-                              : "bg-surface-container text-on-surface-variant"
-                          }`}
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full ${isActive
+                            ? "bg-white/25 text-white"
+                            : "bg-surface-container text-on-surface-variant"
+                            }`}
                         >
                           {deepDive.step}
                         </span>
@@ -774,29 +709,26 @@ export default function EventsHolidaysFramework({
                           <button
                             key={deepDive.id}
                             onClick={() => setActiveDeepDiveIndex(idx)}
-                            className={`w-full text-left p-3.5 rounded-2xl transition-all duration-300 flex items-start gap-4 cursor-pointer group ${
-                              isActive
-                                ? "bg-surface-container-lowest shadow-sm ring-1 ring-[#f48120]/25 pl-4"
-                                : "hover:bg-surface-container-lowest/70 pl-3 opacity-80 hover:opacity-100"
-                            }`}
+                            className={`w-full text-left p-3.5 rounded-2xl transition-all duration-300 flex items-start gap-4 cursor-pointer group ${isActive
+                              ? "bg-surface-container-lowest shadow-sm ring-1 ring-[#f48120]/25 pl-4"
+                              : "hover:bg-surface-container-lowest/70 pl-3 opacity-80 hover:opacity-100"
+                              }`}
                           >
                             <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-300 ${
-                                isActive
-                                  ? "bg-[#f48120] text-white shadow-sm ring-4 ring-[#f48120]/15 scale-105"
-                                  : "bg-surface-container text-on-surface-variant group-hover:bg-primary-fixed/40 group-hover:text-primary"
-                              }`}
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-300 ${isActive
+                                ? "bg-[#f48120] text-white shadow-sm ring-4 ring-[#f48120]/15 scale-105"
+                                : "bg-surface-container text-on-surface-variant group-hover:bg-primary-fixed/40 group-hover:text-primary"
+                                }`}
                             >
                               {deepDive.step}
                             </div>
 
                             <div className="flex flex-col gap-0.5 min-w-0">
                               <h4
-                                className={`text-sm font-bold truncate leading-snug transition-colors ${
-                                  isActive
-                                    ? "text-on-surface"
-                                    : "text-on-surface-variant group-hover:text-on-surface"
-                                }`}
+                                className={`text-sm font-bold truncate leading-snug transition-colors ${isActive
+                                  ? "text-on-surface"
+                                  : "text-on-surface-variant group-hover:text-on-surface"
+                                  }`}
                               >
                                 {deepDive.title}
                               </h4>
@@ -840,14 +772,41 @@ export default function EventsHolidaysFramework({
                         )}
                       </div>
 
-                      {/* If Strapi has an image for this QuestionCard, render it */}
+                      {/* If Strapi has an image for this QuestionCard, render it in a compact thumbnail that never exceeds size, with big preview on click */}
                       {deepDiveItems[activeDeepDiveIndex]?.image && (
-                        <div className="mt-4 rounded-xl overflow-hidden border border-surface-container">
-                          <img
-                            src={deepDiveItems[activeDeepDiveIndex].image}
-                            alt={deepDiveItems[activeDeepDiveIndex].title}
-                            className="w-full h-auto object-contain"
-                          />
+                        <div className="mt-4 flex flex-col items-start sm:items-center">
+                          <div
+                            onClick={() =>
+                              setZoomImage({
+                                src: deepDiveItems[activeDeepDiveIndex].image,
+                                title: deepDiveItems[activeDeepDiveIndex].title,
+                              })
+                            }
+                            className="group relative cursor-pointer rounded-xl border border-surface-container hover:border-primary/60 bg-surface-container-low/70 p-2 hover:shadow-md transition-all duration-200 w-44 sm:w-48 max-w-[200px]"
+                          >
+                            <div className="relative overflow-hidden rounded-lg bg-surface-container-lowest flex items-center justify-center h-28 sm:h-32 w-full border border-surface-container/50">
+                              <img
+                                src={deepDiveItems[activeDeepDiveIndex].image}
+                                alt={deepDiveItems[activeDeepDiveIndex].title}
+                                className="max-h-full max-w-full object-contain p-1 transition-transform duration-200 group-hover:scale-105"
+                              />
+                              {/* Hover zoom overlay */}
+                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center gap-1 text-white backdrop-blur-[1px] rounded-lg">
+                                <div className="p-1.5 rounded-full bg-white/20 backdrop-blur-md">
+                                  <ZoomIn className="w-4 h-4 text-white" />
+                                </div>
+
+
+                                <span className="text-[10px] font-bold tracking-wide">
+                                  Preview Big
+                                </span>
+                              </div>
+                            </div>
+                            <div className="mt-1.5 text-center flex items-center justify-center gap-1 text-[11px] font-semibold text-primary">
+                              <ZoomIn className="w-3 h-3 shrink-0" />
+                              <span className="truncate">Click to view big</span>
+                            </div>
+                          </div>
                         </div>
                       )}
                     </div>
@@ -896,11 +855,10 @@ export default function EventsHolidaysFramework({
                     return (
                       <div
                         key={index}
-                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${
-                          isOpen
-                            ? "bg-surface-container-lowest border-primary-container/40 shadow-md ring-1 ring-primary-container/20"
-                            : "bg-surface-container-lowest border-surface-container hover:border-surface-container-high shadow-sm"
-                        }`}
+                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${isOpen
+                          ? "bg-surface-container-lowest border-primary-container/40 shadow-md ring-1 ring-primary-container/20"
+                          : "bg-surface-container-lowest border-surface-container hover:border-surface-container-high shadow-sm"
+                          }`}
                       >
                         <button
                           onClick={() => toggleFaq(index)}
@@ -910,11 +868,10 @@ export default function EventsHolidaysFramework({
                             {faq.question}
                           </h3>
                           <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                              isOpen
-                                ? "bg-primary-fixed text-primary rotate-180"
-                                : "bg-surface-container text-on-surface-variant"
-                            }`}
+                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${isOpen
+                              ? "bg-primary-fixed text-primary rotate-180"
+                              : "bg-surface-container text-on-surface-variant"
+                              }`}
                           >
                             <ChevronDown className="w-5 h-5" />
                           </div>
@@ -974,35 +931,39 @@ export default function EventsHolidaysFramework({
             </div>
           </section>
         </div>
-      </main>
+      </main >
 
-      {/* Lightbox Zoom Modal (Click-to-zoom for step or detail images) */}
+      {/* Lightbox Zoom Modal (Click-to-zoom for step or detail images in big size) */}
       {zoomImage && (
         <div
           onClick={() => setZoomImage(null)}
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out animate-fadeIn"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl max-h-[90vh] bg-surface-container-lowest rounded-2xl p-4 shadow-2xl flex flex-col gap-3 cursor-default"
+            className="relative max-w-5xl w-full max-h-[92vh] bg-surface-container-lowest rounded-2xl p-4 sm:p-6 shadow-2xl flex flex-col gap-3 cursor-default border border-surface-container"
           >
-            <div className="flex items-center justify-between border-b border-surface-container pb-2">
-              <span className="font-title-sm text-sm font-bold text-on-surface truncate pr-4">
+            <div className="flex items-center justify-between border-b border-surface-container pb-3">
+              <span className="font-title-sm text-sm sm:text-base font-bold text-on-surface truncate pr-4">
                 {zoomImage.title}
               </span>
               <button
                 onClick={() => setZoomImage(null)}
-                className="p-1 rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors"
+                className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
+                aria-label="Close preview"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="overflow-auto max-h-[75vh] flex items-center justify-center">
+            <div className="overflow-auto max-h-[80vh] flex items-center justify-center p-2 bg-surface-container-low/30 rounded-xl">
               <img
                 src={zoomImage.src}
                 alt={zoomImage.title}
-                className="max-w-full max-h-[75vh] object-contain rounded-lg"
+                className="max-w-full max-h-[78vh] object-contain rounded-lg shadow-sm"
               />
+            </div>
+            <div className="text-right text-[11px] text-on-surface-variant font-medium">
+              Click outside or press Esc to close
             </div>
           </div>
         </div>
