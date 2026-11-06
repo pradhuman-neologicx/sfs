@@ -1,10 +1,10 @@
 import type { Metadata } from "next"
-import BlogPostContent from "@/components/blog/blog-post-content"
+import BlogDirectory from "@/components/blog/blog-directory"
 
 export const metadata: Metadata = {
-  title: "What is School For Schools? AI-Powered School Management | Blog",
+  title: "School For Schools Knowledge Hub & Blog | Interactive Chapter Directory",
   description:
-    "Discover School For Schools and SchoolsOS, an AI-powered school management ecosystem built to simplify school operations, communication and learning.",
+    "Explore the official School For Schools guide directory. Learn how SchoolsOS connects everyday school operations, empowers educators, and brings conversational AI into education.",
   keywords: [
     "School For Schools",
     "SchoolsOS",
@@ -15,15 +15,16 @@ export const metadata: Metadata = {
     "digital school management",
     "smart school management system",
     "education technology solutions",
-    "school administration software",
     "future-ready schools",
-    "AI for schools",
-    "school management software",
+    "SOFISTO AI",
   ],
+  alternates: {
+    canonical: "/blog",
+  },
   openGraph: {
-    title: "What is School For Schools? AI-Powered School Management",
+    title: "School For Schools Guide & Blog | Interactive Chapter Directory",
     description:
-      "Discover School For Schools and SchoolsOS, an AI-powered school management ecosystem built to simplify school operations, communication and learning.",
+      "Explore the official School For Schools guide directory. Learn how SchoolsOS connects everyday school operations, empowers educators, and brings conversational AI into education.",
     url: "https://schoolforschools.ai/blog",
     siteName: "School For Schools",
     images: [
@@ -35,17 +36,17 @@ export const metadata: Metadata = {
       },
     ],
     locale: "en_US",
-    type: "article",
+    type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "What is School For Schools? AI-Powered School Management",
+    title: "School For Schools Guide & Blog | Interactive Chapter Directory",
     description:
-      "Discover School For Schools and SchoolsOS, an AI-powered school management ecosystem built to simplify school operations, communication and learning.",
+      "Explore the official School For Schools guide directory. Learn how SchoolsOS connects everyday school operations, empowers educators, and brings conversational AI into education.",
     images: ["/images/blog/blog_img-000.png"],
   },
 }
 
 export default function BlogPage() {
-  return <BlogPostContent />
+  return <BlogDirectory />
 }

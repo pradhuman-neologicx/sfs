@@ -1,3 +1,5 @@
+
+
 import type { Metadata } from "next";
 import EventsHolidaysFramework from "@/components/new-home/events-holidays-framework";
 import { getStrapiUrl, getStrapiHeaders } from "@/lib/strapi";
