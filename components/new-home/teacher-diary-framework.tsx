@@ -9,8 +9,9 @@ import {
   ArrowRight,
   Sparkles,
   X,
+  ZoomIn,
 } from "lucide-react";
-import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi";
+import { fetchStrapi, getStrapiMediaUrl, extractStrapiMediaList } from "@/lib/strapi";
 
 interface TeacherDiaryFrameworkProps {
   onTabChange?: (tab: string) => void;
@@ -103,18 +104,16 @@ function renderRichText(blocks: any, pClassName?: string, boldClassName?: string
       return (
         <ListTag
           key={bIdx}
-          className={`pl-5 mb-3 space-y-1.5 ${
-            block.format === "ordered" ? "list-decimal" : "list-disc"
-          }`}
+          className={`pl-5 mb-3 space-y-1.5 ${block.format === "ordered" ? "list-decimal" : "list-disc"
+            }`}
         >
           {block.children?.map((item: any, iIdx: number) => (
             <li key={iIdx} className="leading-relaxed">
               {item.children?.map((child: any, cIdx: number) => (
                 <span
                   key={cIdx}
-                  className={`${
-                    child.bold ? "font-bold text-on-surface" : ""
-                  } ${child.italic ? "italic" : ""}`}
+                  className={`${child.bold ? "font-bold text-on-surface" : ""
+                    } ${child.italic ? "italic" : ""}`}
                 >
                   {child.text}
                 </span>
@@ -276,12 +275,12 @@ export default function TeacherDiaryFramework({
     Array.isArray(data?.CardOverview) && data.CardOverview.length > 1
       ? data.CardOverview.slice(1)
       : [
-          {
-            Heading: "What is the SchoolsOS Teacher Diary?",
-            Explaination:
-              "SchoolsOS Teacher Diary is a digital curriculum management tool designed to record classroom teaching activity.\n\nIt allows teachers to create daily records identifying the class, section, subject, lesson, and number of periods taught. Teachers can also document topics covered, modules completed, homework given, and notebook collection details. The module supports reviewing past diary entries and editing existing records whenever updates are needed.",
-          },
-        ];
+        {
+          Heading: "What is the SchoolsOS Teacher Diary?",
+          Explaination:
+            "SchoolsOS Teacher Diary is a digital curriculum management tool designed to record classroom teaching activity.\n\nIt allows teachers to create daily records identifying the class, section, subject, lesson, and number of periods taught. Teachers can also document topics covered, modules completed, homework given, and notebook collection details. The module supports reviewing past diary entries and editing existing records whenever updates are needed.",
+        },
+      ];
 
   // Section 3: Key Features Table
   const strapiTable = data?.KeyFeaturesTabel?.[0];
@@ -325,145 +324,153 @@ export default function TeacherDiaryFramework({
     Array.isArray(data?.StepsToResult) && data.StepsToResult.length > 0
       ? data.StepsToResult
       : [
-          {
-            Heading: "How to Create a Teacher Diary in SchoolsOS",
-            Discription: "Follow the standardized 10-step workflow to record daily lessons, class topics, modules, homework, and notebook collection dates.",
-            StepsCard: [
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 1: Open Teacher Diary", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Go to Curriculum Management and select Teacher Diary. Choose the option to create a new Teacher Diary entry. The Create Teacher Diary screen provides all the fields required to record the teaching activity for a class." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 2: Select the Class", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Choose the class for which the Teacher Diary entry is being created. The SchoolsOS Teacher Diary workflow begins by selecting the relevant class before moving to the section and subject." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 3: Select the Section", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "After selecting the class, choose the required section. SchoolsOS allows the Teacher Diary record to be associated with the correct class and section, helping teachers maintain teaching records for the appropriate student group." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 4: Select the Subject", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Choose the subject for which the teaching activity is being recorded. The subject field connects the diary entry with the relevant academic subject." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 5: Select the Lesson", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Once the subject is selected, choose the relevant Lesson Name. The lesson list can contain the lessons or chapters available for the selected subject." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 6: Enter the Number of Periods", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Enter the number of periods used for the selected lesson. This provides a record of how many classroom periods were associated with that Teacher Diary entry." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 7: Record Notebook Collection", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "If notebooks were collected, enable the Is Notebook Collected option. When notebook collection is enabled, SchoolsOS provides fields for recording collection and return dates." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 8: Select the Topics Covered", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Choose the topic or topics covered during the teaching session. This allows the diary entry to contain a more detailed record of what was taught during the selected lesson." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 9: Select the Modules Covered", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Choose the module or modules covered during the classroom session. SchoolsOS specifically includes a Module Covered field when creating the Teacher Diary." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 10: Record Whether Homework Was Given", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Use the Homework Given field to record whether homework was assigned as part of the teaching session. Once all required details are completed, save the Teacher Diary entry." }] },
-                ],
-              },
-            ],
-          },
-        ];
+        {
+          Heading: "How to Create a Teacher Diary in SchoolsOS",
+          Discription: "Follow the standardized 10-step workflow to record daily lessons, class topics, modules, homework, and notebook collection dates.",
+          StepsCard: [
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 1: Open Teacher Diary", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Go to Curriculum Management and select Teacher Diary. Choose the option to create a new Teacher Diary entry. The Create Teacher Diary screen provides all the fields required to record the teaching activity for a class." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 2: Select the Class", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Choose the class for which the Teacher Diary entry is being created. The SchoolsOS Teacher Diary workflow begins by selecting the relevant class before moving to the section and subject." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 3: Select the Section", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "After selecting the class, choose the required section. SchoolsOS allows the Teacher Diary record to be associated with the correct class and section, helping teachers maintain teaching records for the appropriate student group." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 4: Select the Subject", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Choose the subject for which the teaching activity is being recorded. The subject field connects the diary entry with the relevant academic subject." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 5: Select the Lesson", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Once the subject is selected, choose the relevant Lesson Name. The lesson list can contain the lessons or chapters available for the selected subject." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 6: Enter the Number of Periods", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Enter the number of periods used for the selected lesson. This provides a record of how many classroom periods were associated with that Teacher Diary entry." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 7: Record Notebook Collection", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "If notebooks were collected, enable the Is Notebook Collected option. When notebook collection is enabled, SchoolsOS provides fields for recording collection and return dates." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 8: Select the Topics Covered", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Choose the topic or topics covered during the teaching session. This allows the diary entry to contain a more detailed record of what was taught during the selected lesson." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 9: Select the Modules Covered", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Choose the module or modules covered during the classroom session. SchoolsOS specifically includes a Module Covered field when creating the Teacher Diary." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 10: Record Whether Homework Was Given", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Use the Homework Given field to record whether homework was assigned as part of the teaching session. Once all required details are completed, save the Teacher Diary entry." }] },
+              ],
+            },
+          ],
+        },
+      ];
 
   // Section 5: QuestionCard / Architectural Insights (Pure Strapi content)
   const strapiQuestions =
     Array.isArray(data?.QuestionCard) && data.QuestionCard.length > 0
       ? data.QuestionCard
       : [
-          {
-            Question: "View Existing Teacher Diary Entries",
-            Answer: "SchoolsOS provides a dedicated Teacher Diary list where existing records can be accessed. Teachers can open the module to review previous entries according to class, section, and subject, maintaining visibility over historical lesson delivery.",
-          },
-          {
-            Question: "Edit an Existing Teacher Diary",
-            Answer: "If information in a Teacher Diary entry needs to be updated, teachers can open the existing record and make corrections. This ensures teaching logs accurately reflect classroom progress even when lesson plans change.",
-          },
-          {
-            Question: "Maintain Class and Section-Wise Teaching Records",
-            Answer: "A teacher may teach the same subject across different classes or sections. SchoolsOS allows a Teacher Diary entry to be assigned to the correct class and section, preventing entries from overlapping between rosters.",
-          },
-          {
-            Question: "Record Lessons and Topics Covered",
-            Answer: "The Teacher Diary allows users to move beyond simply recording that a class took place. Teachers can document the specific lesson name and granular topics delivered during the period.",
-          },
-          {
-            Question: "Track Modules Covered",
-            Answer: "Teachers can also record the modules covered during the selected lesson. The Module Covered field allows schools to check curriculum progress against expected syllabi milestones.",
-          },
-          {
-            Question: "Record Homework Information",
-            Answer: "SchoolsOS Teacher Diary includes a dedicated Homework Given field. Teachers can record whether homework was assigned, making it clear to department heads and coordinators when tasks were assigned.",
-          },
-          {
-            Question: "Manage Notebook Collection and Return Dates",
-            Answer: "When notebooks are collected from students, teachers can enable notebook collection within the Teacher Diary and log the exact collection date and expected return date for structured turnaround monitoring.",
-          },
-          {
-            Question: "Teacher Diary on Mobile",
-            Answer: "SchoolsOS provides access to Teacher Diary through its mobile interface. Teachers can open the module on their mobile devices to check scheduled classes and review recent entries on the go.",
-          },
-          {
-            Question: "Add or Edit Teacher Diary Entries on Mobile",
-            Answer: "SchoolsOS documentation confirms that users can add new Teacher Diary entries or edit existing ones directly from mobile. This gives teachers the flexibility to log period delivery right from the classroom.",
-          },
-          {
-            Question: "Benefits of SchoolsOS Teacher Diary",
-            Answer: "SchoolsOS Teacher Diary brings classroom teaching records into a structured digital format. Teachers can log lessons, topics, modules, homework, and notebook dates, access records across web and mobile, and keep academic logs coordinated.",
-          },
-        ];
+        {
+          Question: "View Existing Teacher Diary Entries",
+          Answer: "SchoolsOS provides a dedicated Teacher Diary list where existing records can be accessed. Teachers can open the module to review previous entries according to class, section, and subject, maintaining visibility over historical lesson delivery.",
+        },
+        {
+          Question: "Edit an Existing Teacher Diary",
+          Answer: "If information in a Teacher Diary entry needs to be updated, teachers can open the existing record and make corrections. This ensures teaching logs accurately reflect classroom progress even when lesson plans change.",
+        },
+        {
+          Question: "Maintain Class and Section-Wise Teaching Records",
+          Answer: "A teacher may teach the same subject across different classes or sections. SchoolsOS allows a Teacher Diary entry to be assigned to the correct class and section, preventing entries from overlapping between rosters.",
+        },
+        {
+          Question: "Record Lessons and Topics Covered",
+          Answer: "The Teacher Diary allows users to move beyond simply recording that a class took place. Teachers can document the specific lesson name and granular topics delivered during the period.",
+        },
+        {
+          Question: "Track Modules Covered",
+          Answer: "Teachers can also record the modules covered during the selected lesson. The Module Covered field allows schools to check curriculum progress against expected syllabi milestones.",
+        },
+        {
+          Question: "Record Homework Information",
+          Answer: "SchoolsOS Teacher Diary includes a dedicated Homework Given field. Teachers can record whether homework was assigned, making it clear to department heads and coordinators when tasks were assigned.",
+        },
+        {
+          Question: "Manage Notebook Collection and Return Dates",
+          Answer: "When notebooks are collected from students, teachers can enable notebook collection within the Teacher Diary and log the exact collection date and expected return date for structured turnaround monitoring.",
+        },
+        {
+          Question: "Teacher Diary on Mobile",
+          Answer: "SchoolsOS provides access to Teacher Diary through its mobile interface. Teachers can open the module on their mobile devices to check scheduled classes and review recent entries on the go.",
+        },
+        {
+          Question: "Add or Edit Teacher Diary Entries on Mobile",
+          Answer: "SchoolsOS documentation confirms that users can add new Teacher Diary entries or edit existing ones directly from mobile. This gives teachers the flexibility to log period delivery right from the classroom.",
+        },
+        {
+          Question: "Benefits of SchoolsOS Teacher Diary",
+          Answer: "SchoolsOS Teacher Diary brings classroom teaching records into a structured digital format. Teachers can log lessons, topics, modules, homework, and notebook dates, access records across web and mobile, and keep academic logs coordinated.",
+        },
+      ];
 
-  const deepDiveItems = strapiQuestions.map((qc: any, qIdx: number) => ({
-    id: `qcard-${qIdx}`,
-    step: (qIdx + 1).toString().padStart(2, "0"),
-    title: qc.Question || `Focus Area ${(qIdx + 1).toString().padStart(2, "0")}`,
-    description: qc.Answer,
-    image: qc.Image?.url ? getStrapiMediaUrl(qc.Image.url) : null,
-  }));
+  const deepDiveItems = strapiQuestions.map((qc: any, qIdx: number) => {
+    let mediaList = extractStrapiMediaList(qc.Image);
+    if (mediaList.length === 0 && qc.Image?.url) {
+      mediaList = [{ id: 0, url: qc.Image.url, alt: qc.Question || "" }];
+    }
+    const imgUrl = mediaList.length > 0 ? getStrapiMediaUrl(mediaList[0].url) : null;
+    return {
+      id: `qcard-${qIdx}`,
+      step: (qIdx + 1).toString().padStart(2, "0"),
+      title: qc.Question || `Focus Area ${(qIdx + 1).toString().padStart(2, "0")}`,
+      description: qc.Answer,
+      mediaList,
+      image: imgUrl,
+    };
+  });
 
   // Section 6: Frequently Asked Questions
   const strapiFaqs =
     Array.isArray(data?.FrequentlyAskedQuestion) && data.FrequentlyAskedQuestion.length > 0
       ? data.FrequentlyAskedQuestion
       : [
-          { Question: "What is SchoolsOS Teacher Diary?", Answer: "SchoolsOS Teacher Diary is a digital curriculum management tool designed to record classroom teaching activity." },
-          { Question: "Can teachers create new Teacher Diary entries?", Answer: "Yes. Teachers can open Curriculum Management, navigate to Teacher Diary, and create a new diary entry." },
-          { Question: "Can Teacher Diary entries be maintained class-wise and section-wise?", Answer: "Yes. The workflow begins with class and section selection to keep teaching records organized by student group." },
-          { Question: "Can teachers select the subject and lesson?", Answer: "Yes. Teachers select both the subject and the lesson name for the session." },
-          { Question: "Can teachers record the number of periods?", Answer: "Yes. SchoolsOS includes a field for recording how many periods were spent on the lesson." },
-          { Question: "Can teachers record the topics and modules covered?", Answer: "Yes. The entry screen provides fields for logging the topics and modules covered during classroom delivery." },
-          { Question: "Can homework information be recorded?", Answer: "Yes. The Teacher Diary includes an option to record whether homework was given." },
-          { Question: "Can notebook collection details be recorded?", Answer: "Yes. Teachers can mark whether notebooks were collected and log collection and return dates." },
-          { Question: "Can existing Teacher Diary entries be edited?", Answer: "Yes. Existing entries can be opened and edited whenever updates or corrections are required." },
-          { Question: "Is Teacher Diary available on mobile?", Answer: "Yes. SchoolsOS includes a mobile Teacher Diary workflow where teachers can view, add, and edit entries." },
-        ];
+        { Question: "What is SchoolsOS Teacher Diary?", Answer: "SchoolsOS Teacher Diary is a digital curriculum management tool designed to record classroom teaching activity." },
+        { Question: "Can teachers create new Teacher Diary entries?", Answer: "Yes. Teachers can open Curriculum Management, navigate to Teacher Diary, and create a new diary entry." },
+        { Question: "Can Teacher Diary entries be maintained class-wise and section-wise?", Answer: "Yes. The workflow begins with class and section selection to keep teaching records organized by student group." },
+        { Question: "Can teachers select the subject and lesson?", Answer: "Yes. Teachers select both the subject and the lesson name for the session." },
+        { Question: "Can teachers record the number of periods?", Answer: "Yes. SchoolsOS includes a field for recording how many periods were spent on the lesson." },
+        { Question: "Can teachers record the topics and modules covered?", Answer: "Yes. The entry screen provides fields for logging the topics and modules covered during classroom delivery." },
+        { Question: "Can homework information be recorded?", Answer: "Yes. The Teacher Diary includes an option to record whether homework was given." },
+        { Question: "Can notebook collection details be recorded?", Answer: "Yes. Teachers can mark whether notebooks were collected and log collection and return dates." },
+        { Question: "Can existing Teacher Diary entries be edited?", Answer: "Yes. Existing entries can be opened and edited whenever updates or corrections are required." },
+        { Question: "Is Teacher Diary available on mobile?", Answer: "Yes. SchoolsOS includes a mobile Teacher Diary workflow where teachers can view, add, and edit entries." },
+      ];
   const faqTitle = data?.FAQTITLE?.trim() || "Frequently Asked Questions";
 
   const faqItems = strapiFaqs.map((faq: any) => ({
@@ -691,7 +698,8 @@ export default function TeacherDiaryFramework({
                           ? extractPlainText(details[0])
                           : `Step ${idx + 1}`;
                       const stepDescBlocks = details.slice(1);
-                      const stepImage = card.Image || card.StepsImage;
+                      const stepMediaList = extractStrapiMediaList(card.Image || card.StepsImage);
+                      const hasMultipleMedia = stepMediaList.length > 1;
 
                       return (
                         <div
@@ -699,9 +707,9 @@ export default function TeacherDiaryFramework({
                           className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
                         >
                           <div
-                            className={`lg:col-span-8 flex flex-col gap-space-md ${
-                              isEven ? "order-1" : "order-1 lg:order-2"
-                            }`}
+                            className={`${hasMultipleMedia ? "lg:col-span-7" : "lg:col-span-8"
+                              } flex flex-col gap-space-md ${isEven ? "order-1" : "order-1 lg:order-2"
+                              }`}
                           >
                             <div className="flex items-center gap-space-sm">
                               <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">
@@ -721,24 +729,67 @@ export default function TeacherDiaryFramework({
                             )}
                           </div>
 
-                          {/* Step Media Container: Image if present in Strapi, else Clean Placeholder */}
+                          {/* Step Media Container: Single or Multiple Images if present in Strapi, else Clean Placeholder */}
                           <div
-                            className={`lg:col-span-4 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
-                              isEven ? "order-2" : "order-2 lg:order-1"
-                            }`}
+                            className={`${hasMultipleMedia ? "lg:col-span-5" : "lg:col-span-4"
+                              } bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${isEven ? "order-2" : "order-2 lg:order-1"
+                              }`}
                           >
-                            {stepImage?.url ? (
-                              <img
-                                src={getStrapiMediaUrl(stepImage.url)}
-                                alt={stepTitle}
-                                className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container cursor-pointer"
+                            {stepMediaList.length === 1 ? (
+                              <div
                                 onClick={() =>
                                   setZoomImage({
-                                    src: getStrapiMediaUrl(stepImage.url),
+                                    src: getStrapiMediaUrl(stepMediaList[0].url),
                                     title: stepTitle,
                                   })
                                 }
-                              />
+                                className="relative group/stepImg cursor-pointer overflow-hidden rounded-lg w-full flex items-center justify-center"
+                                title="Click to view full image"
+                              >
+                                <img
+                                  src={getStrapiMediaUrl(stepMediaList[0].url)}
+                                  alt={stepMediaList[0].alt || stepTitle}
+                                  className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container transition-transform duration-200 group-hover/stepImg:scale-[1.02]"
+                                />
+                                <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/stepImg:opacity-100 transition-opacity flex items-center justify-center rounded-lg pointer-events-none">
+                                  <span className="px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1.5 shadow">
+                                    <ZoomIn className="w-3.5 h-3.5 text-primary" /> Full View
+                                  </span>
+                                </div>
+                              </div>
+                            ) : stepMediaList.length > 1 ? (
+                              <div
+                                className={`grid ${stepMediaList.length === 2 ? "grid-cols-2" : "grid-cols-2"
+                                  } gap-2.5 w-full`}
+                              >
+                                {stepMediaList.map((imgItem, imgIdx) => (
+                                  <div
+                                    key={imgItem.id ?? imgIdx}
+                                    onClick={() =>
+                                      setZoomImage({
+                                        src: getStrapiMediaUrl(imgItem.url),
+                                        title: `${stepTitle} (Image ${imgIdx + 1} of ${stepMediaList.length})`,
+                                      })
+                                    }
+                                    className="relative group/stepImg cursor-pointer overflow-hidden rounded-lg bg-surface-container-lowest border border-surface-container p-1 flex items-center justify-center shadow-xs hover:border-primary/50 transition-colors"
+                                    title="Click to view full image"
+                                  >
+                                    <img
+                                      src={getStrapiMediaUrl(imgItem.url)}
+                                      alt={imgItem.alt || `${stepTitle} - ${imgIdx + 1}`}
+                                      className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded transition-transform duration-200 group-hover/stepImg:scale-[1.02]"
+                                    />
+                                    <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/stepImg:opacity-100 transition-opacity flex items-center justify-center rounded pointer-events-none">
+                                      <span className="px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1 shadow">
+                                        <ZoomIn className="w-3 h-3 text-primary" /> Zoom
+                                      </span>
+                                    </div>
+                                    <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-white text-[10px] font-mono pointer-events-none">
+                                      {imgIdx + 1}/{stepMediaList.length}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
                             ) : (
                               <ImagePlaceholder
                                 title={`Step ${idx + 1} Screenshot`}
@@ -782,18 +833,16 @@ export default function TeacherDiaryFramework({
                       <button
                         key={deepDive.id}
                         onClick={() => setActiveDeepDiveIndex(idx)}
-                        className={`px-4 py-2.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-2 cursor-pointer ${
-                          isActive
+                        className={`px-4 py-2.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-2 cursor-pointer ${isActive
                             ? "bg-[#f48120] text-white shadow-md ring-2 ring-[#f48120]/30"
                             : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container hover:bg-surface-container-low"
-                        }`}
+                          }`}
                       >
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                            isActive
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full ${isActive
                               ? "bg-white/25 text-white"
                               : "bg-surface-container text-on-surface-variant"
-                          }`}
+                            }`}
                         >
                           {deepDive.step}
                         </span>
@@ -817,29 +866,26 @@ export default function TeacherDiaryFramework({
                           <button
                             key={deepDive.id}
                             onClick={() => setActiveDeepDiveIndex(idx)}
-                            className={`w-full text-left p-3.5 rounded-2xl transition-all duration-300 flex items-start gap-4 cursor-pointer group ${
-                              isActive
+                            className={`w-full text-left p-3.5 rounded-2xl transition-all duration-300 flex items-start gap-4 cursor-pointer group ${isActive
                                 ? "bg-surface-container-lowest shadow-sm ring-1 ring-[#f48120]/25 pl-4"
                                 : "hover:bg-surface-container-lowest/70 pl-3 opacity-80 hover:opacity-100"
-                            }`}
+                              }`}
                           >
                             <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-300 ${
-                                isActive
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-300 ${isActive
                                   ? "bg-[#f48120] text-white shadow-sm ring-4 ring-[#f48120]/15 scale-105"
                                   : "bg-surface-container text-on-surface-variant group-hover:bg-primary-fixed/40 group-hover:text-primary"
-                              }`}
+                                }`}
                             >
                               {deepDive.step}
                             </div>
 
                             <div className="flex flex-col gap-0.5 min-w-0">
                               <h4
-                                className={`text-sm font-bold truncate leading-snug transition-colors ${
-                                  isActive
+                                className={`text-sm font-bold truncate leading-snug transition-colors ${isActive
                                     ? "text-on-surface"
                                     : "text-on-surface-variant group-hover:text-on-surface"
-                                }`}
+                                  }`}
                               >
                                 {deepDive.title}
                               </h4>
@@ -883,16 +929,98 @@ export default function TeacherDiaryFramework({
                         )}
                       </div>
 
-                      {/* If Strapi has an image for this QuestionCard, render it */}
-                      {deepDiveItems[activeDeepDiveIndex]?.image && (
-                        <div className="mt-4 rounded-xl overflow-hidden border border-surface-container">
-                          <img
-                            src={deepDiveItems[activeDeepDiveIndex].image}
-                            alt={deepDiveItems[activeDeepDiveIndex].title}
-                            className="w-full h-auto object-contain"
-                          />
-                        </div>
-                      )}
+                      {/* If Strapi has image(s) for this QuestionCard, render single or multiple with consistent sizing & click-to-zoom */}
+                      {(() => {
+                        const currentMediaList = deepDiveItems[activeDeepDiveIndex]?.mediaList || [];
+                        if (currentMediaList.length === 0 && deepDiveItems[activeDeepDiveIndex]?.image) {
+                          currentMediaList.push({
+                            id: 0,
+                            url: deepDiveItems[activeDeepDiveIndex].image,
+                            alt: deepDiveItems[activeDeepDiveIndex].title,
+                          });
+                        }
+                        if (currentMediaList.length === 0) return null;
+
+                        if (currentMediaList.length === 1) {
+                          const singleImg = currentMediaList[0];
+                          const singleUrl = getStrapiMediaUrl(singleImg.url);
+                          return (
+                            <div className="mt-4 flex flex-col items-center justify-center">
+                              <div
+                                onClick={() =>
+                                  setZoomImage({
+                                    src: singleUrl,
+                                    title: deepDiveItems[activeDeepDiveIndex]?.title,
+                                  })
+                                }
+                                className="group relative cursor-pointer rounded-2xl border border-surface-container hover:border-primary/50 bg-surface-container-low/50 p-2 sm:p-2.5 transition-all duration-300 max-w-sm sm:max-w-md w-fit mx-auto flex items-center justify-center shadow-xs hover:shadow-md"
+                                title="Click to view full image"
+                              >
+                                <div className="relative overflow-hidden rounded-xl flex items-center justify-center bg-surface-container-lowest">
+                                  <img
+                                    src={singleUrl}
+                                    alt={singleImg.alt || deepDiveItems[activeDeepDiveIndex]?.title}
+                                    className="w-auto h-auto max-h-72 sm:max-h-80 max-w-full object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.02]"
+                                  />
+                                  <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-[1px] rounded-xl pointer-events-none">
+                                    <span className="px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1.5 shadow-md">
+                                      <ZoomIn className="w-3.5 h-3.5 text-primary" /> Full View
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        // Multiple Media (2 or more images)
+                        return (
+                          <div className="mt-4 flex flex-col gap-2">
+                            <div
+                              className={`grid ${
+                                currentMediaList.length === 2
+                                  ? "grid-cols-2"
+                                  : currentMediaList.length === 3
+                                  ? "grid-cols-2 sm:grid-cols-3"
+                                  : "grid-cols-2 sm:grid-cols-3"
+                              } gap-2.5 sm:gap-3 w-full`}
+                            >
+                              {currentMediaList.map((imgItem: any, imgIdx: number) => {
+                                const imgUrl = getStrapiMediaUrl(imgItem.url);
+                                return (
+                                  <div
+                                    key={imgItem.id ?? imgIdx}
+                                    onClick={() =>
+                                      setZoomImage({
+                                        src: imgUrl,
+                                        title: `${deepDiveItems[activeDeepDiveIndex]?.title} (Image ${imgIdx + 1} of ${currentMediaList.length})`,
+                                      })
+                                    }
+                                    className="group relative cursor-pointer overflow-hidden rounded-xl bg-surface-container-lowest border border-surface-container hover:border-primary/50 p-1.5 flex items-center justify-center shadow-xs hover:shadow-md transition-all duration-300"
+                                    title="Click to view full image"
+                                  >
+                                    <div className="relative w-full overflow-hidden rounded-lg bg-surface-container-low/40 flex items-center justify-center min-h-[140px] sm:min-h-[180px]">
+                                      <img
+                                        src={imgUrl}
+                                        alt={imgItem.alt || `${deepDiveItems[activeDeepDiveIndex]?.title} - ${imgIdx + 1}`}
+                                        className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded transition-transform duration-300 group-hover:scale-[1.02]"
+                                      />
+                                      <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-[1px] rounded pointer-events-none">
+                                        <span className="px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1 shadow">
+                                          <ZoomIn className="w-3 h-3 text-primary" /> Zoom
+                                        </span>
+                                      </div>
+                                      <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-white text-[10px] font-mono pointer-events-none">
+                                        {imgIdx + 1}/{currentMediaList.length}
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     {/* Bottom Footer Ribbon with Step Switcher */}
@@ -939,11 +1067,10 @@ export default function TeacherDiaryFramework({
                     return (
                       <div
                         key={index}
-                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${
-                          isOpen
+                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${isOpen
                             ? "bg-surface-container-lowest border-primary-container/40 shadow-md ring-1 ring-primary-container/20"
                             : "bg-surface-container-lowest border-surface-container hover:border-surface-container-high shadow-sm"
-                        }`}
+                          }`}
                       >
                         <button
                           onClick={() => toggleFaq(index)}
@@ -953,11 +1080,10 @@ export default function TeacherDiaryFramework({
                             {faq.question}
                           </h3>
                           <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                              isOpen
+                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${isOpen
                                 ? "bg-primary-fixed text-primary rotate-180"
                                 : "bg-surface-container text-on-surface-variant"
-                            }`}
+                              }`}
                           >
                             <ChevronDown className="w-5 h-5" />
                           </div>

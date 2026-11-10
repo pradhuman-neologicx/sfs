@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi";
+import { fetchStrapi, getStrapiMediaUrl, extractStrapiMediaList } from "@/lib/strapi";
 import { Home, ChevronRight, ChevronDown, ArrowRight } from "lucide-react";
 
 interface CourseProgressFrameworkProps {
@@ -128,9 +128,8 @@ function renderRichText(blocks: any, pClassName?: string) {
       return (
         <ListTag
           key={bIdx}
-          className={`pl-5 mb-3 space-y-2 ${
-            block.format === "ordered" ? "list-decimal" : "list-disc"
-          }`}
+          className={`pl-5 mb-3 space-y-2 ${block.format === "ordered" ? "list-decimal" : "list-disc"
+            }`}
         >
           {block.children?.map((item: any, iIdx: number) => {
             const itemText = item.children
@@ -159,9 +158,8 @@ function renderRichText(blocks: any, pClassName?: string) {
                   item.children?.map((child: any, cIdx: number) => (
                     <span
                       key={cIdx}
-                      className={`${
-                        child.bold ? "font-bold text-on-surface" : ""
-                      } ${child.italic ? "italic" : ""}`}
+                      className={`${child.bold ? "font-bold text-on-surface" : ""
+                        } ${child.italic ? "italic" : ""}`}
                     >
                       {child.text}
                     </span>
@@ -625,9 +623,8 @@ export default function CourseProgressFramework({
             return (
               <section
                 key={stepsSection.id || sIdx}
-                className={`w-full py-margin-lg ${
-                  sIdx % 2 === 0 ? "bg-surface-container-low" : "bg-surface"
-                }`}
+                className={`w-full py-margin-lg ${sIdx % 2 === 0 ? "bg-surface-container-low" : "bg-surface"
+                  }`}
                 id={`walkthrough-${sIdx}`}
               >
                 <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
@@ -666,9 +663,8 @@ export default function CourseProgressFramework({
                           className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
                         >
                           <div
-                            className={`lg:col-span-7 flex flex-col gap-space-md ${
-                              isEven ? "order-1" : "order-1 lg:order-2"
-                            }`}
+                            className={`lg:col-span-7 flex flex-col gap-space-md ${isEven ? "order-1" : "order-1 lg:order-2"
+                              }`}
                           >
                             <div className="flex items-center gap-space-sm">
                               <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">
@@ -688,25 +684,51 @@ export default function CourseProgressFramework({
                             )}
                           </div>
 
-                          {/* Step Media: Strapi Image or Empty Placeholder */}
+                          {/* Step Media: Strapi Image (Single or Multiple) or Empty Placeholder */}
                           <div
-                            className={`lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
-                              isEven ? "order-2" : "order-2 lg:order-1"
-                            }`}
+                            className={`lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${isEven ? "order-2" : "order-2 lg:order-1"
+                              }`}
                           >
-                            {card.Image?.url ? (
-                              <img
-                                src={getStrapiMediaUrl(card.Image.url)}
-                                alt={stepTitle}
-                                className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                              />
-                            ) : (
-                              <ImagePlaceholder
-                                title={`Step ${idx + 1} Screenshot`}
-                                subtitle={stepTitle}
-                                aspectRatio="aspect-[16/10]"
-                              />
-                            )}
+                            {(() => {
+                              const stepMediaList = extractStrapiMediaList(card.Image || card.StepsImage);
+                              if (stepMediaList.length === 1) {
+                                return (
+                                  <img
+                                    src={getStrapiMediaUrl(stepMediaList[0].url)}
+                                    alt={stepMediaList[0].alt || stepTitle}
+                                    className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
+                                  />
+                                );
+                              }
+                              if (stepMediaList.length > 1) {
+                                return (
+                                  <div className="grid grid-cols-2 gap-2.5 w-full">
+                                    {stepMediaList.map((imgItem, imgIdx) => (
+                                      <div
+                                        key={imgItem.id ?? imgIdx}
+                                        className="relative overflow-hidden rounded-lg bg-surface-container-lowest border border-surface-container p-1 flex items-center justify-center shadow-xs"
+                                      >
+                                        <img
+                                          src={getStrapiMediaUrl(imgItem.url)}
+                                          alt={imgItem.alt || `${stepTitle} - ${imgIdx + 1}`}
+                                          className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded"
+                                        />
+                                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-mono pointer-events-none">
+                                          {imgIdx + 1}/{stepMediaList.length}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                );
+                              }
+                              return (
+                                <ImagePlaceholder
+                                  title={`Step ${idx + 1} Screenshot`}
+                                  subtitle={stepTitle}
+                                  aspectRatio="aspect-[16/10]"
+                                />
+                              );
+                            })()}
                           </div>
                         </div>
                       );
@@ -731,24 +753,59 @@ export default function CourseProgressFramework({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
-                  {questionCards.map((card: any, idx: number) => (
-                    <div
-                      key={card.id || idx}
-                      className="p-space-xl rounded-2xl bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col gap-space-md hover:border-primary/40 transition-colors"
-                    >
-                      <span className="font-label-xs text-label-xs uppercase tracking-wider font-bold text-primary">
-                        Focus Area 0{idx + 1}
-                      </span>
-                      <h3 className="font-title-lg text-title-lg font-bold text-on-surface">
-                        {card.Question?.trim()}
-                      </h3>
-                      {card.Answer && (
-                        <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                          {renderRichText(card.Answer)}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                  {questionCards.map((card: any, idx: number) => {
+                    const cardMediaList = extractStrapiMediaList(card.Image);
+                    const hasImage = cardMediaList.length > 0;
+                    return (
+                      <div
+                        key={card.id || idx}
+                        className={`p-space-xl rounded-2xl bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col gap-space-md hover:border-primary/40 transition-colors ${
+                          hasImage && cardMediaList.length > 1 ? "md:col-span-2" : ""
+                        }`}
+                      >
+                        <span className="font-label-xs text-label-xs uppercase tracking-wider font-bold text-primary">
+                          Focus Area 0{idx + 1}
+                        </span>
+                        <h3 className="font-title-lg text-title-lg font-bold text-on-surface">
+                          {card.Question?.trim()}
+                        </h3>
+                        {card.Answer && (
+                          <div className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                            {renderRichText(card.Answer)}
+                          </div>
+                        )}
+                        {hasImage && (
+                          cardMediaList.length === 1 ? (
+                            <div className="mt-2 rounded-xl overflow-hidden border border-surface-container bg-surface-container-low p-2 flex items-center justify-center">
+                              <img
+                                src={getStrapiMediaUrl(cardMediaList[0].url)}
+                                alt={cardMediaList[0].alt || card.Question?.trim()}
+                                className="w-auto h-auto max-h-64 sm:max-h-80 object-contain rounded-lg"
+                              />
+                            </div>
+                          ) : (
+                            <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full">
+                              {cardMediaList.map((imgItem: any, imgIdx: number) => (
+                                <div
+                                  key={imgItem.id ?? imgIdx}
+                                  className="relative overflow-hidden rounded-lg bg-surface-container-low border border-surface-container p-1 flex items-center justify-center shadow-xs"
+                                >
+                                  <img
+                                    src={getStrapiMediaUrl(imgItem.url)}
+                                    alt={imgItem.alt || `${card.Question?.trim()} - ${imgIdx + 1}`}
+                                    className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded"
+                                  />
+                                  <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-mono pointer-events-none">
+                                    {imgIdx + 1}/{cardMediaList.length}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </section>
@@ -776,11 +833,10 @@ export default function CourseProgressFramework({
                     return (
                       <div
                         key={faq.id || index}
-                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${
-                          isOpen
+                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${isOpen
                             ? "bg-surface-container-lowest border-primary-container/40 shadow-md ring-1 ring-primary-container/20"
                             : "bg-surface-container-lowest border-surface-container hover:border-surface-container-high shadow-xs"
-                        }`}
+                          }`}
                       >
                         <button
                           onClick={() => setOpenFaq(isOpen ? null : index)}
@@ -790,11 +846,10 @@ export default function CourseProgressFramework({
                             {faq.Question?.trim()}
                           </h3>
                           <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                              isOpen
+                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${isOpen
                                 ? "bg-primary-fixed text-primary rotate-180"
                                 : "bg-surface-container text-on-surface-variant"
-                            }`}
+                              }`}
                           >
                             <ChevronDown className="w-5 h-5" />
                           </div>

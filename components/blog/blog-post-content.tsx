@@ -578,35 +578,7 @@ export default function BlogPostContent() {
                 })}
               </div>
 
-              {/* Quick Jump Links Bar */}
-              <div className="mt-8 pt-4 border-t border-neutral-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-neutral-500">
-                <span className="font-medium">
-                  Additional Guide Sections:
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    onClick={() => scrollToSection("core-pillars")}
-                    className="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-50 hover:text-[#f48120] border border-neutral-200 font-medium transition-colors cursor-pointer flex items-center gap-1.5"
-                  >
-                    <LayoutDashboard className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>Everyday Functions</span>
-                  </button>
-                  <button
-                    onClick={() => scrollToSection("comparison")}
-                    className="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-50 hover:text-[#f48120] border border-neutral-200 font-medium transition-colors cursor-pointer flex items-center gap-1.5"
-                  >
-                    <Building2 className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>SchoolsOS vs Traditional</span>
-                  </button>
-                  <button
-                    onClick={() => scrollToSection("faqs")}
-                    className="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-50 hover:text-[#f48120] border border-neutral-200 font-medium transition-colors cursor-pointer flex items-center gap-1.5"
-                  >
-                    <HelpCircle className="w-3.5 h-3.5 text-neutral-400" />
-                    <span>11 FAQs</span>
-                  </button>
-                </div>
-              </div>
+
             </div>
           </section>
 
@@ -1461,15 +1433,9 @@ export default function BlogPostContent() {
           <section id="faqs" className="w-full py-12 sm:py-16 lg:py-20 bg-surface border-t border-surface-container scroll-mt-20 sm:scroll-mt-24">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 sm:gap-10">
               <div className="text-center flex flex-col items-center gap-2 max-w-2xl mx-auto">
-                <span className="px-3 py-1 rounded-full bg-orange-50 text-[#f48120] border border-orange-200/80 text-xs font-bold uppercase tracking-wider">
-                  FREQUENTLY ASKED QUESTIONS
-                </span>
                 <h2 className="font-headline-lg text-xl sm:text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">
                   Frequently Asked Questions
                 </h2>
-                <p className="text-xs sm:text-sm text-on-surface-variant max-w-xl">
-                  Common questions regarding School For Schools, SchoolsOS capabilities, and SOFISTO AI.
-                </p>
               </div>
 
               {/* Accordion List */}

@@ -1,11 +1,12 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect, useMemo } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Check,
   CheckCircle2,
   Copy,
@@ -25,7 +26,10 @@ import {
   COMPARISON_ROWS,
   FAQS,
   findChapterBySlug,
+  parseStrapiFaqs,
+  type StrapiFaqItem,
 } from "@/lib/blog-data"
+import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 import ErpGetDemoSection from "@/components/new-home/erp-get-demo-section"
 import Footer from "@/components/new-home/footer"
 import BlogSearchModal from "@/components/blog/blog-search-modal"
@@ -33,22 +37,284 @@ import BlogAskAiWidget from "@/components/blog/blog-ask-ai-widget"
 
 interface BlogChapterDetailProps {
   slug: string
+  initialBlogScreens?: any[]
+  initialStrapiData?: any
 }
 
-export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
+function renderInlineFormatting(text: string) {
+  const parts = text.split(/(\*\*.*?\*\*|\*.*?\*)/g)
+  return parts.map((part, pIdx) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={pIdx} className="text-neutral-900 font-bold">
+          {part.slice(2, -2)}
+        </strong>
+      )
+    }
+    if (part.startsWith("*") && part.endsWith("*")) {
+      return (
+        <em key={pIdx} className="text-neutral-900 font-medium italic">
+          {part.slice(1, -1)}
+        </em>
+      )
+    }
+    return part
+  })
+}
+
+function renderStrapiContent(content: string, title?: string) {
+  if (!content) return null
+
+  const paragraphs = content
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+
+  return paragraphs.map((para, idx) => {
+    // Avoid repeating article headline if it appears as the first line of content
+    if (
+      title &&
+      (para.toLowerCase().trim() === title.toLowerCase().trim() ||
+        para.replace(/^#+\s*/, "").toLowerCase().trim() === title.toLowerCase().trim() ||
+        (idx === 0 && para.length < 120 && para.toLowerCase().includes(title.toLowerCase().slice(0, 30))))
+    ) {
+      return null
+    }
+
+    // Markdown H3
+    if (para.startsWith("### ")) {
+      const headingText = para.replace(/^###\s*/, "")
+      return (
+        <h3
+          key={idx}
+          className="text-lg sm:text-xl font-bold text-neutral-900 mt-6 mb-2 tracking-tight"
+        >
+          {headingText}
+        </h3>
+      )
+    }
+
+    // Markdown H2 or question line or section title
+    const isHeading =
+      para.startsWith("## ") ||
+      para.startsWith("# ") ||
+      ((para.length < 75 || para.trim().endsWith("?")) &&
+        !para.endsWith(".") &&
+        !para.endsWith(",") &&
+        !para.endsWith(";") &&
+        !para.includes("\n") &&
+        (para.trim().endsWith("?") ||
+          para.includes(":") ||
+          /^(What|Why|How|Who|Is|SchoolsOS|School For Schools)/i.test(para)))
+
+    if (isHeading) {
+      const headingText = para.replace(/^#+\s*/, "")
+      return (
+        <h2
+          key={idx}
+          className="text-xl sm:text-2xl font-bold text-neutral-900 mt-8 mb-3 tracking-tight"
+        >
+          {headingText}
+        </h2>
+      )
+    }
+
+    // Pull quote block
+    if (
+      para.includes("Instead of treating technology as another layer of complexity") ||
+      para.includes("Technology should solve problems before it creates new possibilities")
+    ) {
+      return (
+        <div
+          key={idx}
+          className="relative my-6 p-5 sm:p-6 rounded-2xl bg-orange-50/60 border-l-4 border-[#f48120] border-y border-r border-orange-200/60"
+        >
+          <blockquote className="text-base sm:text-lg font-serif italic text-neutral-900 leading-relaxed">
+            &ldquo;{para.replace(/^["“”]|["“”]$/g, "")}&rdquo;
+          </blockquote>
+          <div className="mt-2 text-xs uppercase font-mono tracking-wider text-[#f48120] font-bold">
+            Core Guiding Principle &bull; SchoolsOS Architecture
+          </div>
+        </div>
+      )
+    }
+
+    // Standard paragraph with bold/italic inline parsing
+    return (
+      <p
+        key={idx}
+        className="text-sm sm:text-base text-neutral-700 leading-relaxed font-normal"
+      >
+        {renderInlineFormatting(para)}
+      </p>
+    )
+  })
+}
+
+export default function BlogChapterDetail({
+  slug,
+  initialBlogScreens,
+  initialStrapiData,
+}: BlogChapterDetailProps) {
   const [copied, setCopied] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0)
+
+  const initialList = initialBlogScreens || (initialStrapiData ? (Array.isArray(initialStrapiData) ? initialStrapiData : [initialStrapiData]) : null)
+  const [blogScreens, setBlogScreens] = useState<any[] | null>(initialList)
+  const [strapiFaqs, setStrapiFaqs] = useState<StrapiFaqItem[] | null>(null)
 
   const chapter = findChapterBySlug(slug)
   const isCorePillars = slug === "core-pillars" || slug === "everyday-management-pillars"
   const isComparison = slug === "comparison" || slug === "schoolsos-vs-traditional"
   const isFaqs = slug === "faqs" || slug === "frequently-asked-questions"
 
-  // Unselected chapters for the right sidebar (exactly as requested)
-  const unselectedChapters = chapter
-    ? CHAPTERS.filter((c) => c.id !== chapter.id)
-    : CHAPTERS
+  useEffect(() => {
+    let isMounted = true
+
+    if (!blogScreens || blogScreens.length === 0) {
+      async function loadStrapi() {
+        try {
+          const res = await fetchStrapi<any>("/api/blog-screens?populate=*")
+          if (isMounted && res?.data) {
+            const list = Array.isArray(res.data) ? res.data : [res.data]
+            if (list.length > 0) {
+              setBlogScreens(list)
+              return
+            }
+          }
+          const localRes = await fetch("/api/blog-screens")
+          if (localRes.ok) {
+            const localJson = await localRes.json()
+            if (isMounted && localJson?.data) {
+              const list = Array.isArray(localJson.data) ? localJson.data : [localJson.data]
+              if (list.length > 0) {
+                setBlogScreens(list)
+              }
+            }
+          }
+        } catch (err) {
+          console.error("Failed to load strapi data in BlogChapterDetail:", err)
+        }
+      }
+      loadStrapi()
+    }
+
+    if (isFaqs) {
+      async function loadFaqs() {
+        try {
+          const res = await fetchStrapi<any>("/api/blog-frequently-asked-questions?populate=*")
+          const parsed = parseStrapiFaqs(res)
+          if (isMounted && parsed.length > 0) {
+            setStrapiFaqs(parsed)
+            return
+          }
+          const localRes = await fetch("/api/blog-faqs")
+          if (localRes.ok) {
+            const localJson = await localRes.json()
+            const localParsed = parseStrapiFaqs(localJson)
+            if (isMounted && localParsed.length > 0) {
+              setStrapiFaqs(localParsed)
+            }
+          }
+        } catch (err) {
+          console.error("Failed to load FAQs in BlogChapterDetail:", err)
+        }
+      }
+      loadFaqs()
+    }
+
+    return () => {
+      isMounted = false
+    }
+  }, [blogScreens, isFaqs])
+
+  // Find matching Strapi entry for current chapter/slug
+  const currentStrapiMatch = blogScreens?.find((item: any) => {
+    const s = (item.SLUG || item.slug || "").toLowerCase().trim()
+    const currentSlug = slug.toLowerCase().trim()
+    return (
+      s === currentSlug ||
+      (chapter && (
+        s === chapter.slug.toLowerCase().trim() ||
+        s === chapter.id.toLowerCase().trim() ||
+        chapter.aliases?.some((a) => a.toLowerCase().trim() === s)
+      ))
+    )
+  })
+
+  const strapiItem = currentStrapiMatch?.attributes
+    ? { ...currentStrapiMatch.attributes, ...currentStrapiMatch }
+    : currentStrapiMatch
+
+  // Find the resolved chapter (either direct or by matching strapi item)
+  const currentChapter =
+    chapter ||
+    CHAPTERS.find((c, idx) => {
+      const sItem = blogScreens?.[idx]
+      if (!sItem) return false
+      const s = (sItem.SLUG || sItem.slug || "").toLowerCase().trim()
+      return s === slug.toLowerCase().trim()
+    })
+
+  // Dynamically compute all cards from live Strapi data (fallback to CHAPTERS)
+  const allCards = useMemo(() => {
+    if (blogScreens && blogScreens.length > 0) {
+      return blogScreens.map((item: any, idx: number) => {
+        const data = item?.attributes ? { ...item.attributes, id: item.id, documentId: item.documentId } : item
+        const s = (data.SLUG || data.slug || "").toLowerCase().trim()
+        const matched = CHAPTERS.find((c) => {
+          const cSlug = c.slug.toLowerCase().trim()
+          const cId = c.id.toLowerCase().trim()
+          return s === cSlug || s === cId || c.aliases?.some((a) => a.toLowerCase().trim() === s)
+        })
+
+        let imgUrl: string | null = null
+        if (data.coverImage) {
+          const raw =
+            data.coverImage?.url ||
+            data.coverImage?.data?.attributes?.url ||
+            (typeof data.coverImage === "string" ? data.coverImage : "")
+          if (raw) imgUrl = getStrapiMediaUrl(raw)
+        } else if (matched?.image) {
+          imgUrl = matched.image
+        }
+
+        return {
+          id: data.id || data.documentId || `card-${idx}`,
+          slug: data.SLUG || data.slug || matched?.slug || `chapter-${idx + 1}`,
+          title: data.Title || data.title || matched?.title || "Untitled Guide Section",
+          category: data.category || data.Category || matched?.category || "",
+          readTime: data.readTime || data.read_time || matched?.readTime || "",
+          imageUrl: imgUrl,
+          chapterNum: String(idx + 1).padStart(2, "0"),
+        }
+      })
+    }
+    return CHAPTERS.map((c, idx) => ({
+      id: c.id,
+      slug: c.slug,
+      title: c.title,
+      category: c.category,
+      readTime: c.readTime,
+      imageUrl: c.image,
+      chapterNum: c.chapterNum || String(idx + 1).padStart(2, "0"),
+    }))
+  }, [blogScreens])
+
+  const currentCardSlug = (strapiItem?.SLUG || strapiItem?.slug || currentChapter?.slug || slug || "").toLowerCase().trim()
+  const unselectedChapters = allCards.filter(
+    (c) => c.slug.toLowerCase().trim() !== currentCardSlug
+  )
+
+  const currentStrapiIndex = blogScreens?.findIndex((item: any) => {
+    const s = (item.SLUG || item.slug || "").toLowerCase().trim()
+    return s === currentCardSlug
+  }) ?? -1
+
+  const chapterNumDisplay =
+    currentChapter?.chapterNum ||
+    (currentStrapiIndex >= 0 ? String(currentStrapiIndex + 1).padStart(2, "0") : "")
 
   const copyUrlToClipboard = () => {
     if (typeof window !== "undefined") {
@@ -58,8 +324,10 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
     }
   }
 
-  const currentTitle = chapter
-    ? chapter.title
+  const currentTitle = strapiItem?.Title
+    ? strapiItem.Title
+    : currentChapter
+    ? currentChapter.title
     : isCorePillars
     ? "6 Core Everyday Management Pillars"
     : isComparison
@@ -86,9 +354,9 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
 
           {/* Chapter indicator & Share */}
           <div className="flex items-center gap-3">
-            {chapter && (
+            {currentChapter && (
               <span className="hidden sm:inline-block text-xs font-mono text-neutral-500 bg-neutral-100 px-2.5 py-1 rounded-full border border-neutral-200">
-                Chapter {chapter.chapterNum} of 06
+                Chapter {currentChapter.chapterNum} of 06
               </span>
             )}
             <button
@@ -136,8 +404,112 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
           {/* ========================================================================= */}
           <div className="lg:col-span-8 min-w-0">
             <div className="bg-white rounded-2xl sm:rounded-3xl border border-neutral-200/90 p-6 sm:p-8 lg:p-10 shadow-xs">
-              {/* Render specific chapter content */}
-              {chapter && chapter.id === "core-vision" && (
+              {/* If this chapter has real data from Strapi, render dynamically */}
+              {(currentChapter || strapiItem) && strapiItem && (
+                <article className="flex flex-col gap-6 sm:gap-8">
+                  {/* Category & Title */}
+                  <div className="flex flex-col gap-2.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#f48120]">
+                      {chapterNumDisplay ? `CHAPTER ${chapterNumDisplay} • ` : ""}
+                      {strapiItem.category || currentChapter?.category || "GUIDE SECTION"}
+                    </span>
+                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-neutral-900 tracking-tight leading-tight">
+                      {strapiItem.Title || currentChapter?.longTitle || currentChapter?.title}
+                    </h1>
+                    <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
+                      <span>October 2024</span>
+                      <span>&bull;</span>
+                      <span>{strapiItem.readTime || currentChapter?.readTime || "2 min read"}</span>
+                      <span>&bull;</span>
+                      <span className="text-neutral-700 font-semibold">School For Schools</span>
+                    </div>
+                  </div>
+
+                  {/* Featured Image - STRICTLY only render if uploaded in Strapi */}
+                  {(() => {
+                    let featuredImageUrl: string | null = null
+                    if (strapiItem.coverImage) {
+                      const raw =
+                        strapiItem.coverImage?.url ||
+                        strapiItem.coverImage?.data?.attributes?.url ||
+                        (typeof strapiItem.coverImage === "string" ? strapiItem.coverImage : "")
+                      if (raw) {
+                        featuredImageUrl = getStrapiMediaUrl(raw)
+                      }
+                    }
+
+                    if (!featuredImageUrl) return null
+
+                    return (
+                      <div className="w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl bg-[#F6F4EE] border border-neutral-200/80 relative overflow-hidden flex items-center justify-center p-4 sm:p-6">
+                        <Image
+                          src={featuredImageUrl}
+                          alt={strapiItem.Title || "Featured cover"}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 750px"
+                          className="object-contain p-3"
+                          priority
+                        />
+                      </div>
+                    )
+                  })()}
+
+                  {/* Share button row */}
+                  <div className="flex items-center justify-between pb-4 border-b border-neutral-100">
+                    <button
+                      onClick={copyUrlToClipboard}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-[#f48120] transition-colors cursor-pointer"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>{copied ? "Link Copied!" : "Share Chapter"}</span>
+                    </button>
+                    <span className="text-xs text-neutral-400 italic">SchoolsOS Architecture</span>
+                  </div>
+
+                  {/* Editorial Prose from Strapi */}
+                  {strapiItem.content && (
+                    <div className="space-y-5 text-sm sm:text-base text-neutral-700 leading-relaxed font-normal">
+                      {renderStrapiContent(strapiItem.content, strapiItem.Title)}
+
+                      {/* 3 Guiding Principles for Chapter 1 */}
+                      {currentChapter?.id === "core-vision" && (
+                        <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                          <div className="p-4 rounded-xl bg-neutral-50/80 border border-neutral-200 space-y-1.5">
+                            <span className="font-mono text-[11px] font-bold text-[#f48120]">01 / PURPOSE-BUILT</span>
+                            <h4 className="text-sm font-bold text-neutral-900">Specific to Schools</h4>
+                            <p className="text-xs text-neutral-600 leading-relaxed">
+                              Designed specifically for modern school campuses and realistic administrative workflows.
+                            </p>
+                          </div>
+                          <div className="p-4 rounded-xl bg-neutral-50/80 border border-neutral-200 space-y-1.5">
+                            <span className="font-mono text-[11px] font-bold text-[#f48120]">02 / PRACTICAL TOOLS</span>
+                            <h4 className="text-sm font-bold text-neutral-900">Supporting Real Users</h4>
+                            <p className="text-xs text-neutral-600 leading-relaxed">
+                              Intuitive tools for administrators, educators, students, and parents in daily routines.
+                            </p>
+                          </div>
+                          <div className="p-4 rounded-xl bg-neutral-50/80 border border-neutral-200 space-y-1.5">
+                            <span className="font-mono text-[11px] font-bold text-[#f48120]">03 / HAND IN HAND</span>
+                            <h4 className="text-sm font-bold text-neutral-900">Technology &amp; Learning</h4>
+                            <p className="text-xs text-neutral-600 leading-relaxed">
+                              Allowing technology and learning to evolve together without disrupting human teaching.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {!strapiItem.content && (
+                    <div className="py-8 text-neutral-500 text-sm leading-relaxed">
+                      <p>{strapiItem.Brief_Information || "Detailed content for this guide section will be published soon."}</p>
+                    </div>
+                  )}
+                </article>
+              )}
+
+              {/* Static Chapter Fallback (if no Strapi entry exists for this chapter) */}
+              {chapter && !strapiItem && chapter.id === "core-vision" && (
                 <article className="flex flex-col gap-6 sm:gap-8">
                   {/* Category & Title */}
                   <div className="flex flex-col gap-2.5">
@@ -156,18 +528,6 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
                     </div>
                   </div>
 
-                  {/* Featured Image */}
-                  <div className="w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl bg-[#F6F4EE] border border-neutral-200/80 relative overflow-hidden flex items-center justify-center p-4 sm:p-6">
-                    <Image
-                      src={chapter.image}
-                      alt={chapter.imageAlt}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 750px"
-                      className="object-contain p-3"
-                      priority
-                    />
-                  </div>
-
                   {/* Share button row */}
                   <div className="flex items-center justify-between pb-4 border-b border-neutral-100">
                     <button
@@ -180,7 +540,6 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
                     <span className="text-xs text-neutral-400 italic">SchoolsOS Architecture</span>
                   </div>
 
-                  {/* Editorial Prose */}
                   <div className="space-y-5 text-sm sm:text-base text-neutral-700 leading-relaxed font-normal">
                     <p>
                       Running a school involves far more than delivering lessons in a classroom. Every day, school leaders, administrators and teachers manage attendance, timetables, student information, academic progress, communication, transport and countless other activities that keep the institution moving.
@@ -237,7 +596,7 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
                 </article>
               )}
 
-              {chapter && chapter.id === "morning-challenge" && (
+              {chapter && !strapiItem && chapter.id === "morning-challenge" && (
                 <article className="flex flex-col gap-6 sm:gap-8">
                   <div className="flex flex-col gap-2.5">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#f48120]">
@@ -331,7 +690,7 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
                 </article>
               )}
 
-              {chapter && chapter.id === "sofisto-ai" && (
+              {chapter && !strapiItem && chapter.id === "sofisto-ai" && (
                 <article className="flex flex-col gap-6 sm:gap-8">
                   <div className="flex flex-col gap-2.5">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#f48120]">
@@ -384,7 +743,7 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
                 </article>
               )}
 
-              {chapter && chapter.id === "teacher-support" && (
+              {chapter && !strapiItem && chapter.id === "teacher-support" && (
                 <article className="flex flex-col gap-6 sm:gap-8">
                   <div className="flex flex-col gap-2.5">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#f48120]">
@@ -430,7 +789,7 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
                 </article>
               )}
 
-              {chapter && chapter.id === "stakeholders" && (
+              {chapter && !strapiItem && chapter.id === "stakeholders" && (
                 <article className="flex flex-col gap-6 sm:gap-8">
                   <div className="flex flex-col gap-2.5">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#f48120]">
@@ -502,7 +861,7 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
                 </article>
               )}
 
-              {chapter && chapter.id === "future-ready" && (
+              {chapter && !strapiItem && chapter.id === "future-ready" && (
                 <article className="flex flex-col gap-6 sm:gap-8">
                   <div className="flex flex-col gap-2.5">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#f48120]">
@@ -634,16 +993,13 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
               {isFaqs && (
                 <article className="flex flex-col gap-6 sm:gap-8">
                   <div className="flex flex-col gap-2.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#f48120]">
-                      FREQUENTLY ASKED QUESTIONS
-                    </span>
                     <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-neutral-900 tracking-tight">
-                      11 Official FAQs
+                      {(strapiFaqs && strapiFaqs.length > 0 ? strapiFaqs.length : FAQS.length)} Official FAQs
                     </h1>
                   </div>
 
                   <div className="flex flex-col gap-2.5">
-                    {FAQS.map((faq, index) => {
+                    {(strapiFaqs && strapiFaqs.length > 0 ? strapiFaqs : FAQS).map((faq, index) => {
                       const isOpen = openFaqIndex === index
                       return (
                         <div
@@ -684,92 +1040,60 @@ export default function BlogChapterDetail({ slug }: BlogChapterDetailProps) {
             <div className="bg-white rounded-2xl sm:rounded-3xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs">
               <div className="flex items-center justify-between pb-3.5 border-b border-neutral-100 mb-2">
                 <h3 className="font-bold text-neutral-900 text-sm sm:text-base">
-                  {chapter ? "Other Chapters" : "Guide Chapters"}
+                  {currentChapter ? "Other Chapters" : "Guide Chapters"}
                 </h3>
                 <Link
                   href="/blog"
                   className="text-xs text-[#f48120] font-semibold hover:underline"
                 >
-                  All ({CHAPTERS.length})
+                  All ({allCards.length})
                 </Link>
               </div>
 
               {/* List of unselected chapter cards */}
               <div className="divide-y divide-neutral-100">
-                {unselectedChapters.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/blog/${item.slug}`}
-                    className="flex items-center gap-3.5 py-3.5 group first:pt-2 last:pb-0 transition-colors"
-                  >
-                    {/* Small square/rounded thumbnail image */}
-                    <div className="relative w-16 h-16 rounded-xl bg-[#F6F4EE] group-hover:bg-[#F0ECE1] shrink-0 overflow-hidden border border-neutral-100 flex items-center justify-center p-1 transition-colors">
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        fill
-                        sizes="64px"
-                        className="object-contain p-1 group-hover:scale-105 transition-transform"
-                      />
-                    </div>
-
-                    {/* Title & Metadata */}
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-xs sm:text-sm font-bold text-neutral-900 group-hover:text-[#f48120] transition-colors line-clamp-2 leading-snug">
-                        {item.title}
-                      </h4>
-                      <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-neutral-400">
-                        <span className="text-[#f48120] font-semibold uppercase tracking-wider text-[10px]">
-                          {item.category}
-                        </span>
-                        <span>&bull;</span>
-                        <span>{item.readTime}</span>
+                {unselectedChapters.map((item) => {
+                  return (
+                    <Link
+                      key={item.id}
+                      href={`/blog/${item.slug}`}
+                      className="flex items-center gap-3.5 py-3.5 group first:pt-2 last:pb-0 transition-colors"
+                    >
+                      {/* Small square/rounded thumbnail image */}
+                      <div className="relative w-16 h-16 rounded-xl bg-[#F6F4EE] group-hover:bg-[#F0ECE1] shrink-0 overflow-hidden border border-neutral-100 flex items-center justify-center p-1 transition-colors">
+                        {item.imageUrl ? (
+                          <Image
+                            src={item.imageUrl}
+                            alt={item.title}
+                            fill
+                            sizes="64px"
+                            className="object-contain p-1 group-hover:scale-105 transition-transform"
+                          />
+                        ) : (
+                          <BookOpen className="w-6 h-6 text-[#f48120]/70" />
+                        )}
                       </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
 
-            {/* Additional Guide Sections Sidebar Card */}
-            <div className="bg-white rounded-2xl border border-neutral-200/90 p-5 shadow-xs">
-              <h4 className="font-bold text-neutral-900 text-xs sm:text-sm mb-3">
-                Additional Guide Sections
-              </h4>
-              <div className="space-y-2">
-                <Link
-                  href="/blog/core-pillars"
-                  className={`flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition-all ${
-                    isCorePillars
-                      ? "bg-[#FFF6ED] border-[#FDBA74] text-[#EA580C]"
-                      : "bg-neutral-50 hover:bg-neutral-100/80 border-neutral-200 text-neutral-700 hover:text-[#f48120]"
-                  }`}
-                >
-                  <span>6 Core Everyday Pillars</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link
-                  href="/blog/comparison"
-                  className={`flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition-all ${
-                    isComparison
-                      ? "bg-[#FFF6ED] border-[#FDBA74] text-[#EA580C]"
-                      : "bg-neutral-50 hover:bg-neutral-100/80 border-neutral-200 text-neutral-700 hover:text-[#f48120]"
-                  }`}
-                >
-                  <span>Systemic Comparison</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link
-                  href="/blog/faqs"
-                  className={`flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition-all ${
-                    isFaqs
-                      ? "bg-[#FFF6ED] border-[#FDBA74] text-[#EA580C]"
-                      : "bg-neutral-50 hover:bg-neutral-100/80 border-neutral-200 text-neutral-700 hover:text-[#f48120]"
-                  }`}
-                >
-                  <span>11 FAQs</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                      {/* Title & Metadata */}
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-xs sm:text-sm font-bold text-neutral-900 group-hover:text-[#f48120] transition-colors line-clamp-2 leading-snug">
+                          {item.title}
+                        </h4>
+                        {(item.category || item.readTime) && (
+                          <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-neutral-400">
+                            {item.category && (
+                              <span className="text-[#f48120] font-semibold uppercase tracking-wider text-[10px]">
+                                {item.category}
+                              </span>
+                            )}
+                            {item.category && item.readTime && <span>&bull;</span>}
+                            {item.readTime && <span>{item.readTime}</span>}
+                          </div>
+                        )}
+                      </div>
+                    </Link>
+                  )
+                })}
               </div>
             </div>
           </aside>

@@ -11,7 +11,7 @@ import {
   X,
   ZoomIn,
 } from "lucide-react";
-import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi";
+import { fetchStrapi, getStrapiMediaUrl, extractStrapiMediaList } from "@/lib/strapi";
 
 interface EventsHolidaysFrameworkProps {
   onTabChange?: (tab: string) => void;
@@ -311,13 +311,21 @@ export default function EventsHolidaysFramework({
   const strapiQuestions =
     Array.isArray(data.QuestionCard) ? data.QuestionCard : [];
 
-  const deepDiveItems = strapiQuestions.map((qc: any, qIdx: number) => ({
-    id: `qcard-${qIdx}`,
-    step: (qIdx + 1).toString().padStart(2, "0"),
-    title: qc.Question || `Focus Area ${(qIdx + 1).toString().padStart(2, "0")}`,
-    description: qc.Answer,
-    image: qc.Image?.url ? getStrapiMediaUrl(qc.Image.url) : null,
-  }));
+  const deepDiveItems = strapiQuestions.map((qc: any, qIdx: number) => {
+    let mediaList = extractStrapiMediaList(qc.Image);
+    if (mediaList.length === 0 && qc.Image?.url) {
+      mediaList = [{ id: 0, url: qc.Image.url, alt: qc.Question || "" }];
+    }
+    const imgUrl = mediaList.length > 0 ? getStrapiMediaUrl(mediaList[0].url) : null;
+    return {
+      id: `qcard-${qIdx}`,
+      step: (qIdx + 1).toString().padStart(2, "0"),
+      title: qc.Question || `Focus Area ${(qIdx + 1).toString().padStart(2, "0")}`,
+      description: qc.Answer,
+      mediaList,
+      image: imgUrl,
+    };
+  });
 
   // Section 6: Frequently Asked Questions
   const strapiFaqs =
@@ -579,6 +587,8 @@ export default function EventsHolidaysFramework({
                           ? extractPlainText(details[0])
                           : `Step ${idx + 1}`;
                       const stepDescBlocks = details.slice(1);
+                      const stepMediaList = extractStrapiMediaList(card.Image || card.StepsImage);
+                      const hasMultipleMedia = stepMediaList.length > 1;
 
                       return (
                         <div
@@ -586,7 +596,8 @@ export default function EventsHolidaysFramework({
                           className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
                         >
                           <div
-                            className={`lg:col-span-8 flex flex-col gap-space-md ${isEven ? "order-1" : "order-1 lg:order-2"
+                            className={`${hasMultipleMedia ? "lg:col-span-7" : "lg:col-span-8"
+                              } flex flex-col gap-space-md ${isEven ? "order-1" : "order-1 lg:order-2"
                               }`}
                           >
                             <div className="flex items-center gap-space-sm">
@@ -607,24 +618,26 @@ export default function EventsHolidaysFramework({
                             )}
                           </div>
 
-                          {/* Step Media Container: Image if present in Strapi, else Clean Placeholder */}
+                          {/* Step Media Container: Single or Multiple Images if present in Strapi, else Clean Placeholder */}
                           <div
-                            className={`lg:col-span-4 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${isEven ? "order-2" : "order-2 lg:order-1"
+                            className={`${hasMultipleMedia ? "lg:col-span-5" : "lg:col-span-4"
+                              } bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${isEven ? "order-2" : "order-2 lg:order-1"
                               }`}
                           >
-                            {card.Image?.url ? (
+                            {stepMediaList.length === 1 ? (
                               <div
                                 onClick={() =>
                                   setZoomImage({
-                                    src: getStrapiMediaUrl(card.Image.url),
+                                    src: getStrapiMediaUrl(stepMediaList[0].url),
                                     title: stepTitle,
                                   })
                                 }
                                 className="group relative cursor-pointer w-full flex items-center justify-center overflow-hidden rounded-lg"
+                                title="Click to view full image"
                               >
                                 <img
-                                  src={getStrapiMediaUrl(card.Image.url)}
-                                  alt={stepTitle}
+                                  src={getStrapiMediaUrl(stepMediaList[0].url)}
+                                  alt={stepMediaList[0].alt || stepTitle}
                                   className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container transition-transform duration-300 group-hover:scale-[1.01]"
                                 />
                                 <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white rounded-lg backdrop-blur-[1px]">
@@ -632,6 +645,39 @@ export default function EventsHolidaysFramework({
                                     <ZoomIn className="w-4 h-4" /> Click to enlarge preview
                                   </div>
                                 </div>
+                              </div>
+                            ) : stepMediaList.length > 1 ? (
+                              <div
+                                className={`grid ${stepMediaList.length === 2 ? "grid-cols-2" : "grid-cols-2"
+                                  } gap-2.5 w-full`}
+                              >
+                                {stepMediaList.map((imgItem, imgIdx) => (
+                                  <div
+                                    key={imgItem.id ?? imgIdx}
+                                    onClick={() =>
+                                      setZoomImage({
+                                        src: getStrapiMediaUrl(imgItem.url),
+                                        title: `${stepTitle} (Image ${imgIdx + 1} of ${stepMediaList.length})`,
+                                      })
+                                    }
+                                    className="relative group/stepImg cursor-pointer overflow-hidden rounded-lg bg-surface-container-lowest border border-surface-container p-1 flex items-center justify-center shadow-xs hover:border-primary/50 transition-colors"
+                                    title="Click to view full image"
+                                  >
+                                    <img
+                                      src={getStrapiMediaUrl(imgItem.url)}
+                                      alt={imgItem.alt || `${stepTitle} - ${imgIdx + 1}`}
+                                      className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded transition-transform duration-200 group-hover/stepImg:scale-[1.02]"
+                                    />
+                                    <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/stepImg:opacity-100 transition-opacity flex items-center justify-center rounded pointer-events-none">
+                                      <span className="px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1 shadow">
+                                        <ZoomIn className="w-3 h-3 text-primary" /> Zoom
+                                      </span>
+                                    </div>
+                                    <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-white text-[10px] font-mono pointer-events-none">
+                                      {imgIdx + 1}/{stepMediaList.length}
+                                    </span>
+                                  </div>
+                                ))}
                               </div>
                             ) : (
                               <ImagePlaceholder
@@ -772,43 +818,98 @@ export default function EventsHolidaysFramework({
                         )}
                       </div>
 
-                      {/* If Strapi has an image for this QuestionCard, render it in a compact thumbnail that never exceeds size, with big preview on click */}
-                      {deepDiveItems[activeDeepDiveIndex]?.image && (
-                        <div className="mt-4 flex flex-col items-start sm:items-center">
-                          <div
-                            onClick={() =>
-                              setZoomImage({
-                                src: deepDiveItems[activeDeepDiveIndex].image,
-                                title: deepDiveItems[activeDeepDiveIndex].title,
-                              })
-                            }
-                            className="group relative cursor-pointer rounded-xl border border-surface-container hover:border-primary/60 bg-surface-container-low/70 p-2 hover:shadow-md transition-all duration-200 w-44 sm:w-48 max-w-[200px]"
-                          >
-                            <div className="relative overflow-hidden rounded-lg bg-surface-container-lowest flex items-center justify-center h-28 sm:h-32 w-full border border-surface-container/50">
-                              <img
-                                src={deepDiveItems[activeDeepDiveIndex].image}
-                                alt={deepDiveItems[activeDeepDiveIndex].title}
-                                className="max-h-full max-w-full object-contain p-1 transition-transform duration-200 group-hover:scale-105"
-                              />
-                              {/* Hover zoom overlay */}
-                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center gap-1 text-white backdrop-blur-[1px] rounded-lg">
-                                <div className="p-1.5 rounded-full bg-white/20 backdrop-blur-md">
-                                  <ZoomIn className="w-4 h-4 text-white" />
+                      {/* If Strapi has image(s) for this QuestionCard, render single or multiple with consistent sizing & click-to-zoom */}
+                      {(() => {
+                        const currentMediaList = deepDiveItems[activeDeepDiveIndex]?.mediaList || [];
+                        if (currentMediaList.length === 0 && deepDiveItems[activeDeepDiveIndex]?.image) {
+                          currentMediaList.push({
+                            id: 0,
+                            url: deepDiveItems[activeDeepDiveIndex].image,
+                            alt: deepDiveItems[activeDeepDiveIndex].title,
+                          });
+                        }
+                        if (currentMediaList.length === 0) return null;
+
+                        if (currentMediaList.length === 1) {
+                          const singleImg = currentMediaList[0];
+                          const singleUrl = getStrapiMediaUrl(singleImg.url);
+                          return (
+                            <div className="mt-4 flex flex-col items-center justify-center">
+                              <div
+                                onClick={() =>
+                                  setZoomImage({
+                                    src: singleUrl,
+                                    title: deepDiveItems[activeDeepDiveIndex]?.title,
+                                  })
+                                }
+                                className="group relative cursor-pointer rounded-2xl border border-surface-container hover:border-primary/50 bg-surface-container-low/50 p-2 sm:p-2.5 transition-all duration-300 max-w-sm sm:max-w-md w-fit mx-auto flex items-center justify-center shadow-xs hover:shadow-md"
+                                title="Click to view full image"
+                              >
+                                <div className="relative overflow-hidden rounded-xl flex items-center justify-center bg-surface-container-lowest">
+                                  <img
+                                    src={singleUrl}
+                                    alt={singleImg.alt || deepDiveItems[activeDeepDiveIndex]?.title}
+                                    className="w-auto h-auto max-h-72 sm:max-h-80 max-w-full object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.02]"
+                                  />
+                                  <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-[1px] rounded-xl pointer-events-none">
+                                    <span className="px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1.5 shadow-md">
+                                      <ZoomIn className="w-3.5 h-3.5 text-primary" /> Full View
+                                    </span>
+                                  </div>
                                 </div>
-
-
-                                <span className="text-[10px] font-bold tracking-wide">
-                                  Preview Big
-                                </span>
                               </div>
                             </div>
-                            <div className="mt-1.5 text-center flex items-center justify-center gap-1 text-[11px] font-semibold text-primary">
-                              <ZoomIn className="w-3 h-3 shrink-0" />
-                              <span className="truncate">Click to view big</span>
+                          );
+                        }
+
+                        // Multiple Media (2 or more images)
+                        return (
+                          <div className="mt-4 flex flex-col gap-2">
+                            <div
+                              className={`grid ${
+                                currentMediaList.length === 2
+                                  ? "grid-cols-2"
+                                  : currentMediaList.length === 3
+                                  ? "grid-cols-2 sm:grid-cols-3"
+                                  : "grid-cols-2 sm:grid-cols-3"
+                              } gap-2.5 sm:gap-3 w-full`}
+                            >
+                              {currentMediaList.map((imgItem: any, imgIdx: number) => {
+                                const imgUrl = getStrapiMediaUrl(imgItem.url);
+                                return (
+                                  <div
+                                    key={imgItem.id ?? imgIdx}
+                                    onClick={() =>
+                                      setZoomImage({
+                                        src: imgUrl,
+                                        title: `${deepDiveItems[activeDeepDiveIndex]?.title} (Image ${imgIdx + 1} of ${currentMediaList.length})`,
+                                      })
+                                    }
+                                    className="group relative cursor-pointer overflow-hidden rounded-xl bg-surface-container-lowest border border-surface-container hover:border-primary/50 p-1.5 flex items-center justify-center shadow-xs hover:shadow-md transition-all duration-300"
+                                    title="Click to view full image"
+                                  >
+                                    <div className="relative w-full overflow-hidden rounded-lg bg-surface-container-low/40 flex items-center justify-center min-h-[140px] sm:min-h-[180px]">
+                                      <img
+                                        src={imgUrl}
+                                        alt={imgItem.alt || `${deepDiveItems[activeDeepDiveIndex]?.title} - ${imgIdx + 1}`}
+                                        className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded transition-transform duration-300 group-hover:scale-[1.02]"
+                                      />
+                                      <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-[1px] rounded pointer-events-none">
+                                        <span className="px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1 shadow">
+                                          <ZoomIn className="w-3 h-3 text-primary" /> Zoom
+                                        </span>
+                                      </div>
+                                      <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-white text-[10px] font-mono pointer-events-none">
+                                        {imgIdx + 1}/{currentMediaList.length}
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
                           </div>
-                        </div>
-                      )}
+                        );
+                      })()}
                     </div>
 
                     {/* Bottom Footer Ribbon with Step Switcher */}

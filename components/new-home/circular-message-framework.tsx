@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi";
+import { fetchStrapi, getStrapiMediaUrl, extractStrapiMediaList } from "@/lib/strapi";
 import {
   Home,
   ChevronRight,
@@ -101,18 +101,16 @@ function renderRichText(blocks: any, pClassName?: string) {
       return (
         <ListTag
           key={bIdx}
-          className={`pl-5 mb-3 space-y-1.5 ${
-            block.format === "ordered" ? "list-decimal" : "list-disc"
-          }`}
+          className={`pl-5 mb-3 space-y-1.5 ${block.format === "ordered" ? "list-decimal" : "list-disc"
+            }`}
         >
           {block.children?.map((item: any, iIdx: number) => (
             <li key={iIdx} className="leading-relaxed">
               {item.children?.map((child: any, cIdx: number) => (
                 <span
                   key={cIdx}
-                  className={`${
-                    child.bold ? "font-bold text-on-surface" : ""
-                  } ${child.italic ? "italic" : ""}`}
+                  className={`${child.bold ? "font-bold text-on-surface" : ""
+                    } ${child.italic ? "italic" : ""}`}
                 >
                   {child.text}
                 </span>
@@ -302,8 +300,8 @@ export default function CircularMessageFramework({
   // Section 3: Key Features (Table format ONLY - Strapi KeyFeaturesTabel or fallback table)
   const strapiTables = Array.isArray(data?.KeyFeaturesTabel)
     ? data.KeyFeaturesTabel.filter(
-        (t: any) => Array.isArray(t?.ColumnName) && t.ColumnName.length > 0
-      )
+      (t: any) => Array.isArray(t?.ColumnName) && t.ColumnName.length > 0
+    )
     : [];
   const keyFeatureSections = data?.KeyFeatureCard || [];
 
@@ -381,18 +379,18 @@ export default function CircularMessageFramework({
               },
               ...(faqItems.length > 0
                 ? [
-                    {
-                      "@type": "FAQPage",
-                      "mainEntity": faqItems.map((item: any) => ({
-                        "@type": "Question",
-                        "name": item.Question?.trim(),
-                        "acceptedAnswer": {
-                          "@type": "Answer",
-                          "text": extractPlainText(item.Answer),
-                        },
-                      })),
-                    },
-                  ]
+                  {
+                    "@type": "FAQPage",
+                    "mainEntity": faqItems.map((item: any) => ({
+                      "@type": "Question",
+                      "name": item.Question?.trim(),
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": extractPlainText(item.Answer),
+                      },
+                    })),
+                  },
+                ]
                 : []),
             ],
           }),
@@ -626,51 +624,51 @@ export default function CircularMessageFramework({
               const fallbackRows =
                 keyFeatureSections.length > 0 && kfc?.FeatureCards?.length > 0
                   ? kfc.FeatureCards.map((card: any, cIdx: number) => {
-                      const { title, descBlocks } = parseFeatureCard(card, cIdx);
-                      return {
-                        title,
-                        descBlocks,
-                        rawText: extractPlainText(descBlocks).trim(),
-                      };
-                    })
+                    const { title, descBlocks } = parseFeatureCard(card, cIdx);
+                    return {
+                      title,
+                      descBlocks,
+                      rawText: extractPlainText(descBlocks).trim(),
+                    };
+                  })
                   : [
-                      {
-                        title: "Published Circular List",
-                        descBlocks: [],
-                        rawText:
-                          "SchoolsOS displays published circulars in an organized list with circular name, type, number, date, and recipient type before opening the circular for more details.",
-                      },
-                      {
-                        title: "View Circular Details",
-                        descBlocks: [],
-                        rawText:
-                          "Users can open a circular to review its complete details along with any associated attachments.",
-                      },
-                      {
-                        title: "Message Inbox",
-                        descBlocks: [],
-                        rawText:
-                          "Received messages are organized inside the Inbox for teachers to review and manage incoming communications.",
-                      },
-                      {
-                        title: "Reply to Messages",
-                        descBlocks: [],
-                        rawText:
-                          "SchoolsOS allows teachers to reply to student messages with optional attachments directly from the message view.",
-                      },
-                      {
-                        title: "Create New Messages",
-                        descBlocks: [],
-                        rawText:
-                          "Class teachers can create new messages and send them to either staff or students, with an option to enable or disable replies.",
-                      },
-                      {
-                        title: "Sent Messages",
-                        descBlocks: [],
-                        rawText:
-                          "The Sent tab provides direct access to messages already sent by the teacher with complete delivery audit trail.",
-                      },
-                    ];
+                    {
+                      title: "Published Circular List",
+                      descBlocks: [],
+                      rawText:
+                        "SchoolsOS displays published circulars in an organized list with circular name, type, number, date, and recipient type before opening the circular for more details.",
+                    },
+                    {
+                      title: "View Circular Details",
+                      descBlocks: [],
+                      rawText:
+                        "Users can open a circular to review its complete details along with any associated attachments.",
+                    },
+                    {
+                      title: "Message Inbox",
+                      descBlocks: [],
+                      rawText:
+                        "Received messages are organized inside the Inbox for teachers to review and manage incoming communications.",
+                    },
+                    {
+                      title: "Reply to Messages",
+                      descBlocks: [],
+                      rawText:
+                        "SchoolsOS allows teachers to reply to student messages with optional attachments directly from the message view.",
+                    },
+                    {
+                      title: "Create New Messages",
+                      descBlocks: [],
+                      rawText:
+                        "Class teachers can create new messages and send them to either staff or students, with an option to enable or disable replies.",
+                    },
+                    {
+                      title: "Sent Messages",
+                      descBlocks: [],
+                      rawText:
+                        "The Sent tab provides direct access to messages already sent by the teacher with complete delivery audit trail.",
+                    },
+                  ];
 
               return (
                 <section
@@ -749,9 +747,8 @@ export default function CircularMessageFramework({
             return (
               <section
                 key={stepsSection.id || sIdx}
-                className={`w-full py-margin-lg ${
-                  sIdx % 2 === 0 ? "bg-surface-container-low" : "bg-surface"
-                }`}
+                className={`w-full py-margin-lg ${sIdx % 2 === 0 ? "bg-surface-container-low" : "bg-surface"
+                  }`}
                 id={`walkthrough-${sIdx}`}
               >
                 <div className="max-w-7xl mx-auto px-margin flex flex-col gap-space-xl">
@@ -783,15 +780,18 @@ export default function CircularMessageFramework({
                         ""
                       );
                       const stepDescBlocks = details.slice(1);
+                      const stepMediaList = extractStrapiMediaList(card.Image || card.StepsImage);
+                      const hasMultipleMedia = stepMediaList.length > 1;
+
                       return (
                         <div
                           key={card.id || idx}
                           className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
                         >
                           <div
-                            className={`lg:col-span-7 flex flex-col gap-space-md ${
-                              isEven ? "order-1" : "order-1 lg:order-2"
-                            }`}
+                            className={`${hasMultipleMedia ? "lg:col-span-7" : "lg:col-span-7"
+                              } flex flex-col gap-space-md ${isEven ? "order-1" : "order-1 lg:order-2"
+                              }`}
                           >
                             <div className="flex items-center gap-space-sm">
                               <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">
@@ -811,18 +811,36 @@ export default function CircularMessageFramework({
                             )}
                           </div>
 
-                          {/* Step Media: Strapi Image Media or Clean Placeholder */}
+                          {/* Step Media: Strapi Image Media (Single or Multiple) or Clean Placeholder */}
                           <div
-                            className={`lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
-                              isEven ? "order-2" : "order-2 lg:order-1"
-                            }`}
+                            className={`${hasMultipleMedia ? "lg:col-span-5" : "lg:col-span-5"
+                              } bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${isEven ? "order-2" : "order-2 lg:order-1"
+                              }`}
                           >
-                            {card.Image?.url ? (
+                            {stepMediaList.length === 1 ? (
                               <img
-                                src={getStrapiMediaUrl(card.Image.url)}
-                                alt={stepTitle}
+                                src={getStrapiMediaUrl(stepMediaList[0].url)}
+                                alt={stepMediaList[0].alt || stepTitle}
                                 className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
                               />
+                            ) : stepMediaList.length > 1 ? (
+                              <div className="grid grid-cols-2 gap-2.5 w-full">
+                                {stepMediaList.map((imgItem, imgIdx) => (
+                                  <div
+                                    key={imgItem.id ?? imgIdx}
+                                    className="relative overflow-hidden rounded-lg bg-surface-container-lowest border border-surface-container p-1 flex items-center justify-center shadow-xs"
+                                  >
+                                    <img
+                                      src={getStrapiMediaUrl(imgItem.url)}
+                                      alt={imgItem.alt || `${stepTitle} - ${imgIdx + 1}`}
+                                      className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded"
+                                    />
+                                    <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-mono pointer-events-none">
+                                      {imgIdx + 1}/{stepMediaList.length}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
                             ) : (
                               <ImagePlaceholder
                                 title={`Step ${idx + 1} Screenshot`}
@@ -858,9 +876,10 @@ export default function CircularMessageFramework({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
                   {operationalCards.map((card: any, idx: number) => {
-                    const hasImage = Boolean(card.Image?.url);
-                    const strapiImg = card.Image?.url
-                      ? getStrapiMediaUrl(card.Image.url)
+                    const cardMediaList = extractStrapiMediaList(card.Image);
+                    const hasImage = cardMediaList.length > 0;
+                    const strapiImg = hasImage
+                      ? getStrapiMediaUrl(cardMediaList[0].url)
                       : null;
 
                     if (hasImage && strapiImg) {
@@ -883,11 +902,31 @@ export default function CircularMessageFramework({
                             )}
                           </div>
                           <div className="lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center">
-                            <img
-                              src={strapiImg}
-                              alt={card.Question?.trim()}
-                              className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                            />
+                            {cardMediaList.length === 1 ? (
+                              <img
+                                src={strapiImg}
+                                alt={card.Question?.trim()}
+                                className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
+                              />
+                            ) : (
+                              <div className="grid grid-cols-2 gap-2.5 w-full">
+                                {cardMediaList.map((imgItem: any, imgIdx: number) => (
+                                  <div
+                                    key={imgItem.id ?? imgIdx}
+                                    className="relative overflow-hidden rounded-lg bg-surface-container-lowest border border-surface-container p-1 flex items-center justify-center shadow-xs"
+                                  >
+                                    <img
+                                      src={getStrapiMediaUrl(imgItem.url)}
+                                      alt={imgItem.alt || `${card.Question?.trim()} - ${imgIdx + 1}`}
+                                      className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded"
+                                    />
+                                    <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-mono pointer-events-none">
+                                      {imgIdx + 1}/{cardMediaList.length}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
                       );
@@ -918,44 +957,50 @@ export default function CircularMessageFramework({
           )}
 
           {/* Benefits Section (from Strapi QuestionCard with "benefit" + Image Support) */}
-          {benefitCard && (
-            <section className="w-full py-margin-lg bg-surface-container-low border-t border-surface-container">
-              <div className="max-w-7xl mx-auto px-margin">
-                <div className="p-space-lg lg:p-margin-md rounded-2xl bg-surface-container-lowest border border-surface-container shadow-sm flex flex-col gap-space-md">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
-                    <div
-                      className={
-                        benefitCard.Image?.url
-                          ? "lg:col-span-7 flex flex-col gap-space-xs"
-                          : "lg:col-span-12 flex flex-col gap-space-xs"
-                      }
-                    >
-                      <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
-                        KEY VALUE & BENEFITS
-                      </span>
-                      <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
-                        {benefitCard.Question?.trim()}
-                      </h2>
-                      {benefitCard.Answer && (
-                        <div className="flex flex-col gap-space-xs font-body-lg text-body-lg text-on-surface-variant leading-relaxed mt-2">
-                          {renderRichText(benefitCard.Answer)}
+          {benefitCard && (() => {
+            const benefitMediaList = extractStrapiMediaList(benefitCard.Image);
+            const hasBenefitImg = benefitMediaList.length > 0;
+            const benefitImgUrl = hasBenefitImg ? getStrapiMediaUrl(benefitMediaList[0].url) : null;
+
+            return (
+              <section className="w-full py-margin-lg bg-surface-container-low border-t border-surface-container">
+                <div className="max-w-7xl mx-auto px-margin">
+                  <div className="p-space-lg lg:p-margin-md rounded-2xl bg-surface-container-lowest border border-surface-container shadow-sm flex flex-col gap-space-md">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
+                      <div
+                        className={
+                          hasBenefitImg
+                            ? "lg:col-span-7 flex flex-col gap-space-xs"
+                            : "lg:col-span-12 flex flex-col gap-space-xs"
+                        }
+                      >
+                        <span className="font-label-xs text-label-xs text-primary uppercase tracking-wider font-bold">
+                          KEY VALUE & BENEFITS
+                        </span>
+                        <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+                          {benefitCard.Question?.trim()}
+                        </h2>
+                        {benefitCard.Answer && (
+                          <div className="flex flex-col gap-space-xs font-body-lg text-body-lg text-on-surface-variant leading-relaxed mt-2">
+                            {renderRichText(benefitCard.Answer)}
+                          </div>
+                        )}
+                      </div>
+                      {hasBenefitImg && benefitImgUrl && (
+                        <div className="lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center">
+                          <img
+                            src={benefitImgUrl}
+                            alt={benefitCard.Question?.trim()}
+                            className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
+                          />
                         </div>
                       )}
                     </div>
-                    {benefitCard.Image?.url && (
-                      <div className="lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center">
-                        <img
-                          src={getStrapiMediaUrl(benefitCard.Image.url)}
-                          alt={benefitCard.Question?.trim()}
-                          className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                        />
-                      </div>
-                    )}
                   </div>
                 </div>
-              </div>
-            </section>
-          )}
+              </section>
+            );
+          })()}
 
           {/* Frequently Asked Questions Section (100% Strapi-Driven) */}
           {faqItems.length > 0 && (
@@ -979,11 +1024,10 @@ export default function CircularMessageFramework({
                     return (
                       <div
                         key={faq.id || index}
-                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${
-                          isOpen
+                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${isOpen
                             ? "bg-surface-container-lowest border-primary-container/40 shadow-md ring-1 ring-primary-container/20"
                             : "bg-surface-container-lowest border-surface-container hover:border-surface-container-high shadow-xs"
-                        }`}
+                          }`}
                       >
                         <button
                           onClick={() => setOpenFaq(isOpen ? null : index)}
@@ -993,11 +1037,10 @@ export default function CircularMessageFramework({
                             {faq.Question?.trim()}
                           </h3>
                           <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                              isOpen
+                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${isOpen
                                 ? "bg-primary-fixed text-primary rotate-180"
                                 : "bg-surface-container text-on-surface-variant"
-                            }`}
+                              }`}
                           >
                             <ChevronDown className="w-5 h-5" />
                           </div>

@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react"
+import { getStrapiMediaUrl } from "@/lib/strapi"
 
 export interface ChapterItem {
   id: string
@@ -59,8 +60,8 @@ export interface FaqItem {
 export const CHAPTERS: ChapterItem[] = [
   {
     id: "core-vision",
-    slug: "building-smarter-connected-schools",
-    aliases: ["core-vision"],
+    slug: "what-is-school-for-schools",
+    aliases: ["core-vision", "what-is-school-for-schools", "building-smarter-connected-schools"],
     chapterNum: "01",
     category: "ARCHITECTURE & VISION",
     badge: "Strategic Vision",
@@ -78,7 +79,7 @@ export const CHAPTERS: ChapterItem[] = [
   {
     id: "morning-challenge",
     slug: "morning-reality-school-management",
-    aliases: ["morning-challenge", "connected-technology"],
+    aliases: ["morning-challenge", "connected-technology", "morning-reality-school-management"],
     chapterNum: "02",
     category: "OPERATIONAL CHALLENGE",
     badge: "Daily Reality",
@@ -96,12 +97,12 @@ export const CHAPTERS: ChapterItem[] = [
   {
     id: "sofisto-ai",
     slug: "plain-english-retrieval-sofisto-ai",
-    aliases: ["sofisto-ai"],
+    aliases: ["sofisto-ai", "plain-english-retrieval-sofisto-ai"],
     chapterNum: "03",
     category: "SOFISTO ASSISTANT",
     badge: "Conversational AI",
     title: "Plain-English Retrieval with SOFISTO AI",
-    longTitle: "How is AI Used in SchoolsOS? Meet SOFISTO",
+    longTitle: "How Can SchoolsOS Simplify Everyday School Management?",
     subtitle:
       "Ask questions in conversational natural language to retrieve attendance, timetables, and student details.",
     description:
@@ -113,56 +114,70 @@ export const CHAPTERS: ChapterItem[] = [
   },
   {
     id: "teacher-support",
-    slug: "empowering-administrators-supporting-teachers",
-    aliases: ["teacher-support", "supporting-educators"],
+    slug: "how-is-ai-used-in-schoolsos",
+    aliases: [
+      "teacher-support",
+      "supporting-educators",
+      "empowering-administrators-supporting-teachers",
+      "how-is-ai-used-in-schoolsos",
+    ],
     chapterNum: "04",
-    category: "HUMAN-CENTRIC TECH",
+    category: "AI IN EDUCATION",
     badge: "Educator Support",
-    title: "Empowering Administrators & Supporting Teachers",
-    longTitle: "Empowering Administrators and Supporting Teachers",
+    title: "How is AI Used in SchoolsOS?",
+    longTitle: "How is AI Used in SchoolsOS?",
     subtitle:
-      "Automating routine paperwork so educators can focus their energy on human empathy, mentorship, and teaching.",
+      "SchoolsOS includes SOFISTO, a built-in AI chatbot designed to help teachers and administrators find school information more quickly.",
     description:
       "Technology supports teaching strengths by making routine administrative and digital tasks easier to manage.",
     image: "/images/blog/blog_img-004.png",
     imageAlt: "Educators and teachers using digital classroom technology",
-    readTime: "2 min read",
+    readTime: "5 min read",
     icon: HeartHandshake,
   },
   {
     id: "stakeholders",
-    slug: "connected-portals-school-community",
-    aliases: ["stakeholders", "connected-portals"],
+    slug: "how-connected-school-technology-benefits-parents-and-students",
+    aliases: [
+      "stakeholders",
+      "connected-portals",
+      "connected-portals-school-community",
+      "how-connected-school-technology-benefits-parents-and-students",
+    ],
     chapterNum: "05",
-    category: "STAKEHOLDER ECOSYSTEM",
+    category: "SCHOOL COMMUNITY",
     badge: "Community",
-    title: "Connected Portals for the Entire School Community",
-    longTitle: "Who is School For Schools For? Every Stakeholder",
+    title: "How Can Connected School Technology Benefit Parents and Students?",
+    longTitle: "How Can Connected School Technology Benefit Parents and Students?",
     subtitle:
-      "Dedicated, secure mobile and web experiences designed for school leaders, teachers, students, and parents.",
+      "Students and parents are important participants in the flow of school information.",
     description:
       "Connecting students, parents and teachers on a single platform with access to relevant school information and updates.",
     image: "/images/blog/blog_img-005.png",
     imageAlt: "Stakeholder portal interfaces for school community",
-    readTime: "2 min read",
+    readTime: "4 min read",
     icon: Users,
   },
   {
     id: "future-ready",
-    slug: "what-makes-a-school-future-ready",
-    aliases: ["future-ready"],
+    slug: "schoolsos-future-of-connected-school-management",
+    aliases: [
+      "future-ready",
+      "what-makes-a-school-future-ready",
+      "schoolsos-future-of-connected-school-management",
+    ],
     chapterNum: "06",
-    category: "FORWARD-LOOKING",
+    category: "SCHOOL MANAGEMENT",
     badge: "Future-Ready",
-    title: "What Truly Makes a School 'Future-Ready'?",
-    longTitle: "What Makes a School \"Future-Ready\"?",
+    title: "SchoolsOS vs Traditional School Administration",
+    longTitle: "SchoolsOS vs Traditional School Administration",
     subtitle:
-      "Evaluating educational technology by real utility and long-term learning outcomes rather than superficial novelty.",
+      "An integrated school management approach aims to solve a different problem.",
     description:
-      "Adopting useful technologies without losing sight of what education is ultimately about: students, teachers, learning and human development.",
+      "Rather than digitising tasks one at a time, it creates a more connected environment in which relevant school processes can work within the same ecosystem.",
     image: "/images/blog/blog_img-006.png",
     imageAlt: "Future-ready modern school campus with robotics and STEM learning",
-    readTime: "2 min read",
+    readTime: "6 min read",
     icon: GraduationCap,
   },
 ]
@@ -358,4 +373,98 @@ export function findChapterBySlug(slug: string): ChapterItem | undefined {
       c.aliases?.some((a) => a.toLowerCase() === normalized)
   )
 }
+
+export interface StrapiFaqItem {
+  id?: number
+  q: string
+  a: string
+}
+
+export function extractRichText(nodes: any): string {
+  if (!Array.isArray(nodes)) return ""
+  return nodes
+    .map((n: any) => {
+      if (typeof n === "string") return n
+      if (n.text) return n.text
+      if (n.children) return extractRichText(n.children)
+      return ""
+    })
+    .join("")
+}
+
+export function parseStrapiFaqs(res: any): StrapiFaqItem[] {
+  if (!res) return []
+  const entries = Array.isArray(res?.data) ? res.data : [res?.data].filter(Boolean)
+  const rawList = entries[0]?.Blog_FAQ || entries[0]?.attributes?.Blog_FAQ || []
+  return rawList
+    .map((item: any) => {
+      const qa = item.QuestionandAnswer
+      let question = ""
+      let answer = ""
+      if (Array.isArray(qa) && qa.length > 0) {
+        question = extractRichText(qa[0]?.children || [])
+        const answerParts = qa.slice(1).map((p: any) => extractRichText(p?.children || []))
+        answer = answerParts.join("\n\n")
+      }
+      return {
+        id: item.id,
+        q: (question || item.question || item.q || "").trim(),
+        a: (answer || item.answer || item.a || "").trim(),
+      }
+    })
+    .filter((f: StrapiFaqItem) => Boolean(f.q && f.a))
+}
+
+export interface BlogScreenIntro {
+  title: string
+  description: string
+  imageUrl?: string | null
+}
+
+export function parseBlogIntro(res: any): BlogScreenIntro {
+  if (!res) return { title: "", description: "", imageUrl: null }
+  const entries = Array.isArray(res?.data) ? res.data : [res?.data].filter(Boolean)
+  const entry = entries[0]?.attributes ? { ...entries[0].attributes, ...entries[0] } : entries[0]
+  if (!entry) return { title: "", description: "", imageUrl: null }
+
+  const title = (entry.Title || entry.title || "").trim()
+
+  const rawDesc = entry.Description || entry.description
+  let description = ""
+  if (typeof rawDesc === "string") {
+    description = rawDesc.trim()
+  } else if (Array.isArray(rawDesc)) {
+    const parts = rawDesc
+      .map((p: any) => {
+        if (typeof p === "string") return p
+        if (p.children) return extractRichText(p.children)
+        if (p.text) return p.text
+        return ""
+      })
+      .filter(Boolean)
+    description = parts.join(" ").replace(/\s+/g, " ").trim()
+  }
+
+  // Cover image extraction
+  const cover =
+    entry.Cover_Image ||
+    entry.cover_image ||
+    entry.coverImage ||
+    entry.Image ||
+    entry.image
+  let imageUrl: string | null = null
+  if (cover) {
+    const rawUrl =
+      cover?.url ||
+      cover?.data?.attributes?.url ||
+      (typeof cover === "string" ? cover : "")
+    if (rawUrl) {
+      imageUrl = getStrapiMediaUrl(rawUrl)
+    }
+  }
+
+  return { title, description, imageUrl }
+}
+
+
 

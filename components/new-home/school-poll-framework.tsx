@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi";
+import { fetchStrapi, getStrapiMediaUrl, extractStrapiMediaList } from "@/lib/strapi";
 import {
   Home,
   ChevronRight,
@@ -10,6 +10,7 @@ import {
   ArrowRight,
   X,
   Sparkles,
+  ZoomIn,
 } from "lucide-react";
 
 interface SchoolPollFrameworkProps {
@@ -103,18 +104,16 @@ function renderRichText(blocks: any, pClassName?: string, boldClassName?: string
       return (
         <ListTag
           key={bIdx}
-          className={`pl-5 mb-3 space-y-1.5 ${
-            block.format === "ordered" ? "list-decimal" : "list-disc"
-          }`}
+          className={`pl-5 mb-3 space-y-1.5 ${block.format === "ordered" ? "list-decimal" : "list-disc"
+            }`}
         >
           {block.children?.map((item: any, iIdx: number) => (
             <li key={iIdx} className="leading-relaxed">
               {item.children?.map((child: any, cIdx: number) => (
                 <span
                   key={cIdx}
-                  className={`${
-                    child.bold ? `font-bold ${boldClassName || "text-on-surface"}` : ""
-                  } ${child.italic ? "italic" : ""}`}
+                  className={`${child.bold ? `font-bold ${boldClassName || "text-on-surface"}` : ""
+                    } ${child.italic ? "italic" : ""}`}
                 >
                   {child.text}
                 </span>
@@ -313,105 +312,113 @@ export default function SchoolPollFramework({
     Array.isArray(data?.StepsToResult) && data.StepsToResult.length > 0
       ? data.StepsToResult
       : [
-          {
-            Heading: "How to Use Polls in SchoolsOS",
-            Discription: "Follow the streamlined workflow to review available polls, select your preferred response, submit your vote, and track submission status.",
-            StepsCard: [
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 1: Open the Poll Section", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Go to Communications and select Poll. The Poll screen displays the polls currently available to the user." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 2: Review the Available Polls", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "The Poll list provides information that helps users understand the current status of each poll, including Poll Name, Created At, Is Submitted, and Show Results." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 3: Open the Required Poll", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Select the required poll and use the View action to open its dedicated screen where the question and available choices can be reviewed." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 4: Select an Option", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "Review the available options and choose the response you want to submit. The selected option is visually highlighted before submission." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 5: Submit Your Response", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "After selecting an option, click Submit Vote to submit the response securely through the platform." }] },
-                ],
-              },
-              {
-                StepsDetail: [
-                  { type: "paragraph", children: [{ type: "text", text: "Step 6: Check the Updated Poll Status", bold: true }] },
-                  { type: "paragraph", children: [{ type: "text", text: "After submission, return to the Poll section and view the updated poll status confirming your response has been recorded." }] },
-                ],
-              },
-            ],
-          },
-        ];
+        {
+          Heading: "How to Use Polls in SchoolsOS",
+          Discription: "Follow the streamlined workflow to review available polls, select your preferred response, submit your vote, and track submission status.",
+          StepsCard: [
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 1: Open the Poll Section", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Go to Communications and select Poll. The Poll screen displays the polls currently available to the user." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 2: Review the Available Polls", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "The Poll list provides information that helps users understand the current status of each poll, including Poll Name, Created At, Is Submitted, and Show Results." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 3: Open the Required Poll", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Select the required poll and use the View action to open its dedicated screen where the question and available choices can be reviewed." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 4: Select an Option", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "Review the available options and choose the response you want to submit. The selected option is visually highlighted before submission." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 5: Submit Your Response", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "After selecting an option, click Submit Vote to submit the response securely through the platform." }] },
+              ],
+            },
+            {
+              StepsDetail: [
+                { type: "paragraph", children: [{ type: "text", text: "Step 6: Check the Updated Poll Status", bold: true }] },
+                { type: "paragraph", children: [{ type: "text", text: "After submission, return to the Poll section and view the updated poll status confirming your response has been recorded." }] },
+              ],
+            },
+          ],
+        },
+      ];
 
   // Section 5: QuestionCard / Architectural Insights (Pure Strapi content)
   const strapiQuestions =
     Array.isArray(data?.QuestionCard) && data.QuestionCard.length > 0
       ? data.QuestionCard
       : [
-          {
-            Question: "View All Available School Polls in One Place",
-            Answer: "The Poll tab gives users a centralized view of the polls available to them. Instead of accessing separate survey tools, users can check active inquiries directly inside SchoolsOS.",
-          },
-          {
-            Question: "Check Whether a Poll Has Been Submitted",
-            Answer: "The Poll list helps users distinguish between polls that have and have not yet been submitted, preventing duplicate submissions and ensuring clarity.",
-          },
-          {
-            Question: "Choose and Submit a Poll Option",
-            Answer: "Once a poll is opened, users can review its available response options and submit their choice cleanly with instant confirmation.",
-          },
-          {
-            Question: "Polls as Part of School Communication",
-            Answer: "Polls sit within the SchoolsOS Communications section alongside Circulars and Messages, creating an organized hub for bidirectional school feedback.",
-          },
-          {
-            Question: "Access and Submit Polls on Mobile",
-            Answer: "SchoolsOS also supports polls through its mobile workflow, allowing parents, teachers, and students to respond to campus polls on the go.",
-          },
-          {
-            Question: "Benefits of SchoolsOS Polls",
-            Answer: "SchoolsOS Polls provide a simple digital workflow for viewing and responding to school polls, boosting digital participation and gathering timely community input.",
-          },
-        ];
+        {
+          Question: "View All Available School Polls in One Place",
+          Answer: "The Poll tab gives users a centralized view of the polls available to them. Instead of accessing separate survey tools, users can check active inquiries directly inside SchoolsOS.",
+        },
+        {
+          Question: "Check Whether a Poll Has Been Submitted",
+          Answer: "The Poll list helps users distinguish between polls that have and have not yet been submitted, preventing duplicate submissions and ensuring clarity.",
+        },
+        {
+          Question: "Choose and Submit a Poll Option",
+          Answer: "Once a poll is opened, users can review its available response options and submit their choice cleanly with instant confirmation.",
+        },
+        {
+          Question: "Polls as Part of School Communication",
+          Answer: "Polls sit within the SchoolsOS Communications section alongside Circulars and Messages, creating an organized hub for bidirectional school feedback.",
+        },
+        {
+          Question: "Access and Submit Polls on Mobile",
+          Answer: "SchoolsOS also supports polls through its mobile workflow, allowing parents, teachers, and students to respond to campus polls on the go.",
+        },
+        {
+          Question: "Benefits of SchoolsOS Polls",
+          Answer: "SchoolsOS Polls provide a simple digital workflow for viewing and responding to school polls, boosting digital participation and gathering timely community input.",
+        },
+      ];
 
-  const deepDiveItems = strapiQuestions.map((qc: any, qIdx: number) => ({
-    id: `qcard-${qIdx}`,
-    step: (qIdx + 1).toString().padStart(2, "0"),
-    title: qc.Question || `Focus Area ${(qIdx + 1).toString().padStart(2, "0")}`,
-    description: qc.Answer,
-    image: qc.Image?.url ? getStrapiMediaUrl(qc.Image.url) : null,
-  }));
+  const deepDiveItems = strapiQuestions.map((qc: any, qIdx: number) => {
+    let mediaList = extractStrapiMediaList(qc.Image);
+    if (mediaList.length === 0 && qc.Image?.url) {
+      mediaList = [{ id: 0, url: qc.Image.url, alt: qc.Question || "" }];
+    }
+    const imgUrl = mediaList.length > 0 ? getStrapiMediaUrl(mediaList[0].url) : null;
+    return {
+      id: `qcard-${qIdx}`,
+      step: (qIdx + 1).toString().padStart(2, "0"),
+      title: qc.Question || `Focus Area ${(qIdx + 1).toString().padStart(2, "0")}`,
+      description: qc.Answer,
+      mediaList,
+      image: imgUrl,
+    };
+  });
 
   // Section 6: Frequently Asked Questions
   const strapiFaqs =
     Array.isArray(data?.FrequentlyAskedQuestion) && data.FrequentlyAskedQuestion.length > 0
       ? data.FrequentlyAskedQuestion
       : [
-          { Question: "What is the SchoolsOS Poll feature?", Answer: "The SchoolsOS Poll feature provides a centralized digital workflow to publish, participate in, and track school-wide polls and surveys." },
-          { Question: "Where can users find polls in SchoolsOS?", Answer: "Users can find polls under the Communications section by selecting the Poll tab." },
-          { Question: "Can users view all available polls?", Answer: "Yes. The Poll section displays all active and completed polls relevant to the user's role." },
-          { Question: "How do users respond to a poll?", Answer: "Users open the desired poll, select their preferred option from the list, and click Submit Vote." },
-          { Question: "Can users see whether they have already submitted a poll?", Answer: "Yes. The poll list clearly indicates submission status with an Is Submitted status tag." },
-          { Question: "Does SchoolsOS show when a poll was submitted?", Answer: "Yes. SchoolsOS records and displays the exact Submitted At timestamp for reference." },
-          { Question: "Can users search for a poll?", Answer: "Yes. The search functionality allows users to locate specific polls by keyword quickly." },
-          { Question: "Can users view their poll status after submission?", Answer: "Yes. Users can review their submitted answers and current poll progress at any time." },
-          { Question: "Are polls available on the SchoolsOS mobile interface?", Answer: "Yes. Polls are fully accessible across both web and mobile workflows." },
-          { Question: "Is Poll part of the SchoolsOS Communications module?", Answer: "Yes. Polls work seamlessly alongside Circulars and Messaging within Communications." },
-        ];
+        { Question: "What is the SchoolsOS Poll feature?", Answer: "The SchoolsOS Poll feature provides a centralized digital workflow to publish, participate in, and track school-wide polls and surveys." },
+        { Question: "Where can users find polls in SchoolsOS?", Answer: "Users can find polls under the Communications section by selecting the Poll tab." },
+        { Question: "Can users view all available polls?", Answer: "Yes. The Poll section displays all active and completed polls relevant to the user's role." },
+        { Question: "How do users respond to a poll?", Answer: "Users open the desired poll, select their preferred option from the list, and click Submit Vote." },
+        { Question: "Can users see whether they have already submitted a poll?", Answer: "Yes. The poll list clearly indicates submission status with an Is Submitted status tag." },
+        { Question: "Does SchoolsOS show when a poll was submitted?", Answer: "Yes. SchoolsOS records and displays the exact Submitted At timestamp for reference." },
+        { Question: "Can users search for a poll?", Answer: "Yes. The search functionality allows users to locate specific polls by keyword quickly." },
+        { Question: "Can users view their poll status after submission?", Answer: "Yes. Users can review their submitted answers and current poll progress at any time." },
+        { Question: "Are polls available on the SchoolsOS mobile interface?", Answer: "Yes. Polls are fully accessible across both web and mobile workflows." },
+        { Question: "Is Poll part of the SchoolsOS Communications module?", Answer: "Yes. Polls work seamlessly alongside Circulars and Messaging within Communications." },
+      ];
   const faqTitle = data?.FAQTITLE?.trim() || "Frequently Asked Questions";
 
   const faqItems = strapiFaqs.map((faq: any) => ({
@@ -480,18 +487,18 @@ export default function SchoolPollFramework({
               },
               ...(faqItems.length > 0
                 ? [
-                    {
-                      "@type": "FAQPage",
-                      "mainEntity": faqItems.map((item: any) => ({
-                        "@type": "Question",
-                        "name": item.question,
-                        "acceptedAnswer": {
-                          "@type": "Answer",
-                          "text": extractPlainText(item.answer),
-                        },
-                      })),
-                    },
-                  ]
+                  {
+                    "@type": "FAQPage",
+                    "mainEntity": faqItems.map((item: any) => ({
+                      "@type": "Question",
+                      "name": item.question,
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": extractPlainText(item.answer),
+                      },
+                    })),
+                  },
+                ]
                 : []),
             ],
           }),
@@ -723,7 +730,8 @@ export default function SchoolPollFramework({
                         ""
                       );
                       const stepDescBlocks = details.slice(1);
-                      const stepImage = card.Image || card.StepsImage;
+                      const stepMediaList = extractStrapiMediaList(card.Image || card.StepsImage);
+                      const hasMultipleMedia = stepMediaList.length > 1;
 
                       return (
                         <div
@@ -731,9 +739,9 @@ export default function SchoolPollFramework({
                           className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
                         >
                           <div
-                            className={`lg:col-span-8 flex flex-col gap-space-md ${
-                              isEven ? "order-1" : "order-1 lg:order-2"
-                            }`}
+                            className={`${hasMultipleMedia ? "lg:col-span-7" : "lg:col-span-8"
+                              } flex flex-col gap-space-md ${isEven ? "order-1" : "order-1 lg:order-2"
+                              }`}
                           >
                             <div className="flex items-center gap-space-sm">
                               <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">
@@ -753,24 +761,67 @@ export default function SchoolPollFramework({
                             )}
                           </div>
 
-                          {/* Step Media Container: Image if present in Strapi, else Clean Placeholder */}
+                          {/* Step Media Container: Single or Multiple Images if present in Strapi, else Clean Placeholder */}
                           <div
-                            className={`lg:col-span-4 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
-                              isEven ? "order-2" : "order-2 lg:order-1"
-                            }`}
+                            className={`${hasMultipleMedia ? "lg:col-span-5" : "lg:col-span-4"
+                              } bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${isEven ? "order-2" : "order-2 lg:order-1"
+                              }`}
                           >
-                            {stepImage?.url ? (
-                              <img
-                                src={getStrapiMediaUrl(stepImage.url)}
-                                alt={stepTitle}
-                                className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container cursor-pointer"
+                            {stepMediaList.length === 1 ? (
+                              <div
                                 onClick={() =>
                                   setZoomImage({
-                                    src: getStrapiMediaUrl(stepImage.url),
+                                    src: getStrapiMediaUrl(stepMediaList[0].url),
                                     title: stepTitle,
                                   })
                                 }
-                              />
+                                className="relative group/stepImg cursor-pointer overflow-hidden rounded-lg w-full flex items-center justify-center"
+                                title="Click to view full image"
+                              >
+                                <img
+                                  src={getStrapiMediaUrl(stepMediaList[0].url)}
+                                  alt={stepMediaList[0].alt || stepTitle}
+                                  className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container transition-transform duration-200 group-hover/stepImg:scale-[1.02]"
+                                />
+                                <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/stepImg:opacity-100 transition-opacity flex items-center justify-center rounded-lg pointer-events-none">
+                                  <span className="px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1.5 shadow">
+                                    <ZoomIn className="w-3.5 h-3.5 text-primary" /> Full View
+                                  </span>
+                                </div>
+                              </div>
+                            ) : stepMediaList.length > 1 ? (
+                              <div
+                                className={`grid ${stepMediaList.length === 2 ? "grid-cols-2" : "grid-cols-2"
+                                  } gap-2.5 w-full`}
+                              >
+                                {stepMediaList.map((imgItem, imgIdx) => (
+                                  <div
+                                    key={imgItem.id ?? imgIdx}
+                                    onClick={() =>
+                                      setZoomImage({
+                                        src: getStrapiMediaUrl(imgItem.url),
+                                        title: `${stepTitle} (Image ${imgIdx + 1} of ${stepMediaList.length})`,
+                                      })
+                                    }
+                                    className="relative group/stepImg cursor-pointer overflow-hidden rounded-lg bg-surface-container-lowest border border-surface-container p-1 flex items-center justify-center shadow-xs hover:border-primary/50 transition-colors"
+                                    title="Click to view full image"
+                                  >
+                                    <img
+                                      src={getStrapiMediaUrl(imgItem.url)}
+                                      alt={imgItem.alt || `${stepTitle} - ${imgIdx + 1}`}
+                                      className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded transition-transform duration-200 group-hover/stepImg:scale-[1.02]"
+                                    />
+                                    <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/stepImg:opacity-100 transition-opacity flex items-center justify-center rounded pointer-events-none">
+                                      <span className="px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1 shadow">
+                                        <ZoomIn className="w-3 h-3 text-primary" /> Zoom
+                                      </span>
+                                    </div>
+                                    <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-white text-[10px] font-mono pointer-events-none">
+                                      {imgIdx + 1}/{stepMediaList.length}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
                             ) : (
                               <ImagePlaceholder
                                 title={`Step ${idx + 1} Screenshot`}
@@ -814,18 +865,16 @@ export default function SchoolPollFramework({
                       <button
                         key={deepDive.id}
                         onClick={() => setActiveDeepDiveIndex(idx)}
-                        className={`px-4 py-2.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-2 cursor-pointer ${
-                          isActive
+                        className={`px-4 py-2.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-2 cursor-pointer ${isActive
                             ? "bg-[#f48120] text-white shadow-md ring-2 ring-[#f48120]/30"
                             : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container hover:bg-surface-container-low"
-                        }`}
+                          }`}
                       >
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                            isActive
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full ${isActive
                               ? "bg-white/25 text-white"
                               : "bg-surface-container text-on-surface-variant"
-                          }`}
+                            }`}
                         >
                           {deepDive.step}
                         </span>
@@ -849,29 +898,26 @@ export default function SchoolPollFramework({
                           <button
                             key={deepDive.id}
                             onClick={() => setActiveDeepDiveIndex(idx)}
-                            className={`w-full text-left p-3.5 rounded-2xl transition-all duration-300 flex items-start gap-4 cursor-pointer group ${
-                              isActive
+                            className={`w-full text-left p-3.5 rounded-2xl transition-all duration-300 flex items-start gap-4 cursor-pointer group ${isActive
                                 ? "bg-surface-container-lowest shadow-sm ring-1 ring-[#f48120]/25 pl-4"
                                 : "hover:bg-surface-container-lowest/70 pl-3 opacity-80 hover:opacity-100"
-                            }`}
+                              }`}
                           >
                             <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-300 ${
-                                isActive
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-300 ${isActive
                                   ? "bg-[#f48120] text-white shadow-sm ring-4 ring-[#f48120]/15 scale-105"
                                   : "bg-surface-container text-on-surface-variant group-hover:bg-primary-fixed/40 group-hover:text-primary"
-                              }`}
+                                }`}
                             >
                               {deepDive.step}
                             </div>
 
                             <div className="flex flex-col gap-0.5 min-w-0">
                               <h4
-                                className={`text-sm font-bold truncate leading-snug transition-colors ${
-                                  isActive
+                                className={`text-sm font-bold truncate leading-snug transition-colors ${isActive
                                     ? "text-on-surface"
                                     : "text-on-surface-variant group-hover:text-on-surface"
-                                }`}
+                                  }`}
                               >
                                 {deepDive.title}
                               </h4>
@@ -915,22 +961,98 @@ export default function SchoolPollFramework({
                         )}
                       </div>
 
-                      {/* If Strapi has an image for this QuestionCard, render it */}
-                      {deepDiveItems[activeDeepDiveIndex]?.image && (
-                        <div className="mt-4 rounded-xl overflow-hidden border border-surface-container">
-                          <img
-                            src={deepDiveItems[activeDeepDiveIndex].image}
-                            alt={deepDiveItems[activeDeepDiveIndex].title}
-                            className="w-full h-auto object-contain cursor-pointer"
-                            onClick={() =>
-                              setZoomImage({
-                                src: deepDiveItems[activeDeepDiveIndex].image,
-                                title: deepDiveItems[activeDeepDiveIndex].title,
-                              })
-                            }
-                          />
-                        </div>
-                      )}
+                      {/* If Strapi has image(s) for this QuestionCard, render single or multiple with consistent sizing & click-to-zoom */}
+                      {(() => {
+                        const currentMediaList = deepDiveItems[activeDeepDiveIndex]?.mediaList || [];
+                        if (currentMediaList.length === 0 && deepDiveItems[activeDeepDiveIndex]?.image) {
+                          currentMediaList.push({
+                            id: 0,
+                            url: deepDiveItems[activeDeepDiveIndex].image,
+                            alt: deepDiveItems[activeDeepDiveIndex].title,
+                          });
+                        }
+                        if (currentMediaList.length === 0) return null;
+
+                        if (currentMediaList.length === 1) {
+                          const singleImg = currentMediaList[0];
+                          const singleUrl = getStrapiMediaUrl(singleImg.url);
+                          return (
+                            <div className="mt-4 flex flex-col items-center justify-center">
+                              <div
+                                onClick={() =>
+                                  setZoomImage({
+                                    src: singleUrl,
+                                    title: deepDiveItems[activeDeepDiveIndex]?.title,
+                                  })
+                                }
+                                className="group relative cursor-pointer rounded-2xl border border-surface-container hover:border-primary/50 bg-surface-container-low/50 p-2 sm:p-2.5 transition-all duration-300 max-w-sm sm:max-w-md w-fit mx-auto flex items-center justify-center shadow-xs hover:shadow-md"
+                                title="Click to view full image"
+                              >
+                                <div className="relative overflow-hidden rounded-xl flex items-center justify-center bg-surface-container-lowest">
+                                  <img
+                                    src={singleUrl}
+                                    alt={singleImg.alt || deepDiveItems[activeDeepDiveIndex]?.title}
+                                    className="w-auto h-auto max-h-72 sm:max-h-80 max-w-full object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.02]"
+                                  />
+                                  <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-[1px] rounded-xl pointer-events-none">
+                                    <span className="px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1.5 shadow-md">
+                                      <ZoomIn className="w-3.5 h-3.5 text-primary" /> Full View
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        // Multiple Media (2 or more images)
+                        return (
+                          <div className="mt-4 flex flex-col gap-2">
+                            <div
+                              className={`grid ${
+                                currentMediaList.length === 2
+                                  ? "grid-cols-2"
+                                  : currentMediaList.length === 3
+                                  ? "grid-cols-2 sm:grid-cols-3"
+                                  : "grid-cols-2 sm:grid-cols-3"
+                              } gap-2.5 sm:gap-3 w-full`}
+                            >
+                              {currentMediaList.map((imgItem: any, imgIdx: number) => {
+                                const imgUrl = getStrapiMediaUrl(imgItem.url);
+                                return (
+                                  <div
+                                    key={imgItem.id ?? imgIdx}
+                                    onClick={() =>
+                                      setZoomImage({
+                                        src: imgUrl,
+                                        title: `${deepDiveItems[activeDeepDiveIndex]?.title} (Image ${imgIdx + 1} of ${currentMediaList.length})`,
+                                      })
+                                    }
+                                    className="group relative cursor-pointer overflow-hidden rounded-xl bg-surface-container-lowest border border-surface-container hover:border-primary/50 p-1.5 flex items-center justify-center shadow-xs hover:shadow-md transition-all duration-300"
+                                    title="Click to view full image"
+                                  >
+                                    <div className="relative w-full overflow-hidden rounded-lg bg-surface-container-low/40 flex items-center justify-center min-h-[140px] sm:min-h-[180px]">
+                                      <img
+                                        src={imgUrl}
+                                        alt={imgItem.alt || `${deepDiveItems[activeDeepDiveIndex]?.title} - ${imgIdx + 1}`}
+                                        className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded transition-transform duration-300 group-hover:scale-[1.02]"
+                                      />
+                                      <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white backdrop-blur-[1px] rounded pointer-events-none">
+                                        <span className="px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1 shadow">
+                                          <ZoomIn className="w-3 h-3 text-primary" /> Zoom
+                                        </span>
+                                      </div>
+                                      <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-white text-[10px] font-mono pointer-events-none">
+                                        {imgIdx + 1}/{currentMediaList.length}
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     {/* Bottom Footer Ribbon with Step Switcher */}
@@ -990,11 +1112,10 @@ export default function SchoolPollFramework({
                     return (
                       <div
                         key={index}
-                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${
-                          isOpen
+                        className={`rounded-2xl transition-all duration-300 overflow-hidden border ${isOpen
                             ? "bg-surface-container-lowest border-primary-container/40 shadow-md ring-1 ring-primary-container/20"
                             : "bg-surface-container-lowest border-surface-container hover:border-surface-container-high shadow-xs"
-                        }`}
+                          }`}
                       >
                         <button
                           onClick={() => setOpenFaq(isOpen ? null : index)}
@@ -1004,11 +1125,10 @@ export default function SchoolPollFramework({
                             {faq.question}
                           </h3>
                           <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                              isOpen
+                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${isOpen
                                 ? "bg-primary-fixed text-primary rotate-180"
                                 : "bg-surface-container text-on-surface-variant"
-                            }`}
+                              }`}
                           >
                             <ChevronDown className="w-5 h-5" />
                           </div>
@@ -1075,7 +1195,7 @@ export default function SchoolPollFramework({
 
       {/* Lightbox / Fullscreen Image Zoom Modal */}
       {zoomImage && (
-        <div 
+        <div
           onClick={() => setZoomImage(null)}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200 cursor-zoom-out"
         >
@@ -1084,7 +1204,7 @@ export default function SchoolPollFramework({
               <span className="font-title-sm font-semibold truncate max-w-md">
                 {zoomImage.title}
               </span>
-              <button 
+              <button
                 onClick={() => setZoomImage(null)}
                 className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
                 aria-label="Close image zoom"
@@ -1092,8 +1212,8 @@ export default function SchoolPollFramework({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <img 
-              src={zoomImage.src} 
+            <img
+              src={zoomImage.src}
               alt={zoomImage.title}
               className="max-h-[82vh] w-auto max-w-full object-contain rounded-xl border border-white/10 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
