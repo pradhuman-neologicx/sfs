@@ -2,7 +2,7 @@ import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
 import { ensureHttpsImageUrl } from "@/lib/utils"
 
 const HOMEPAGE_REVALIDATE_SECONDS = 3600
-const HOMEPAGE_DATA_TIMEOUT_MS = 1000
+const HOMEPAGE_DATA_TIMEOUT_MS = 8000
 
 export interface WhyGoForUsTab {
   id: number

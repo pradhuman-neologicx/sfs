@@ -55,7 +55,6 @@ export async function fetchStrapi<T = any>(
             }
 
             const response = await fetch(url, {
-                cache: 'no-store',
                 ...options,
                 headers: {
                     ...headers,
@@ -92,7 +91,21 @@ export async function fetchStrapi<T = any>(
                 strapiMemoryCache.set(endpoint, json)
             }
             return json as T
-        } catch (error) {
+        } catch (error: any) {
+            // Next.js internal control-flow errors (like DYNAMIC_SERVER_USAGE) must be re-thrown
+            if (
+                error?.digest === 'DYNAMIC_SERVER_USAGE' ||
+                error?.message?.includes('Dynamic server usage')
+            ) {
+                throw error
+            }
+
+            // If request was aborted by AbortSignal, don't retry with same aborted signal
+            if (error?.name === 'AbortError' || options.signal?.aborted) {
+                lastError = error
+                break
+            }
+
             lastError = error
             if (attempt < maxRetries) {
                 console.warn(

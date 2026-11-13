@@ -83,10 +83,6 @@ const nextConfig = {
     ],
   },
 
-  // Turbopack configuration (Turbopack is default in Next.js 16)
-  turbopack: {},
-
-
   // Security and caching headers for public assets
   async headers() {
     return [
