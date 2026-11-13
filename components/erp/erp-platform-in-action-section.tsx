@@ -359,7 +359,7 @@ export default function ErpPlatformInActionSection() {
               id: `device-${index + 1}`,
               desktop: "/images/desktop.png",
               mobile: "/images/mobile-res.png",
-              fullImage: item.Image?.url ? `https://strapi.schoolforschools.ai${item.Image.url}` : undefined
+              fullImage: item.Image?.url ? getStrapiMediaUrl(item.Image.url) : undefined
             }));
 
             setSidebarItems(newSidebarItems);

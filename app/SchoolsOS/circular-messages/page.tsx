@@ -4,44 +4,98 @@ import { getStrapiUrl, getStrapiHeaders } from "@/lib/strapi";
 
 async function getCircularMessagesData() {
   try {
+    // Fetch framework sections matching Circular to retrieve both ID 71 (newest entry with uploaded images) and ID 9
     const endpoint =
-      "api/schools-o-sin-actionframeworksections?populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
+      "api/schools-o-sin-actionframeworksections?filters[Heading][$containsi]=Circular&populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
     const fullUrl = getStrapiUrl(endpoint);
     const res = await fetch(fullUrl, {
       headers: getStrapiHeaders(),
       next: { revalidate: 60 },
     });
 
-    if (!res.ok) {
-      console.warn(`Strapi fetch returned status ${res.status} for ${endpoint}`);
-      return null;
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.data && json.data.length > 0) {
+        const items = json.data;
+
+        // Prioritize the entry that has images uploaded (ID 71) or the newest updated entry
+        const itemWithImages =
+          items.find(
+            (item: any) =>
+              item.CardOverview?.some(
+                (c: any) =>
+                  c.OverviewImage?.url ||
+                  (Array.isArray(c.OverviewImage) && c.OverviewImage.length > 0)
+              ) ||
+              item.StepsToResult?.some((s: any) =>
+                s.StepsCard?.some((sc: any) =>
+                  Array.isArray(sc.Image)
+                    ? sc.Image.length > 0
+                    : Boolean(sc.Image?.url || sc.StepsImage)
+                )
+              )
+          ) ||
+          items.find((item: any) => item.id === 71) ||
+          items.sort(
+            (a: any, b: any) =>
+              new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+          )[0];
+
+        const otherItem = items.find((i: any) => i.id !== itemWithImages.id);
+
+        // Merge: ensure we have both the uploaded images from ID 71 AND the QuestionCards/FAQs from ID 9
+        const merged = {
+          ...otherItem,
+          ...itemWithImages,
+          CardOverview:
+            itemWithImages.CardOverview?.length > 0
+              ? itemWithImages.CardOverview
+              : otherItem?.CardOverview,
+          StepsToResult:
+            itemWithImages.StepsToResult?.length > 0
+              ? itemWithImages.StepsToResult
+              : otherItem?.StepsToResult,
+          KeyFeatureCard:
+            itemWithImages.KeyFeatureCard?.length > 0
+              ? itemWithImages.KeyFeatureCard
+              : otherItem?.KeyFeatureCard,
+          KeyFeaturesTabel:
+            itemWithImages.KeyFeaturesTabel?.length > 0
+              ? itemWithImages.KeyFeaturesTabel
+              : otherItem?.KeyFeaturesTabel,
+          QuestionCard:
+            Array.isArray(itemWithImages.QuestionCard) &&
+            itemWithImages.QuestionCard.length > 0
+              ? itemWithImages.QuestionCard
+              : otherItem?.QuestionCard || [],
+          FrequentlyAskedQuestion:
+            Array.isArray(itemWithImages.FrequentlyAskedQuestion) &&
+            itemWithImages.FrequentlyAskedQuestion.length > 0
+              ? itemWithImages.FrequentlyAskedQuestion
+              : otherItem?.FrequentlyAskedQuestion || [],
+          CTASection: itemWithImages.CTASection || otherItem?.CTASection,
+        };
+
+        return merged;
+      }
     }
 
-    const json = await res.json();
-    if (json?.data && json.data.length > 0) {
-      const circularItems = json.data.filter((item: any) =>
-        item.Heading?.toLowerCase().includes("circular") ||
-        item.Heading?.toLowerCase().includes("message") ||
-        item.Heading?.toLowerCase().includes("messaging")
-      );
-      // Prefer the entry with KeyFeaturesTabel, or populated components (StepsToResult / QuestionCard / KeyFeatureCard)
-      const withTable = circularItems.find(
-        (item: any) =>
-          Array.isArray(item.KeyFeaturesTabel) && item.KeyFeaturesTabel.length > 0
-      );
-      if (withTable) return withTable;
+    // Direct fallback for ID 71 if title query fails
+    const id71Endpoint =
+      "api/schools-o-sin-actionframeworksections?filters[id][$eq]=71&populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
+    const id71Url = getStrapiUrl(id71Endpoint);
+    const id71Res = await fetch(id71Url, {
+      headers: getStrapiHeaders(),
+      next: { revalidate: 60 },
+    });
 
-      return (
-        circularItems.find(
-          (item: any) =>
-            (item.QuestionCard && item.QuestionCard.length > 0) ||
-            (item.StepsToResult && item.StepsToResult.length > 0) ||
-            (item.KeyFeatureCard && item.KeyFeatureCard.length > 0)
-        ) ||
-        circularItems[0] ||
-        null
-      );
+    if (id71Res.ok) {
+      const id71Json = await id71Res.json();
+      if (id71Json?.data && id71Json.data.length > 0) {
+        return id71Json.data[0];
+      }
     }
+
     return null;
   } catch (error) {
     console.error("Failed to fetch circular messages framework from Strapi:", error);
