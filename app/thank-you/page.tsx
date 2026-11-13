@@ -1,22 +1,203 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Clock, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import Footer from "@/components/new-home/footer";
+import { getStrapiHeaders, getStrapiUrl } from "@/lib/strapi";
 
-export const metadata: Metadata = {
-  title: "Thank You for Your Interest in SchoolsOS | School For Schools",
-  description:
+interface StrapiTextChild {
+  type?: string;
+  text?: string;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+}
+
+interface StrapiBlock {
+  type?: string;
+  children?: StrapiTextChild[];
+}
+
+interface StrapiContentSection {
+  id?: number;
+  Content?: StrapiBlock[];
+}
+
+interface ThankYouStrapiData {
+  LeftContent?: StrapiContentSection[] | StrapiContentSection;
+  RightContent?: StrapiContentSection[] | StrapiContentSection;
+}
+
+const DEFAULT_CONTENT = {
+  leftHeading: "Thank You for Your Interest in SchoolsOS!",
+  leftDescription:
     "Your enquiry has been received. Our team will connect with you shortly to understand your school’s needs and demonstrate how SchoolsOS simplifies everyday school management.",
-  openGraph: {
-    title: "Thank You for Your Interest in SchoolsOS | School For Schools",
-    description:
-      "Your enquiry has been received. Our team will connect with you shortly to understand your school’s needs and demonstrate how SchoolsOS simplifies everyday school management.",
-    url: "https://schoolforschools.ai/thank-you",
-    type: "website",
-  },
+  rightEyebrow: "SMARTER SCHOOL MANAGEMENT STARTS HERE",
+  rightHeading: "Discover SchoolsOS & SOFISTO",
+  rightDescription:
+    "Discover how SchoolsOS streamlines academics, administration and daily school operations through one integrated platform.",
+  sofistoHeading: "What Is SOFISTO?",
+  sofistoDescription:
+    "Meet SOFISTO, your AI-powered school assistant, designed to simplify everyday tasks and make day-to-day school management easier.",
 };
 
-export default function ThankYouPage() {
+function getBlockText(block?: StrapiBlock): string {
+  if (!block?.children) return "";
+  return block.children.map((child) => child.text || "").join("").trim();
+}
+
+function extractNonEmptyBlocks(
+  sections?: StrapiContentSection[] | StrapiContentSection
+): StrapiBlock[] {
+  if (!sections) return [];
+  const sectionList = Array.isArray(sections) ? sections : [sections];
+  const blocks: StrapiBlock[] = [];
+
+  for (const section of sectionList) {
+    if (!Array.isArray(section?.Content)) continue;
+    for (const block of section.Content) {
+      if (getBlockText(block).length > 0) {
+        blocks.push(block);
+      }
+    }
+  }
+
+  return blocks;
+}
+
+function renderBlockChildren(block: StrapiBlock) {
+  if (!block.children?.length) return null;
+  return block.children.map((child, idx) => {
+    const classes = [
+      child.bold ? "font-semibold text-[#1B2533]" : "",
+      child.italic ? "italic" : "",
+      child.underline ? "underline" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    if (!classes) {
+      return <span key={idx}>{child.text}</span>;
+    }
+
+    return (
+      <span key={idx} className={classes}>
+        {child.text}
+      </span>
+    );
+  });
+}
+
+function renderHighlightedHeading(text: string) {
+  const match = text.match(/^(.*?)(\s+SchoolsOS!?)$/i);
+  if (match) {
+    return (
+      <>
+        {match[1]}{" "}
+        <span className="text-[#C4532B]">{match[2].trim()}</span>
+      </>
+    );
+  }
+  return text;
+}
+
+async function getThankYouPageData(): Promise<ThankYouStrapiData | null> {
+  try {
+    const fullUrl = getStrapiUrl("api/thankyou-page?populate=*");
+    const res = await fetch(fullUrl, {
+      headers: getStrapiHeaders(),
+      next: { revalidate: 60 },
+    });
+
+    if (!res.ok) {
+      console.warn(`Failed to fetch thank-you page from Strapi: ${res.status}`);
+      return null;
+    }
+
+    const json = await res.json();
+    return json?.data?.attributes || json?.data || null;
+  } catch (error) {
+    console.error("Failed to fetch thank-you page from Strapi:", error);
+    return null;
+  }
+}
+
+function parseThankYouContent(data: ThankYouStrapiData | null) {
+  const leftBlocks = extractNonEmptyBlocks(data?.LeftContent);
+  const rightBlocks = extractNonEmptyBlocks(data?.RightContent);
+
+  // Intelligently find where the SOFISTO section begins in RightContent
+  let sofistoIdx = -1;
+  for (let i = 2; i < rightBlocks.length; i++) {
+    const text = getBlockText(rightBlocks[i]).toLowerCase();
+    if (text.includes("sofisto") || text.includes("?")) {
+      sofistoIdx = i;
+      break;
+    }
+  }
+
+  const rightDescriptionBlocks =
+    sofistoIdx > 2
+      ? rightBlocks.slice(2, sofistoIdx)
+      : rightBlocks[2]
+      ? [rightBlocks[2]]
+      : null;
+
+  const sofistoHeading =
+    sofistoIdx !== -1
+      ? getBlockText(rightBlocks[sofistoIdx])
+      : rightBlocks[3]
+      ? getBlockText(rightBlocks[3])
+      : DEFAULT_CONTENT.sofistoHeading;
+
+  const sofistoParagraphBlocks =
+    sofistoIdx !== -1 && rightBlocks.length > sofistoIdx + 1
+      ? rightBlocks.slice(sofistoIdx + 1)
+      : rightBlocks.length > 4
+      ? rightBlocks.slice(4)
+      : null;
+
+  return {
+    leftHeading: leftBlocks[0]
+      ? getBlockText(leftBlocks[0])
+      : DEFAULT_CONTENT.leftHeading,
+    leftParagraphBlocks: leftBlocks.length > 1 ? leftBlocks.slice(1) : null,
+    rightEyebrow: rightBlocks[0]
+      ? getBlockText(rightBlocks[0])
+      : DEFAULT_CONTENT.rightEyebrow,
+    rightHeading: rightBlocks[1]
+      ? getBlockText(rightBlocks[1])
+      : DEFAULT_CONTENT.rightHeading,
+    rightDescriptionBlocks,
+    sofistoHeading,
+    sofistoParagraphBlocks,
+  };
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getThankYouPageData();
+  const content = parseThankYouContent(data);
+  const title = `${content.leftHeading.replace(/!$/, "")} | School For Schools`;
+  const description =
+    (content.leftParagraphBlocks?.[0] &&
+      getBlockText(content.leftParagraphBlocks[0])) ||
+    DEFAULT_CONTENT.leftDescription;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: "https://schoolforschools.ai/thank-you",
+      type: "website",
+    },
+  };
+}
+
+export default async function ThankYouPage() {
+  const data = await getThankYouPageData();
+  const content = parseThankYouContent(data);
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F7EFE6] via-[#FAF5EE] to-[#EFE7DC] text-[#1E293B] flex flex-col items-center selection:bg-[#FCEEE6] selection:text-[#C4532B] w-full overflow-x-hidden relative font-sans">
       {/* Ambient Background Shading Layers */}
@@ -61,18 +242,26 @@ export default function ThankYouPage() {
 
             {/* Main Left Heading */}
             <h1 className="font-serif text-[28px] xs:text-3xl sm:text-4xl lg:text-[34px] xl:text-[38px] font-bold tracking-tight text-[#1B2533] leading-[1.2] break-words">
-              Thank You for Your Interest in{" "}
-              <span className="text-[#C4532B]">
-                SchoolsOS!
-              </span>
+              {renderHighlightedHeading(content.leftHeading)}
             </h1>
 
             {/* Paragraph */}
-            <p className="text-[#556070] text-sm sm:text-base leading-relaxed mt-3.5 sm:mt-4 font-sans max-w-xl">
-              Your enquiry has been received. Our team will connect with you
-              shortly to understand your school’s needs and demonstrate how
-              SchoolsOS simplifies everyday school management.
-            </p>
+            {content.leftParagraphBlocks ? (
+              <div className="mt-3.5 sm:mt-4 space-y-3 max-w-xl">
+                {content.leftParagraphBlocks.map((block, idx) => (
+                  <p
+                    key={idx}
+                    className="text-[#556070] text-sm sm:text-base leading-relaxed font-sans"
+                  >
+                    {renderBlockChildren(block)}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[#556070] text-sm sm:text-base leading-relaxed mt-3.5 sm:mt-4 font-sans max-w-xl">
+                {DEFAULT_CONTENT.leftDescription}
+              </p>
+            )}
 
             {/* Status Strip (Enquiry Status: Received) */}
             <div className="flex items-center gap-3 py-3 sm:py-3.5 border-y border-[#E2D5C5] my-5 sm:my-6 text-xs sm:text-sm max-w-xl">
@@ -110,7 +299,7 @@ export default function ThankYouPage() {
           <div className="flex flex-col w-full">
             {/* Subheading */}
             <span className="text-xs font-bold uppercase tracking-wider text-[#C4532B] block mb-4">
-              SMARTER SCHOOL MANAGEMENT STARTS HERE
+              {content.rightEyebrow}
             </span>
 
             {/* Top Accent Bar matching Left Column */}
@@ -118,28 +307,51 @@ export default function ThankYouPage() {
 
             {/* Main Heading */}
             <h2 className="font-serif text-[28px] xs:text-3xl sm:text-4xl lg:text-[34px] xl:text-[38px] font-bold text-[#1B2533] tracking-tight leading-[1.2] mb-3 sm:mb-4">
-              Discover SchoolsOS &amp; SOFISTO
+              {content.rightHeading}
             </h2>
 
             {/* Description */}
-            <p className="text-[#556070] text-sm sm:text-base leading-relaxed font-sans max-w-xl">
-              Discover how SchoolsOS streamlines academics, administration and
-              daily school operations through one integrated platform.
-            </p>
+            {content.rightDescriptionBlocks && content.rightDescriptionBlocks.length > 0 ? (
+              <div className="space-y-3 max-w-xl">
+                {content.rightDescriptionBlocks.map((block, idx) => (
+                  <p
+                    key={idx}
+                    className="text-[#556070] text-sm sm:text-base leading-relaxed font-sans"
+                  >
+                    {renderBlockChildren(block)}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[#556070] text-sm sm:text-base leading-relaxed font-sans max-w-xl">
+                {DEFAULT_CONTENT.rightDescription}
+              </p>
+            )}
 
             {/* Secondary Heading: What Is SOFISTO? */}
             <div className="py-4 sm:py-4.5 border-y border-[#E2D5C5] my-5 sm:my-6 max-w-xl">
               <div className="flex items-center gap-2 mb-1.5">
                 <Sparkles className="w-4 h-4 text-[#C4532B] shrink-0" />
                 <h3 className="font-serif text-lg sm:text-xl font-bold text-[#1B2533]">
-                  What Is SOFISTO?
+                  {content.sofistoHeading}
                 </h3>
               </div>
-              <p className="text-xs sm:text-sm text-[#556070] leading-relaxed font-sans">
-                Meet SOFISTO, your AI-powered school assistant, designed to
-                simplify everyday tasks and make day-to-day school management
-                easier.
-              </p>
+              {content.sofistoParagraphBlocks ? (
+                <div className="space-y-2">
+                  {content.sofistoParagraphBlocks.map((block, idx) => (
+                    <p
+                      key={idx}
+                      className="text-xs sm:text-sm text-[#556070] leading-relaxed font-sans"
+                    >
+                      {renderBlockChildren(block)}
+                    </p>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs sm:text-sm text-[#556070] leading-relaxed font-sans">
+                  {DEFAULT_CONTENT.sofistoDescription}
+                </p>
+              )}
             </div>
 
             {/* Action Buttons */}

@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useMemo } from "react"
+import React, { useState, useMemo, useEffect } from "react"
 import Link from "next/link"
 import {
   Search,
@@ -43,13 +43,184 @@ interface FooterDetailContainerProps {
   className?: string
 }
 
+function formatInlineText(children: any[]) {
+  if (!children || !Array.isArray(children)) return null
+  return children.map((c: any, i: number) => {
+    const text = c.text || ""
+    if (!text) return null
+    let element: React.ReactNode = text
+    if (c.bold) element = <strong key={i} className="font-semibold text-white">{element}</strong>
+    if (c.italic) element = <em key={i} className="italic text-gray-300">{element}</em>
+    if (c.underline) element = <u key={i} className="underline">{element}</u>
+    return <React.Fragment key={i}>{element}</React.Fragment>
+  })
+}
+
+function DetailBlocksRenderer({ blocks }: { blocks?: any[] }) {
+  if (!blocks || !Array.isArray(blocks) || blocks.length === 0) {
+    return null
+  }
+
+  const elements: React.ReactNode[] = []
+  let i = 0
+
+  while (i < blocks.length) {
+    const b = blocks[i]
+    const text = (b.children || []).map((c: any) => c.text || "").join("").trim()
+
+    if (!text && b.type === "paragraph") {
+      i++
+      continue
+    }
+
+    // Check if this is a step (e.g. "Step 1", "Step 1: Open Attendance")
+    const isStep = /^step\s*\d+/i.test(text) && text.length < 35
+    if (isStep) {
+      const steps: { num: string; desc: string; descChildren?: any[] }[] = []
+      while (i < blocks.length) {
+        const currentB = blocks[i]
+        const currentText = (currentB.children || []).map((c: any) => c.text || "").join("").trim()
+        if (!/^step\s*\d+/i.test(currentText)) break
+
+        let descText = ""
+        let descChildren = null
+        if (i + 1 < blocks.length && blocks[i + 1].type === "paragraph") {
+          const nextText = (blocks[i + 1].children || []).map((c: any) => c.text || "").join("").trim()
+          if (!/^step\s*\d+/i.test(nextText)) {
+            descText = nextText
+            descChildren = blocks[i + 1].children
+            i++
+          }
+        }
+        steps.push({ num: currentText, desc: descText, descChildren })
+        i++
+      }
+
+      elements.push(
+        <div key={`steps-${elements.length}`} className="space-y-2 pt-1">
+          {steps.map((st, sIdx) => (
+            <div
+              key={sIdx}
+              className="flex items-start gap-3 p-3 rounded-lg bg-white/[0.03] border border-white/5 hover:border-white/10 transition-colors"
+            >
+              <span className="shrink-0 px-2.5 py-0.5 rounded bg-[#f48120]/15 text-[#f48120] border border-[#f48120]/30 font-mono text-xs font-semibold">
+                {st.num}
+              </span>
+              <div className="text-xs sm:text-sm text-gray-200 leading-relaxed pt-0.5">
+                {st.descChildren ? formatInlineText(st.descChildren) : st.desc}
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+      continue
+    }
+
+    // Check list blocks
+    if (b.type === "list") {
+      const listItems: string[] = []
+      while (i < blocks.length && blocks[i].type === "list") {
+        for (const li of blocks[i].children || []) {
+          const liText = (li.children || []).map((c: any) => c.text || "").join("").trim()
+          if (liText) listItems.push(liText)
+        }
+        i++
+      }
+
+      const allShort = listItems.every((item) => item.length < 35)
+      if (allShort) {
+        elements.push(
+          <div key={`chips-${elements.length}`} className="flex flex-wrap gap-2 pt-1 pb-1">
+            {listItems.map((item, idx) => (
+              <span
+                key={idx}
+                className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-xs text-gray-300 hover:text-white hover:border-[#f48120]/40 transition-colors"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+        )
+      } else {
+        elements.push(
+          <ul key={`bullets-${elements.length}`} className="space-y-1.5 pl-1 text-xs sm:text-sm text-gray-300">
+            {listItems.map((item, idx) => (
+              <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
+                <span className="text-[#DDC28B] font-bold text-sm leading-none mt-0.5">•</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      continue
+    }
+
+    // Check for bold sub-heading
+    const isHeading = b.type === "heading" || (b.children?.length === 1 && b.children[0].bold && text.length < 50)
+    if (isHeading) {
+      elements.push(
+        <h5
+          key={`head-${elements.length}`}
+          className="font-semibold text-white flex items-center gap-2 text-xs sm:text-sm pt-3 border-t border-white/10 first:border-t-0 first:pt-0"
+        >
+          <span className="w-2 h-2 rounded-full bg-[#f48120] shrink-0" />
+          <span className="text-[#DDC28B] font-bold">{text}</span>
+        </h5>
+      )
+      i++
+      continue
+    }
+
+    // Regular paragraph
+    elements.push(
+      <p key={`p-${elements.length}`} className="text-gray-200 text-xs sm:text-sm leading-relaxed font-normal">
+        {formatInlineText(b.children)}
+      </p>
+    )
+    i++
+  }
+
+  return <>{elements}</>
+}
+
 export default function FooterDetailContainer({ className = "" }: FooterDetailContainerProps) {
+  const [sections, setSections] = useState<FooterDetailSection[]>([])
+  const [isLoading, setIsLoading] = useState<boolean>(true)
+
   // Initially expand the first section (Overview)
   const [openSectionIds, setOpenSectionIds] = useState<Record<string, boolean>>({
     overview: true,
   })
   const [searchQuery, setSearchQuery] = useState("")
   const [isModalOpen, setIsModalOpen] = useState(false)
+
+  // Fetch real content from Strapi via API route
+  useEffect(() => {
+    let isMounted = true
+    const loadData = async () => {
+      try {
+        const res = await fetch("/api/footer-schools-os-operations-and-guides")
+        if (res.ok) {
+          const json = await res.json()
+          if (json?.data && Array.isArray(json.data) && isMounted) {
+            setSections(json.data)
+            if (json.data[0]?.id) {
+              setOpenSectionIds({ [json.data[0].id]: true })
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching SchoolsOS footer guide data:", err)
+      } finally {
+        if (isMounted) setIsLoading(false)
+      }
+    }
+    loadData()
+    return () => {
+      isMounted = false
+    }
+  }, [])
 
   // Toggle single accordion
   const toggleSection = (id: string) => {
@@ -61,9 +232,9 @@ export default function FooterDetailContainer({ className = "" }: FooterDetailCo
 
   // Expand / collapse all
   const toggleAll = () => {
-    const allOpen = FOOTER_DETAIL_SECTIONS.every((sec) => openSectionIds[sec.id])
+    const allOpen = sections.every((sec) => openSectionIds[sec.id])
     const nextState: Record<string, boolean> = {}
-    FOOTER_DETAIL_SECTIONS.forEach((sec) => {
+    sections.forEach((sec) => {
       nextState[sec.id] = !allOpen
     })
     setOpenSectionIds(nextState)
@@ -72,22 +243,16 @@ export default function FooterDetailContainer({ className = "" }: FooterDetailCo
   // Filter sections based on search query
   const filteredSections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
-    if (!q) return FOOTER_DETAIL_SECTIONS
+    if (!q) return sections
 
-    return FOOTER_DETAIL_SECTIONS.filter((sec) => {
+    return sections.filter((sec) => {
       if (sec.title.toLowerCase().includes(q)) return true
       if (sec.category.toLowerCase().includes(q)) return true
-      if (sec.summary.toLowerCase().includes(q)) return true
-      return sec.subItems.some(
-        (sub) =>
-          sub.title.toLowerCase().includes(q) ||
-          (sub.description && sub.description.toLowerCase().includes(q)) ||
-          (sub.points && sub.points.some((p) => p.toLowerCase().includes(q))) ||
-          (sub.steps && sub.steps.some((s) => s.toLowerCase().includes(q))) ||
-          (sub.tags && sub.tags.some((t) => t.toLowerCase().includes(q)))
-      )
+      if (sec.fullText && sec.fullText.toLowerCase().includes(q)) return true
+      if (sec.summary && sec.summary.toLowerCase().includes(q)) return true
+      return false
     })
-  }, [searchQuery])
+  }, [searchQuery, sections])
 
   // Render accordion content list
   const renderAccordionList = (isInsideModal = false) => (
@@ -98,16 +263,18 @@ export default function FooterDetailContainer({ className = "" }: FooterDetailCo
     >
       {filteredSections.length === 0 ? (
         <div className="py-8 text-center text-sm text-gray-400">
-          No matching SchoolsOS topics found for &ldquo;{searchQuery}&rdquo;.
+          {isLoading
+            ? "Loading SchoolsOS guides..."
+            : `No matching SchoolsOS topics found for “${searchQuery}”.`}
         </div>
       ) : (
-        filteredSections.map((section: FooterDetailSection) => {
+        filteredSections.map((section: FooterDetailSection, sIdx: number) => {
           const isOpen = Boolean(openSectionIds[section.id]) || Boolean(searchQuery.trim())
           const IconComponent = ICON_MAP[section.iconName] || FileText
 
           return (
             <div
-              key={section.id}
+              key={`${section.id}-${sIdx}`}
               className={`rounded-xl border transition-all duration-200 overflow-hidden ${
                 isOpen
                   ? "bg-[#201c1e] border-white/20 shadow-md ring-1 ring-[#f48120]/25"
@@ -157,77 +324,63 @@ export default function FooterDetailContainer({ className = "" }: FooterDetailCo
                 </div>
               </button>
 
-              {/* Accordion Body */}
+              {/* Accordion Body: ONE Single Card per Option */}
               {isOpen && (
-                <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-2 text-sm text-gray-200 border-t border-white/10 space-y-4">
-                  <p className="text-gray-200 leading-relaxed font-normal text-sm sm:text-[15px]">
-                    {section.summary}
-                  </p>
-
-                  {/* Sub items in a responsive grid */}
-                  <div className={`grid gap-3 sm:gap-4 ${section.subItems.length > 1 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"}`}>
-                    {section.subItems.map((sub, sIdx) => (
-                      <div
-                        key={sIdx}
-                        className="bg-black/35 rounded-xl p-3.5 sm:p-4 border border-white/10 space-y-2.5 flex flex-col justify-between"
-                      >
-                        <div className="space-y-2">
-                          <h5 className="font-semibold text-white flex items-center gap-2 text-xs sm:text-sm">
-                            <span className="w-2 h-2 rounded-full bg-[#f48120] shrink-0" />
-                            <span>{sub.title}</span>
-                          </h5>
-
-                          {sub.description && (
-                            <p className="text-gray-300 text-xs sm:text-sm leading-relaxed">
-                              {sub.description}
-                            </p>
-                          )}
-
-                          {/* Points */}
-                          {sub.points && sub.points.length > 0 && (
-                            <ul className="space-y-1.5 pl-1 text-xs sm:text-sm text-gray-300 pt-1">
-                              {sub.points.map((pt, pIdx) => (
-                                <li key={pIdx} className="flex items-start gap-2 leading-relaxed">
-                                  <span className="text-[#DDC28B] font-bold text-sm leading-none mt-0.5">•</span>
-                                  <span>{pt}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-
-                          {/* Steps */}
-                          {sub.steps && sub.steps.length > 0 && (
-                            <div className="space-y-2 pt-1.5">
-                              {sub.steps.map((step, stIdx) => (
-                                <div
-                                  key={stIdx}
-                                  className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-300 leading-relaxed"
-                                >
-                                  <span className="shrink-0 px-2 py-0.5 rounded bg-white/10 text-[#DDC28B] font-mono text-xs font-semibold border border-white/10">
-                                    Step {stIdx + 1}
-                                  </span>
-                                  <span>{step}</span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Tags / Module Chips */}
-                        {sub.tags && sub.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
-                            {sub.tags.map((tag, tIdx) => (
-                              <span
-                                key={tIdx}
-                                className="px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-xs text-gray-300 hover:text-white hover:border-[#f48120]/40 transition-colors"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
+                <div className="px-3.5 pb-3.5 sm:px-5 sm:pb-5 pt-3 text-sm text-gray-200 border-t border-white/10">
+                  <div className="bg-black/35 rounded-xl p-4 sm:p-5 border border-white/10 space-y-3.5">
+                    {section.blocks && section.blocks.length > 0 ? (
+                      <DetailBlocksRenderer blocks={section.blocks} />
+                    ) : (
+                      <>
+                        {section.summary && (
+                          <p className="text-gray-200 leading-relaxed font-normal text-xs sm:text-sm">
+                            {section.summary}
+                          </p>
                         )}
-                      </div>
-                    ))}
+                        {section.subItems?.map((sub, sIdx) => (
+                          <div key={sIdx} className="space-y-2 pt-2 border-t border-white/10 first:border-t-0 first:pt-0">
+                            {sub.title && (
+                              <h5 className="font-semibold text-white flex items-center gap-2 text-xs sm:text-sm">
+                                <span className="w-2 h-2 rounded-full bg-[#f48120] shrink-0" />
+                                <span className="text-[#DDC28B] font-bold">{sub.title}</span>
+                              </h5>
+                            )}
+                            {sub.description && (
+                              <p className="text-gray-300 text-xs sm:text-sm leading-relaxed">
+                                {sub.description}
+                              </p>
+                            )}
+                            {sub.points && sub.points.length > 0 && (
+                              <ul className="space-y-1.5 pl-1 text-xs sm:text-sm text-gray-300">
+                                {sub.points.map((pt, pIdx) => (
+                                  <li key={pIdx} className="flex items-start gap-2 leading-relaxed">
+                                    <span className="text-[#DDC28B] font-bold text-sm leading-none mt-0.5">•</span>
+                                    <span>{pt}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            {sub.tags && sub.tags.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 pt-1">
+                                {sub.tags.map((tag, tIdx) => (
+                                  <span
+                                    key={tIdx}
+                                    className="px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-xs text-gray-300"
+                                  >
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            {sub.outro && (
+                              <p className="text-gray-300 text-xs sm:text-sm leading-relaxed pt-1">
+                                {sub.outro}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </>
+                    )}
                   </div>
                 </div>
               )}

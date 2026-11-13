@@ -4,6 +4,7 @@ export interface FooterDetailSubItem {
   steps?: string[]
   points?: string[]
   tags?: string[]
+  outro?: string
 }
 
 export interface FooterDetailSection {
@@ -11,9 +12,11 @@ export interface FooterDetailSection {
   title: string
   category: string
   badge?: string
-  summary: string
+  summary?: string
   iconName: string
-  subItems: FooterDetailSubItem[]
+  subItems?: FooterDetailSubItem[]
+  blocks?: any[]
+  fullText?: string
 }
 
 export const FOOTER_DETAIL_SECTIONS: FooterDetailSection[] = [
