@@ -15,9 +15,9 @@ interface NavItem {
 
 
 
-function getHref(title: string) {
-  const lower = title.toLowerCase();
-  if (lower.includes("home")) return "/";
+function getHref(title: string): string {
+  const lower = title.toLowerCase().trim();
+  if (lower === "home" || lower.includes("home")) return "/";
   if (lower.includes("about us") || lower.includes("about")) return "/about-us";
   if (lower.includes("leaders") || lower.includes("our leaders")) return "/our-leaders";
   if (lower.includes("schoolsos")) return "/SchoolsOS";
@@ -30,14 +30,32 @@ function getHref(title: string) {
   return `/${title.trim().toLowerCase().replace(/\s+/g, '-')}`;
 }
 
+function formatHref(url: any, title: string): string {
+  if (url && typeof url === "string" && url.trim()) {
+    const trimmed = url.trim();
+    if (
+      trimmed.startsWith("/") ||
+      trimmed.startsWith("http://") ||
+      trimmed.startsWith("https://") ||
+      trimmed.startsWith("#") ||
+      trimmed.startsWith("mailto:") ||
+      trimmed.startsWith("tel:")
+    ) {
+      return trimmed;
+    }
+    return `/${trimmed}`;
+  }
+  return getHref(title);
+}
+
 const DEFAULT_NAV_ITEMS: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about-us" },
   { label: "SchoolsOS", href: "/SchoolsOS" },
   { label: "Robotics-AI-STEM", href: "/robotics-ai-stem" },
-  { label: "Blog", href: "/blog" },
   { label: "Resources", href: "/resources" },
   { label: "Contact", href: "/contact" },
+  { label: "Blog", href: "/blog" },
 ]
 
 export default function Navbar() {
@@ -50,6 +68,7 @@ export default function Navbar() {
     const loadNavbar = async () => {
       try {
         const res = await fetch("/api/navbar", {
+          cache: "no-store",
           headers: { Accept: "application/json" },
         })
         
@@ -87,51 +106,64 @@ export default function Navbar() {
           }
         }
 
-        // Handle nav items
+        // Handle nav items automatically from Strapi
         const options = json?.data?.Navbar_option || json?.data?.attributes?.Navbar_option
         if (options && Array.isArray(options) && options.length > 0) {
           const fetchedItems: NavItem[] = []
           
           options.forEach((opt: any) => {
-            const title = opt.Titel || ""
-            if (!title) return
+            const rawTitle = opt?.Titel ?? opt?.Title ?? opt?.title ?? opt?.label ?? opt?.Label ?? opt?.name ?? ""
+            if (!rawTitle || typeof rawTitle !== "string") return
             
-            let label = title.trim()
-            const href = getHref(label)
-            
-            const lowerLabel = label.toLowerCase()
-            const isOurLeaders = lowerLabel.includes("our leaders") || lowerLabel.includes("leaders")
-            const isThankYou = lowerLabel.includes("thank you") || lowerLabel.includes("thankyou") || lowerLabel.includes("thank") || href === "/thank-you"
-            
-            // User requested to completely remove "Our Leaders" and "Thank You" from the navbar
-            if (isOurLeaders || isThankYou) {
-              return
-            }
+            const label = rawTitle.trim()
+            if (!label) return
 
-            // Update Robotics label to Robotics-AI-STEM
-            if (lowerLabel.includes("robotics") || lowerLabel.includes("stem")) {
-              label = "Robotics-AI-STEM"
+            const rawUrl =
+              opt?.Route_Link ??
+              opt?.route_link ??
+              opt?.Route ??
+              opt?.route ??
+              opt?.URL ??
+              opt?.url ??
+              opt?.link ??
+              opt?.Link ??
+              opt?.href
+
+            const href = formatHref(rawUrl, label)
+
+            // Handle optional sub-items if present
+            let subItems: NavItem[] | undefined
+            const rawSub = opt?.subItems || opt?.sub_items || opt?.children || opt?.Sub_items
+            if (rawSub && Array.isArray(rawSub) && rawSub.length > 0) {
+              subItems = rawSub
+                .map((sub: any) => {
+                  const subTitle = (sub?.Titel || sub?.Title || sub?.title || sub?.label || "").trim()
+                  if (!subTitle) return null
+                  const subRawUrl =
+                    sub?.Route_Link ??
+                    sub?.route_link ??
+                    sub?.Route ??
+                    sub?.route ??
+                    sub?.URL ??
+                    sub?.url ??
+                    sub?.link ??
+                    sub?.href
+                  const subHref = formatHref(subRawUrl, subTitle)
+                  return { label: subTitle, href: subHref }
+                })
+                .filter((sub): sub is NavItem => Boolean(sub))
             }
             
-            fetchedItems.push({ label, href })
+            fetchedItems.push({
+              label,
+              href,
+              ...(subItems && subItems.length > 0 ? { subItems } : {}),
+            })
           })
 
-          // Ensure "Blog" is in fetchedItems if not returned by Strapi
-          const hasBlog = fetchedItems.some(
-            (item) => item.label.toLowerCase() === "blog" || item.href === "/blog"
-          )
-          if (!hasBlog) {
-            const resourcesIdx = fetchedItems.findIndex(
-              (i) => i.href === "/resources" || i.label.toLowerCase() === "resources"
-            )
-            if (resourcesIdx !== -1) {
-              fetchedItems.splice(resourcesIdx, 0, { label: "Blog", href: "/blog" })
-            } else {
-              fetchedItems.push({ label: "Blog", href: "/blog" })
-            }
+          if (fetchedItems.length > 0) {
+            setNavItems(fetchedItems)
           }
-          
-          setNavItems(fetchedItems)
         }
       } catch (err) {
         console.warn("Error loading navbar data from Strapi:", err)
@@ -179,13 +211,16 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center space-x-4 lg:space-x-8">
-            {navItems.map((item) => {
+            {navItems.map((item, index) => {
               const isActive = pathname === item.href || (item.subItems?.some(sub => pathname === sub.href))
+              const isExternal = item.href.startsWith("http://") || item.href.startsWith("https://")
               return (
-                <div key={item.label} className="group py-4">
+                <div key={`${item.label}-${index}`} className="group py-4">
                   <div className="relative flex items-center gap-1 cursor-pointer">
                     <Link
                       href={item.href}
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noopener noreferrer" : undefined}
                       className={`text-sm font-medium transition-colors duration-200 whitespace-nowrap ${isActive ? "text-[#F48120]" : "text-[#353535] group-hover:text-[#F48120]"
                         }`}
                     >
@@ -197,15 +232,20 @@ export default function Navbar() {
                     {item.subItems && (
                       <div className="absolute -left-2 top-full hidden group-hover:block w-max z-50">
                         <div className="bg-white rounded-b-md shadow-lg border border-gray-100 overflow-hidden">
-                          {item.subItems.map((subItem) => (
-                            <Link
-                              key={subItem.label}
-                              href={subItem.href}
-                              className="block px-2 py-1.5 text-sm text-left font-medium text-[#353535] hover:bg-orange-50 hover:text-[#F48120] transition-colors"
-                            >
-                              {subItem.label}
-                            </Link>
-                          ))}
+                          {item.subItems.map((subItem, subIndex) => {
+                            const isSubExternal = subItem.href.startsWith("http://") || subItem.href.startsWith("https://")
+                            return (
+                              <Link
+                                key={`${subItem.label}-${subIndex}`}
+                                href={subItem.href}
+                                target={isSubExternal ? "_blank" : undefined}
+                                rel={isSubExternal ? "noopener noreferrer" : undefined}
+                                className="block px-2 py-1.5 text-sm text-left font-medium text-[#353535] hover:bg-orange-50 hover:text-[#F48120] transition-colors"
+                              >
+                                {subItem.label}
+                              </Link>
+                            )
+                          })}
                         </div>
                       </div>
                     )}
@@ -253,12 +293,15 @@ export default function Navbar() {
       {isOpen && (
         <div className="lg:hidden bg-white border-t border-gray-200 animate-in slide-in-from-top duration-200">
           <div className="px-2 pt-2 pb-3 space-y-1">
-            {navItems.map((item) => {
+            {navItems.map((item, index) => {
               const isActive = pathname === item.href
+              const isExternal = item.href.startsWith("http://") || item.href.startsWith("https://")
               return (
-                <div key={item.label}>
+                <div key={`${item.label}-${index}`}>
                   <Link
                     href={item.href}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noopener noreferrer" : undefined}
                     onClick={() => setIsOpen(false)}
                     className={`block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 ${isActive ? "bg-orange-50 text-[#F48120]" : "text-[#353535] hover:bg-gray-50"
                       }`}
@@ -267,12 +310,15 @@ export default function Navbar() {
                   </Link>
                   {item.subItems && (
                     <div className="pl-4 space-y-1">
-                      {item.subItems.map(subItem => {
+                      {item.subItems.map((subItem, subIndex) => {
                         const isSubActive = pathname === subItem.href
+                        const isSubExternal = subItem.href.startsWith("http://") || subItem.href.startsWith("https://")
                         return (
                           <Link
-                            key={subItem.label}
+                            key={`${subItem.label}-${subIndex}`}
                             href={subItem.href}
+                            target={isSubExternal ? "_blank" : undefined}
+                            rel={isSubExternal ? "noopener noreferrer" : undefined}
                             onClick={() => setIsOpen(false)}
                             className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${isSubActive ? "bg-orange-50 text-[#F48120]" : "text-[#666666] hover:bg-gray-50 hover:text-[#F48120]"
                               }`}
