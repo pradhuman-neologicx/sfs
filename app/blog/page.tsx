@@ -41,13 +41,12 @@ async function getBlogIntroData() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const intro = await getBlogIntroData()
-  const title = intro?.title || "What is School For Schools? AI-Powered School Management"
+  const title = "School Management, AI & EdTech Insights Blog | School For Schools"
   const description =
-    intro?.description ||
-    "Discover School For Schools and SchoolsOS, an AI-powered school management ecosystem built to simplify school operations, communication and learning."
+    "Explore the School For Schools blog for practical insights on AI in education, school management, EdTech trends and innovative teaching and learning."
 
   return {
-    title: `${title} | School For Schools`,
+    title,
     description,
     keywords: [
       "School For Schools",
@@ -63,10 +62,10 @@ export async function generateMetadata(): Promise<Metadata> {
       "SOFISTO AI",
     ],
     alternates: {
-      canonical: "/blog",
+      canonical: "https://www.schoolforschools.ai/blog",
     },
     openGraph: {
-      title: `${title} | School For Schools`,
+      title,
       description,
       url: "https://schoolforschools.ai/blog",
       siteName: "School For Schools",
@@ -83,7 +82,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | School For Schools`,
+      title,
       description,
       images: [intro?.imageUrl || "/images/blog/blog_img-000.png"],
     },
