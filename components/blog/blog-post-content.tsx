@@ -654,31 +654,6 @@ export default function BlogPostContent() {
                 </div>
               </div>
 
-              {/* Guiding Principles from Doc */}
-              <div className="pt-6 sm:pt-8 border-t border-surface-container grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
-                <div className="p-4 sm:p-5 rounded-2xl bg-surface-container-low/50 border border-surface-container/60 space-y-1.5">
-                  <span className="font-mono text-xs font-bold text-[#f48120]">01 / PURPOSE-BUILT</span>
-                  <h4 className="text-sm sm:text-base font-bold text-on-surface">Specific to Schools</h4>
-                  <p className="text-xs text-on-surface-variant leading-relaxed">
-                    Focusing on digital technology designed specifically for the modern school environment and its real workflows.
-                  </p>
-                </div>
-                <div className="p-4 sm:p-5 rounded-2xl bg-surface-container-low/50 border border-surface-container/60 space-y-1.5">
-                  <span className="font-mono text-xs font-bold text-[#f48120]">02 / PRACTICAL TOOLS</span>
-                  <h4 className="text-sm sm:text-base font-bold text-on-surface">Supporting Real Users</h4>
-                  <p className="text-xs text-on-surface-variant leading-relaxed">
-                    Giving practical digital tools that support administrators, educators, students, and parents in everyday tasks.
-                  </p>
-                </div>
-                <div className="p-4 sm:p-5 rounded-2xl bg-surface-container-low/50 border border-surface-container/60 space-y-1.5 sm:col-span-2 md:col-span-1">
-                  <span className="font-mono text-xs font-bold text-[#f48120]">03 / HAND IN HAND</span>
-                  <h4 className="text-sm sm:text-base font-bold text-on-surface">Technology &amp; Learning</h4>
-                  <p className="text-xs text-on-surface-variant leading-relaxed">
-                    Allowing technology and learning to evolve together, positioning digital tools to work alongside education.
-                  </p>
-                </div>
-              </div>
-
               {/* Chapter Pagination Footer */}
               <div className="pt-6 border-t border-neutral-200/80 flex items-center justify-between">
                 <span className="text-xs font-mono text-neutral-400">Chapter 01 &bull; Strategic Vision</span>

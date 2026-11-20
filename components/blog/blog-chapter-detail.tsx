@@ -470,33 +470,6 @@ export default function BlogChapterDetail({
                   {strapiItem.content && (
                     <div className="space-y-5 text-sm sm:text-base text-neutral-700 leading-relaxed font-normal">
                       {renderStrapiContent(strapiItem.content, strapiItem.Title)}
-
-                      {/* 3 Guiding Principles for Chapter 1 */}
-                      {currentChapter?.id === "core-vision" && (
-                        <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                          <div className="p-4 rounded-xl bg-neutral-50/80 border border-neutral-200 space-y-1.5">
-                            <span className="font-mono text-[11px] font-bold text-[#f48120]">01 / PURPOSE-BUILT</span>
-                            <h4 className="text-sm font-bold text-neutral-900">Specific to Schools</h4>
-                            <p className="text-xs text-neutral-600 leading-relaxed">
-                              Designed specifically for modern school campuses and realistic administrative workflows.
-                            </p>
-                          </div>
-                          <div className="p-4 rounded-xl bg-neutral-50/80 border border-neutral-200 space-y-1.5">
-                            <span className="font-mono text-[11px] font-bold text-[#f48120]">02 / PRACTICAL TOOLS</span>
-                            <h4 className="text-sm font-bold text-neutral-900">Supporting Real Users</h4>
-                            <p className="text-xs text-neutral-600 leading-relaxed">
-                              Intuitive tools for administrators, educators, students, and parents in daily routines.
-                            </p>
-                          </div>
-                          <div className="p-4 rounded-xl bg-neutral-50/80 border border-neutral-200 space-y-1.5">
-                            <span className="font-mono text-[11px] font-bold text-[#f48120]">03 / HAND IN HAND</span>
-                            <h4 className="text-sm font-bold text-neutral-900">Technology &amp; Learning</h4>
-                            <p className="text-xs text-neutral-600 leading-relaxed">
-                              Allowing technology and learning to evolve together without disrupting human teaching.
-                            </p>
-                          </div>
-                        </div>
-                      )}
                     </div>
                   )}
 
@@ -567,31 +540,6 @@ export default function BlogChapterDetail({
                     <p>
                       Its broader vision is reflected in its message of allowing technology and learning to evolve <em className="text-neutral-900 font-medium">hand in hand</em>, positioning technology as something that works alongside education rather than distract from it.
                     </p>
-
-                    {/* 3 Guiding Principles */}
-                    <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                      <div className="p-4 rounded-xl bg-neutral-50/80 border border-neutral-200 space-y-1.5">
-                        <span className="font-mono text-[11px] font-bold text-[#f48120]">01 / PURPOSE-BUILT</span>
-                        <h4 className="text-sm font-bold text-neutral-900">Specific to Schools</h4>
-                        <p className="text-xs text-neutral-600 leading-relaxed">
-                          Designed specifically for modern school campuses and realistic administrative workflows.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-xl bg-neutral-50/80 border border-neutral-200 space-y-1.5">
-                        <span className="font-mono text-[11px] font-bold text-[#f48120]">02 / PRACTICAL TOOLS</span>
-                        <h4 className="text-sm font-bold text-neutral-900">Supporting Real Users</h4>
-                        <p className="text-xs text-neutral-600 leading-relaxed">
-                          Intuitive tools for administrators, educators, students, and parents in daily routines.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-xl bg-neutral-50/80 border border-neutral-200 space-y-1.5">
-                        <span className="font-mono text-[11px] font-bold text-[#f48120]">03 / HAND IN HAND</span>
-                        <h4 className="text-sm font-bold text-neutral-900">Technology &amp; Learning</h4>
-                        <p className="text-xs text-neutral-600 leading-relaxed">
-                          Allowing technology and learning to evolve together without disrupting human teaching.
-                        </p>
-                      </div>
-                    </div>
                   </div>
                 </article>
               )}
