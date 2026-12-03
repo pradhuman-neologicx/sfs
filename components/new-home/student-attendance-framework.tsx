@@ -407,24 +407,18 @@ export default function StudentAttendanceFramework({
                 </div>
               </div>
 
-              {/* Center Overview Image or Empty Placeholder */}
-              <div className="w-full mt-space-md flex justify-center">
-                <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
-                  {heroOverviewImage?.url ? (
+              {/* Center Overview Image (Only if uploaded in Strapi) */}
+              {heroOverviewImage?.url && (
+                <div className="w-full mt-space-md flex justify-center">
+                  <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
                     <img
                       src={getStrapiMediaUrl(heroOverviewImage.url)}
                       alt={heroOverviewHeading}
                       className="w-full h-auto object-contain rounded-xl"
                     />
-                  ) : (
-                    <ImagePlaceholder
-                      title={heroOverviewHeading || "Overview Screenshot"}
-                      subtitle="Upload in Strapi to display the overview screenshot here"
-                      aspectRatio="aspect-[16/8]"
-                    />
-                  )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </section>
 
@@ -494,15 +488,26 @@ export default function StudentAttendanceFramework({
                       ""
                     );
                     const stepDescBlocks = details.slice(1);
+                    const stepMediaList = extractStrapiMediaList(card.Image || card.StepsImage);
+                    const hasMedia = stepMediaList.length > 0;
 
                     return (
                       <div
                         key={idx}
-                        className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
+                        className={`p-space-xl rounded-xl bg-surface-container-lowest shadow-sm ${
+                          hasMedia
+                            ? "grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center"
+                            : "flex flex-col"
+                        } border border-surface-container`}
                       >
                         <div
-                          className={`lg:col-span-7 flex flex-col gap-space-md ${isEven ? "order-1" : "order-1 lg:order-2"
-                            }`}
+                          className={`${
+                            hasMedia
+                              ? `lg:col-span-7 flex flex-col gap-space-md ${
+                                  isEven ? "order-1" : "order-1 lg:order-2"
+                                }`
+                              : "w-full flex flex-col gap-space-md"
+                          }`}
                         >
                           <div className="flex items-center gap-space-sm">
                             <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">
@@ -522,52 +527,40 @@ export default function StudentAttendanceFramework({
                           )}
                         </div>
 
-                        {/* Step Media: Strapi Image (Single or Multiple) or Empty Placeholder */}
-                        <div
-                          className={`lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${isEven ? "order-2" : "order-2 lg:order-1"
+                        {/* Step Media: Strapi Image (Single or Multiple) - only if uploaded */}
+                        {hasMedia && (
+                          <div
+                            className={`lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
+                              isEven ? "order-2" : "order-2 lg:order-1"
                             }`}
-                        >
-                          {(() => {
-                            const stepMediaList = extractStrapiMediaList(card.Image || card.StepsImage);
-                            if (stepMediaList.length === 1) {
-                              return (
-                                <img
-                                  src={getStrapiMediaUrl(stepMediaList[0].url)}
-                                  alt={stepMediaList[0].alt || stepTitle}
-                                  className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
-                                />
-                              );
-                            }
-                            if (stepMediaList.length > 1) {
-                              return (
-                                <div className="grid grid-cols-2 gap-2.5 w-full">
-                                  {stepMediaList.map((imgItem, imgIdx) => (
-                                    <div
-                                      key={imgItem.id ?? imgIdx}
-                                      className="relative overflow-hidden rounded-lg bg-surface-container-lowest border border-surface-container p-1 flex items-center justify-center shadow-xs"
-                                    >
-                                      <img
-                                        src={getStrapiMediaUrl(imgItem.url)}
-                                        alt={imgItem.alt || `${stepTitle} - ${imgIdx + 1}`}
-                                        className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded"
-                                      />
-                                      <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-mono pointer-events-none">
-                                        {imgIdx + 1}/{stepMediaList.length}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              );
-                            }
-                            return (
-                              <ImagePlaceholder
-                                title={`Step ${idx + 1} Screenshot`}
-                                subtitle={stepTitle}
-                                aspectRatio="aspect-[16/10]"
+                          >
+                            {stepMediaList.length === 1 ? (
+                              <img
+                                src={getStrapiMediaUrl(stepMediaList[0].url)}
+                                alt={stepMediaList[0].alt || stepTitle}
+                                className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container"
                               />
-                            );
-                          })()}
-                        </div>
+                            ) : (
+                              <div className="grid grid-cols-2 gap-2.5 w-full">
+                                {stepMediaList.map((imgItem, imgIdx) => (
+                                  <div
+                                    key={imgItem.id ?? imgIdx}
+                                    className="relative overflow-hidden rounded-lg bg-surface-container-lowest border border-surface-container p-1 flex items-center justify-center shadow-xs"
+                                  >
+                                    <img
+                                      src={getStrapiMediaUrl(imgItem.url)}
+                                      alt={imgItem.alt || `${stepTitle} - ${imgIdx + 1}`}
+                                      className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded"
+                                    />
+                                    <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-mono pointer-events-none">
+                                      {imgIdx + 1}/{stepMediaList.length}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     );
                   })}

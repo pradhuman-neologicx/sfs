@@ -887,10 +887,10 @@ export default function CircularMessageFramework({
                 )}
               </div>
 
-              {/* Center Overview Image with Zoom or Clean Placeholder */}
-              <div className="w-full mt-space-md flex justify-center">
-                <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
-                  {heroOverviewUrl ? (
+              {/* Center Overview Image with Zoom (only if uploaded) */}
+              {heroOverviewUrl && (
+                <div className="w-full mt-space-md flex justify-center">
+                  <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
                     <div
                       onClick={() =>
                         setZoomImage({
@@ -912,15 +912,9 @@ export default function CircularMessageFramework({
                         </span>
                       </div>
                     </div>
-                  ) : (
-                    <ImagePlaceholder
-                      title={heroOverviewHeading || "Overview Screenshot"}
-                      subtitle="Upload in Strapi to display the overview screenshot here"
-                      aspectRatio="aspect-[16/8]"
-                    />
-                  )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </section>
 
@@ -1096,18 +1090,25 @@ export default function CircularMessageFramework({
                       );
                       const stepDescBlocks = details.slice(1);
                       const stepMediaList = extractStrapiMediaList(card.Image || card.StepsImage);
+                      const hasMedia = stepMediaList.length > 0;
                       const hasMultipleMedia = stepMediaList.length > 1;
 
                       return (
                         <div
                           key={card.id || idx}
-                          className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
+                          className={`p-space-xl rounded-xl bg-surface-container-lowest shadow-sm ${
+                            hasMedia
+                              ? "grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center"
+                              : "flex flex-col"
+                          } border border-surface-container`}
                         >
                           <div
                             className={`${
-                              hasMultipleMedia ? "lg:col-span-7" : "lg:col-span-7"
-                            } flex flex-col gap-space-md ${
-                              isEven ? "order-1" : "order-1 lg:order-2"
+                              hasMedia
+                                ? `lg:col-span-7 flex flex-col gap-space-md ${
+                                    isEven ? "order-1" : "order-1 lg:order-2"
+                                  }`
+                                : "w-full flex flex-col gap-space-md"
                             }`}
                           >
                             <div className="flex items-center gap-space-sm">
@@ -1128,77 +1129,71 @@ export default function CircularMessageFramework({
                             )}
                           </div>
 
-                          {/* Step Media: Strapi Image Media (Single or Multiple with click-to-zoom) or Clean Placeholder */}
-                          <div
-                            className={`${
-                              hasMultipleMedia ? "lg:col-span-5" : "lg:col-span-5"
-                            } bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
-                              isEven ? "order-2" : "order-2 lg:order-1"
-                            }`}
-                          >
-                            {stepMediaList.length === 1 ? (
-                              <div
-                                onClick={() =>
-                                  setZoomImage({
-                                    src: getStrapiMediaUrl(stepMediaList[0].url),
-                                    title: stepMediaList[0].alt || stepTitle,
-                                  })
-                                }
-                                className="group relative cursor-pointer w-full flex items-center justify-center"
-                                title="Click to view full image"
-                              >
-                                <img
-                                  src={getStrapiMediaUrl(stepMediaList[0].url)}
-                                  alt={stepMediaList[0].alt || stepTitle}
-                                  className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container transition-transform duration-300 group-hover:scale-[1.01]"
-                                />
-                                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg pointer-events-none">
-                                  <span className="px-3 py-1.5 rounded-full bg-black/75 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md">
-                                    <ZoomIn className="w-3.5 h-3.5 text-primary" /> Full View
-                                  </span>
+                          {/* Step Media: Strapi Image Media (Single or Multiple with click-to-zoom) - only if uploaded */}
+                          {hasMedia && (
+                            <div
+                              className={`lg:col-span-5 bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${
+                                isEven ? "order-2" : "order-2 lg:order-1"
+                              }`}
+                            >
+                              {stepMediaList.length === 1 ? (
+                                <div
+                                  onClick={() =>
+                                    setZoomImage({
+                                      src: getStrapiMediaUrl(stepMediaList[0].url),
+                                      title: stepMediaList[0].alt || stepTitle,
+                                    })
+                                  }
+                                  className="group relative cursor-pointer w-full flex items-center justify-center"
+                                  title="Click to view full image"
+                                >
+                                  <img
+                                    src={getStrapiMediaUrl(stepMediaList[0].url)}
+                                    alt={stepMediaList[0].alt || stepTitle}
+                                    className="w-full max-h-96 object-contain rounded-lg shadow-sm border border-surface-container transition-transform duration-300 group-hover:scale-[1.01]"
+                                  />
+                                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg pointer-events-none">
+                                    <span className="px-3 py-1.5 rounded-full bg-black/75 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md">
+                                      <ZoomIn className="w-3.5 h-3.5 text-primary" /> Full View
+                                    </span>
+                                  </div>
                                 </div>
-                              </div>
-                            ) : stepMediaList.length > 1 ? (
-                              <div className="grid grid-cols-2 gap-2.5 w-full">
-                                {stepMediaList.map((imgItem, imgIdx) => {
-                                  const imgUrl = getStrapiMediaUrl(imgItem.url);
-                                  return (
-                                    <div
-                                      key={imgItem.id ?? imgIdx}
-                                      onClick={() =>
-                                        setZoomImage({
-                                          src: imgUrl,
-                                          title: `${stepTitle} (Image ${imgIdx + 1} of ${stepMediaList.length})`,
-                                        })
-                                      }
-                                      className="group relative cursor-pointer overflow-hidden rounded-lg bg-surface-container-lowest border border-surface-container p-1 flex items-center justify-center shadow-xs hover:border-primary/50 transition-all"
-                                      title="Click to view full image"
-                                    >
-                                      <img
-                                        src={imgUrl}
-                                        alt={imgItem.alt || `${stepTitle} - ${imgIdx + 1}`}
-                                        className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded transition-transform duration-300 group-hover:scale-[1.02]"
-                                      />
-                                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded pointer-events-none">
-                                        <span className="px-2 py-0.5 rounded-full bg-black/75 text-white text-[11px] font-semibold flex items-center gap-1">
-                                          <ZoomIn className="w-3 h-3 text-primary" /> Zoom
+                              ) : (
+                                <div className="grid grid-cols-2 gap-2.5 w-full">
+                                  {stepMediaList.map((imgItem, imgIdx) => {
+                                    const imgUrl = getStrapiMediaUrl(imgItem.url);
+                                    return (
+                                      <div
+                                        key={imgItem.id ?? imgIdx}
+                                        onClick={() =>
+                                          setZoomImage({
+                                            src: imgUrl,
+                                            title: `${stepTitle} (Image ${imgIdx + 1} of ${stepMediaList.length})`,
+                                          })
+                                        }
+                                        className="group relative cursor-pointer overflow-hidden rounded-lg bg-surface-container-lowest border border-surface-container p-1 flex items-center justify-center shadow-xs hover:border-primary/50 transition-all"
+                                        title="Click to view full image"
+                                      >
+                                        <img
+                                          src={imgUrl}
+                                          alt={imgItem.alt || `${stepTitle} - ${imgIdx + 1}`}
+                                          className="w-full h-auto max-h-48 sm:max-h-60 object-contain rounded transition-transform duration-300 group-hover:scale-[1.02]"
+                                        />
+                                        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded pointer-events-none">
+                                          <span className="px-2 py-0.5 rounded-full bg-black/75 text-white text-[11px] font-semibold flex items-center gap-1">
+                                            <ZoomIn className="w-3.5 h-3.5 text-primary" /> Zoom
+                                          </span>
+                                        </div>
+                                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-mono pointer-events-none">
+                                          {imgIdx + 1}/{stepMediaList.length}
                                         </span>
                                       </div>
-                                      <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-mono pointer-events-none">
-                                        {imgIdx + 1}/{stepMediaList.length}
-                                      </span>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            ) : (
-                              <ImagePlaceholder
-                                title={`Step ${idx + 1} Screenshot`}
-                                subtitle={stepTitle}
-                                aspectRatio="aspect-[16/10]"
-                              />
-                            )}
-                          </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       );
                     })}

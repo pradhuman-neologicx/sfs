@@ -14,6 +14,7 @@ import ErpWhatYouGainSection from "./erp-what-you-gain-section"
 import ErpWhoItsForSection from "./erp-who-its-for-section"
 import ErpProblemsSection from "./erp-problems-section"
 import ErpGetDemoSection from "./erp-get-demo-section"
+import ErpScrollContactPopup from "./erp-scroll-contact-popup"
 import ErpPartnerSchoolsSection from "./erp-partner-schools-section"
 import Footer from "@/components/new-home/footer"
 import Testimonials from "../testimonials"
@@ -31,8 +32,8 @@ export default function ErpContent() {
       <ErpWhoItsForSection />
       {/* <ErpFeaturesSection /> */}
       {/* <ErpProblemsSection /> */}
-      <ErpGetDemoSection />
-
+      <ErpGetDemoSection id="schools-os-demo-section" />
+      <ErpScrollContactPopup demoSectionId="schools-os-demo-section" />
 
       <Footer />
     </main>

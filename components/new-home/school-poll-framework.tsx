@@ -563,10 +563,10 @@ export default function SchoolPollFramework({
                 </div>
               </div>
 
-              {/* Overview Image or Dynamic Placeholder (Only Strapi-driven, no arbitrary images) */}
-              <div className="w-full mt-space-md flex justify-center">
-                <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
-                  {heroOverviewImage?.url ? (
+              {/* Overview Image (Only if uploaded in Strapi) */}
+              {heroOverviewImage?.url && (
+                <div className="w-full mt-space-md flex justify-center">
+                  <div className="w-full rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container shadow-sm p-2 sm:p-4">
                     <img
                       src={getStrapiMediaUrl(heroOverviewImage.url)}
                       alt={heroOverviewHeading}
@@ -578,15 +578,9 @@ export default function SchoolPollFramework({
                         })
                       }
                     />
-                  ) : (
-                    <ImagePlaceholder
-                      title={heroOverviewHeading || "School Polls Overview Screenshot"}
-                      subtitle="Overview Image Placeholder. Upload in Strapi under CardOverview[0].OverviewImage to display here."
-                      aspectRatio="aspect-[16/8]"
-                    />
-                  )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </section>
 
@@ -731,17 +725,28 @@ export default function SchoolPollFramework({
                       );
                       const stepDescBlocks = details.slice(1);
                       const stepMediaList = extractStrapiMediaList(card.Image || card.StepsImage);
+                      const hasMedia = stepMediaList.length > 0;
                       const hasMultipleMedia = stepMediaList.length > 1;
 
                       return (
                         <div
                           key={idx}
-                          className="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center border border-surface-container"
+                          className={`p-space-xl rounded-xl bg-surface-container-lowest shadow-sm ${
+                            hasMedia
+                              ? "grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center"
+                              : "flex flex-col"
+                          } border border-surface-container`}
                         >
                           <div
-                            className={`${hasMultipleMedia ? "lg:col-span-7" : "lg:col-span-8"
-                              } flex flex-col gap-space-md ${isEven ? "order-1" : "order-1 lg:order-2"
-                              }`}
+                            className={`${
+                              hasMedia
+                                ? `${
+                                    hasMultipleMedia ? "lg:col-span-7" : "lg:col-span-8"
+                                  } flex flex-col gap-space-md ${
+                                    isEven ? "order-1" : "order-1 lg:order-2"
+                                  }`
+                                : "w-full flex flex-col gap-space-md"
+                            }`}
                           >
                             <div className="flex items-center gap-space-sm">
                               <span className="w-8 h-8 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-label-md">
@@ -761,13 +766,14 @@ export default function SchoolPollFramework({
                             )}
                           </div>
 
-                          {/* Step Media Container: Single or Multiple Images if present in Strapi, else Clean Placeholder */}
-                          <div
-                            className={`${hasMultipleMedia ? "lg:col-span-5" : "lg:col-span-4"
-                              } bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${isEven ? "order-2" : "order-2 lg:order-1"
-                              }`}
-                          >
-                            {stepMediaList.length === 1 ? (
+                          {/* Step Media Container: Single or Multiple Images if present in Strapi - only if uploaded */}
+                          {hasMedia && (
+                            <div
+                              className={`${hasMultipleMedia ? "lg:col-span-5" : "lg:col-span-4"
+                                } bg-surface-container-low p-space-md rounded-xl flex items-center justify-center ${isEven ? "order-2" : "order-2 lg:order-1"
+                                }`}
+                            >
+                              {stepMediaList.length === 1 ? (
                               <div
                                 onClick={() =>
                                   setZoomImage({
@@ -789,7 +795,7 @@ export default function SchoolPollFramework({
                                   </span>
                                 </div>
                               </div>
-                            ) : stepMediaList.length > 1 ? (
+                            ) : (
                               <div
                                 className={`grid ${stepMediaList.length === 2 ? "grid-cols-2" : "grid-cols-2"
                                   } gap-2.5 w-full`}
@@ -822,14 +828,9 @@ export default function SchoolPollFramework({
                                   </div>
                                 ))}
                               </div>
-                            ) : (
-                              <ImagePlaceholder
-                                title={`Step ${idx + 1} Screenshot`}
-                                subtitle={stepTitle}
-                                aspectRatio="aspect-[16/10]"
-                              />
                             )}
                           </div>
+                          )}
                         </div>
                       );
                     })}
