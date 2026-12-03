@@ -20,6 +20,7 @@ interface ErpScrollContactPopupProps {
   triggerSeconds?: number
   fastScrollTriggerSeconds?: number
   fastScrollDepth?: number
+  reopenDelaySeconds?: number
   exitIntentMinSeconds?: number
 }
 
@@ -60,15 +61,23 @@ export default function ErpScrollContactPopup({
   demoSectionId = "schools-os-demo-section",
   triggerSeconds = 5,
   fastScrollTriggerSeconds = 5,
-  fastScrollDepth = 0.3,
-  exitIntentMinSeconds = 4,
+  fastScrollDepth = 0.15,
+  reopenDelaySeconds = 5,
+  exitIntentMinSeconds = 5,
 }: ErpScrollContactPopupProps = {}) {
   const [open, setOpen] = useState(false)
 
+  const openRef = useRef(false)
   const activeSecondsRef = useRef(0)
+  const secondsSinceCloseRef = useRef(0)
+  const hasShownOnceRef = useRef(false)
+  const hasScrolledSinceCloseRef = useRef(false)
   const maxScrollDepthRef = useRef(0)
-  const triggeredRef = useRef(false)
-  const suppressedByInlineFormRef = useRef(false)
+  const isInlineDemoVisibleRef = useRef(false)
+
+  useEffect(() => {
+    openRef.current = open
+  }, [open])
 
   const {
     fields,
@@ -83,57 +92,70 @@ export default function ErpScrollContactPopup({
   } = useErpContactForm({
     useFallbackOnEmpty: true,
     idPrefix: "schools-os-popup-",
-    onSubmitted: () => setOpen(false),
+    onSubmitted: () => {
+      markSchoolsOsPopupDone()
+      setOpen(false)
+    },
   })
 
-  const openPopupOnce = useCallback(() => {
+  const tryOpenPopup = useCallback(() => {
     if (
-      triggeredRef.current ||
-      suppressedByInlineFormRef.current ||
+      openRef.current ||
+      isInlineDemoVisibleRef.current ||
       hasSchoolsOsPopupDone() ||
       isUserBusyInInputOrDialog()
     ) {
       return
     }
-    triggeredRef.current = true
-    markSchoolsOsPopupDone()
+    hasShownOnceRef.current = true
+    openRef.current = true
     setOpen(true)
   }, [])
 
   const evaluateTrigger = useCallback(() => {
     if (
-      triggeredRef.current ||
-      suppressedByInlineFormRef.current ||
+      openRef.current ||
+      isInlineDemoVisibleRef.current ||
       hasSchoolsOsPopupDone()
     ) {
       return
     }
 
-    const seconds = activeSecondsRef.current
-    const depth = maxScrollDepthRef.current
+    if (!hasShownOnceRef.current) {
+      const seconds = activeSecondsRef.current
+      const depth = maxScrollDepthRef.current
+      const metTimeDelay = seconds >= triggerSeconds
+      const metFastScroll =
+        seconds >= fastScrollTriggerSeconds && depth >= fastScrollDepth
 
-    const metTimeDelay = seconds >= triggerSeconds
-    const metFastScroll =
-      seconds >= fastScrollTriggerSeconds && depth >= fastScrollDepth
+      if (metTimeDelay || metFastScroll) {
+        tryOpenPopup()
+      }
+      return
+    }
 
-    if (metTimeDelay || metFastScroll) {
-      openPopupOnce()
+    // Re-open on scroll after the cooldown when the user closed it without submitting
+    if (
+      hasScrolledSinceCloseRef.current &&
+      secondsSinceCloseRef.current >= reopenDelaySeconds
+    ) {
+      tryOpenPopup()
     }
   }, [
     fastScrollDepth,
     fastScrollTriggerSeconds,
-    openPopupOnce,
+    reopenDelaySeconds,
     triggerSeconds,
+    tryOpenPopup,
   ])
 
   useEffect(() => {
     if (hasSchoolsOsPopupDone()) {
-      triggeredRef.current = true
       return
     }
 
-    // Observe the bottom inline demo section (which mounts after Strapi loads)
-    // so we never double-prompt a user who has already scrolled to it.
+    // Track whether the bottom inline demo form is currently visible on screen
+    // so the popup pauses while the user is looking directly at it.
     let intersectionObserver: IntersectionObserver | null = null
     let mutationObserver: MutationObserver | null = null
 
@@ -143,10 +165,7 @@ export default function ErpScrollContactPopup({
 
       intersectionObserver = new IntersectionObserver(
         (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            suppressedByInlineFormRef.current = true
-            intersectionObserver?.disconnect()
-          }
+          isInlineDemoVisibleRef.current = entries.some((entry) => entry.isIntersecting)
         },
         { threshold: 0.1 }
       )
@@ -170,9 +189,23 @@ export default function ErpScrollContactPopup({
       }
     }
 
-    const handleScroll = () => {
+    const markUserScrolled = () => {
       syncScrollDepth()
+      if (hasShownOnceRef.current && !openRef.current) {
+        hasScrolledSinceCloseRef.current = true
+      }
       evaluateTrigger()
+    }
+
+    const handleScroll = (e: Event) => {
+      const target = e.target
+      const isPageScroll =
+        target === document ||
+        target === document.documentElement ||
+        target === document.body ||
+        target === window
+      if (!isPageScroll) return
+      markUserScrolled()
     }
 
     const handleMouseLeave = (e: MouseEvent) => {
@@ -180,38 +213,53 @@ export default function ErpScrollContactPopup({
       if (!window.matchMedia("(pointer: fine)").matches) return
       syncScrollDepth()
       if (
+        !hasShownOnceRef.current &&
         activeSecondsRef.current >= exitIntentMinSeconds &&
         maxScrollDepthRef.current >= 0.05
       ) {
-        openPopupOnce()
+        tryOpenPopup()
       }
     }
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState !== "visible") return
-      if (triggeredRef.current || suppressedByInlineFormRef.current) return
-      activeSecondsRef.current += 1
+      if (openRef.current || hasSchoolsOsPopupDone()) return
+
+      if (!hasShownOnceRef.current) {
+        activeSecondsRef.current += 1
+      } else {
+        secondsSinceCloseRef.current += 1
+      }
+
       syncScrollDepth()
       evaluateTrigger()
     }, 1000)
 
     window.addEventListener("scroll", handleScroll, { passive: true })
+    window.addEventListener("wheel", markUserScrolled, { passive: true })
+    window.addEventListener("touchmove", markUserScrolled, { passive: true })
     document.body?.addEventListener("scroll", handleScroll, { passive: true })
+    document.addEventListener("scroll", handleScroll, { passive: true, capture: true })
     document.documentElement.addEventListener("mouseleave", handleMouseLeave)
 
     return () => {
       window.clearInterval(intervalId)
       window.removeEventListener("scroll", handleScroll)
+      window.removeEventListener("wheel", markUserScrolled)
+      window.removeEventListener("touchmove", markUserScrolled)
       document.body?.removeEventListener("scroll", handleScroll)
+      document.removeEventListener("scroll", handleScroll, { capture: true })
       document.documentElement.removeEventListener("mouseleave", handleMouseLeave)
       intersectionObserver?.disconnect()
       mutationObserver?.disconnect()
     }
-  }, [demoSectionId, evaluateTrigger, exitIntentMinSeconds, openPopupOnce])
+  }, [demoSectionId, evaluateTrigger, exitIntentMinSeconds, tryOpenPopup])
 
   const handleOpenChange = (nextOpen: boolean) => {
+    openRef.current = nextOpen
     if (!nextOpen) {
-      markSchoolsOsPopupDone()
+      secondsSinceCloseRef.current = 0
+      hasScrolledSinceCloseRef.current = false
     }
     setOpen(nextOpen)
   }

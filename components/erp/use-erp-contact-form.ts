@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
 
-export const SCHOOLS_OS_POPUP_STORAGE_KEY = "sfs_schools_os_contact_popup_done"
+export const SCHOOLS_OS_POPUP_STORAGE_KEY = "sfs_schools_os_contact_submitted"
 
 export interface StrapiFormOption {
   id: number | string
