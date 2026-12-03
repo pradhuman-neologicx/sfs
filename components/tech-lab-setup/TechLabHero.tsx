@@ -3,26 +3,10 @@ import React from 'react';
 import Image from 'next/image';
 
 const TechLabHero = () => {
-    const [heroImage, setHeroImage] = React.useState<string | null>(null);
     const [cardData, setCardData] = React.useState<any>(null);
-    const [loadingHero, setLoadingHero] = React.useState(true);
     const [loadingCard, setLoadingCard] = React.useState(true);
 
     React.useEffect(() => {
-        const loadHeroData = async () => {
-            try {
-                const response = await fetch('/api/robotics-ai-stem-hero-section');
-                const result = await response.json();
-                if (result.data?.heroimage) {
-                    setHeroImage(result.data.heroimage);
-                }
-            } catch (error) {
-                console.error("Error loading tech lab hero:", error);
-            } finally {
-                setLoadingHero(false);
-            }
-        };
-
         const loadCardData = async () => {
             try {
                 const response = await fetch('/api/robotics-ai-stem-request-demo');
@@ -37,11 +21,9 @@ const TechLabHero = () => {
             }
         };
 
-        loadHeroData();
         loadCardData();
     }, []);
 
-    const displayHeroImage = heroImage || "/images/Robotic Hero Page.svg";
     const displayCardData = cardData || {
         imageUrl: "/images/Robotic Rectangle.svg",
         categories: ["STEM", "Robotics", "AI", "Machine Learning", "IoT", "Programming", "Design & Technology"],
@@ -50,42 +32,26 @@ const TechLabHero = () => {
     };
 
     return (
-        <section className="relative left-1/2 w-screen max-w-none -translate-x-1/2 h-[400px] md:h-[500px] lg:h-[588.58px] flex justify-center mb-[220px] xs:mb-[240px] sm:mb-[280px] md:mb-[360px] lg:mb-[350px]">
-            {/* Background Hero Image */}
-            {loadingHero && !heroImage ? (
-                <div className="absolute inset-0 w-full h-full bg-gray-100 animate-pulse" />
-            ) : (
-                <Image
-                    src={displayHeroImage}
-                    alt="Robotics-AI-STEM Hero"
-                    width={1440}
-                    height={599}
-                    priority
-                    sizes="100vw"
-                    className="absolute inset-0 w-full h-full object-cover"
-                />
-            )}
+        <section className="relative left-1/2 w-screen max-w-none -translate-x-1/2 h-[280px] sm:h-[320px] md:h-[360px] lg:h-[400px] flex justify-center mb-[240px] sm:mb-[260px] md:mb-[300px] lg:mb-[360px]">
+            {/* Clean Hero Background (replaces logo background image) */}
+            <div
+                className="absolute inset-0 w-full h-full"
+                style={{
+                    background:
+                        "radial-gradient(circle at 50% 42%, rgba(244, 129, 32, 0.12) 0%, rgba(236, 232, 227, 0.9) 45%, #DFDDD9 100%)",
+                }}
+            />
 
-            {/* Overlay Text on top of the image */}
-            <div className="absolute inset-0 z-10 flex flex-col justify-start pt-8 md:pt-12 lg:pt-16 pointer-events-none overflow-hidden w-full">
-                <style>{`
-                    @keyframes scrollMarquee {
-                        0% { transform: translateX(0); }
-                        100% { transform: translateX(-50%); }
-                    }
-                `}</style>
-                <div className="flex whitespace-nowrap min-w-max" style={{ animation: 'scrollMarquee 30s linear infinite' }}>
-                    {[...Array(10)].map((_, i) => (
-                        <h1 key={i} className="inline-block text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-[#353535] px-4 md:px-8" style={{ fontFamily: "'Poppins', sans-serif" }}>
-                            Under <span className="text-[#F48120]">Assembly</span> &ndash; We&apos;re building something exciting for you. Please check back soon!
-                        </h1>
-                    ))}
-                </div>
+            {/* Overlay Text */}
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-start pt-12 sm:pt-14 md:pt-16 lg:pt-20 px-4 sm:px-6 pointer-events-none w-full">
+                <h1 className="text-center text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#353535] max-w-5xl leading-tight" style={{ fontFamily: "'Poppins', sans-serif" }}>
+                    Coming <span className="text-[#F48120]">Soon</span>
+                </h1>
             </div>
 
             {/* Robotic Rectangle Overlay */}
             <div
-                className="absolute top-[240px] xs:top-[260px] sm:top-[300px] md:top-[380px] lg:top-[450px] z-10 w-[95%] lg:w-[1286px] h-auto lg:h-[486px] rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.1)] transition-all duration-500 hover:shadow-[0_30px_60px_rgba(0,0,0,0.15)] flex items-center justify-center p-3 sm:p-4 md:p-8 overflow-hidden"
+                className="absolute top-[160px] sm:top-[190px] md:top-[220px] lg:top-[240px] z-10 w-[95%] lg:w-[1286px] h-auto lg:h-[486px] rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.1)] transition-all duration-500 hover:shadow-[0_30px_60px_rgba(0,0,0,0.15)] flex items-center justify-center p-3 sm:p-4 md:p-8 overflow-hidden"
             >
                 {loadingCard && !cardData ? (
                     <div className="absolute inset-0 w-full h-full bg-white/20 backdrop-blur-md animate-pulse rounded-[24px]" />
