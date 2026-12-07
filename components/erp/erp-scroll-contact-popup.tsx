@@ -20,7 +20,6 @@ interface ErpScrollContactPopupProps {
   triggerSeconds?: number
   fastScrollTriggerSeconds?: number
   fastScrollDepth?: number
-  reopenDelaySeconds?: number
   exitIntentMinSeconds?: number
 }
 
@@ -62,16 +61,13 @@ export default function ErpScrollContactPopup({
   triggerSeconds = 5,
   fastScrollTriggerSeconds = 5,
   fastScrollDepth = 0.15,
-  reopenDelaySeconds = 5,
   exitIntentMinSeconds = 5,
 }: ErpScrollContactPopupProps = {}) {
   const [open, setOpen] = useState(false)
 
   const openRef = useRef(false)
   const activeSecondsRef = useRef(0)
-  const secondsSinceCloseRef = useRef(0)
-  const hasShownOnceRef = useRef(false)
-  const hasScrolledSinceCloseRef = useRef(false)
+  const hasTriggeredRef = useRef(false)
   const maxScrollDepthRef = useRef(0)
   const isInlineDemoVisibleRef = useRef(false)
 
@@ -101,56 +97,48 @@ export default function ErpScrollContactPopup({
   const tryOpenPopup = useCallback(() => {
     if (
       openRef.current ||
+      hasTriggeredRef.current ||
       isInlineDemoVisibleRef.current ||
       hasSchoolsOsPopupDone() ||
       isUserBusyInInputOrDialog()
     ) {
       return
     }
-    hasShownOnceRef.current = true
+    hasTriggeredRef.current = true
     openRef.current = true
+    markSchoolsOsPopupDone()
     setOpen(true)
   }, [])
 
   const evaluateTrigger = useCallback(() => {
     if (
       openRef.current ||
+      hasTriggeredRef.current ||
       isInlineDemoVisibleRef.current ||
       hasSchoolsOsPopupDone()
     ) {
       return
     }
 
-    if (!hasShownOnceRef.current) {
-      const seconds = activeSecondsRef.current
-      const depth = maxScrollDepthRef.current
-      const metTimeDelay = seconds >= triggerSeconds
-      const metFastScroll =
-        seconds >= fastScrollTriggerSeconds && depth >= fastScrollDepth
+    const seconds = activeSecondsRef.current
+    const depth = maxScrollDepthRef.current
+    const metTimeDelay = seconds >= triggerSeconds
+    const metFastScroll =
+      seconds >= fastScrollTriggerSeconds && depth >= fastScrollDepth
 
-      if (metTimeDelay || metFastScroll) {
-        tryOpenPopup()
-      }
-      return
-    }
-
-    // Re-open on scroll after the cooldown when the user closed it without submitting
-    if (
-      hasScrolledSinceCloseRef.current &&
-      secondsSinceCloseRef.current >= reopenDelaySeconds
-    ) {
+    if (metTimeDelay || metFastScroll) {
       tryOpenPopup()
     }
   }, [
     fastScrollDepth,
     fastScrollTriggerSeconds,
-    reopenDelaySeconds,
     triggerSeconds,
     tryOpenPopup,
   ])
 
   useEffect(() => {
     if (hasSchoolsOsPopupDone()) {
+      hasTriggeredRef.current = true
       return
     }
 
@@ -189,23 +177,9 @@ export default function ErpScrollContactPopup({
       }
     }
 
-    const markUserScrolled = () => {
+    const handleScroll = () => {
       syncScrollDepth()
-      if (hasShownOnceRef.current && !openRef.current) {
-        hasScrolledSinceCloseRef.current = true
-      }
       evaluateTrigger()
-    }
-
-    const handleScroll = (e: Event) => {
-      const target = e.target
-      const isPageScroll =
-        target === document ||
-        target === document.documentElement ||
-        target === document.body ||
-        target === window
-      if (!isPageScroll) return
-      markUserScrolled()
     }
 
     const handleMouseLeave = (e: MouseEvent) => {
@@ -213,7 +187,7 @@ export default function ErpScrollContactPopup({
       if (!window.matchMedia("(pointer: fine)").matches) return
       syncScrollDepth()
       if (
-        !hasShownOnceRef.current &&
+        !hasTriggeredRef.current &&
         activeSecondsRef.current >= exitIntentMinSeconds &&
         maxScrollDepthRef.current >= 0.05
       ) {
@@ -223,32 +197,21 @@ export default function ErpScrollContactPopup({
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState !== "visible") return
-      if (openRef.current || hasSchoolsOsPopupDone()) return
+      if (openRef.current || hasTriggeredRef.current || hasSchoolsOsPopupDone()) return
 
-      if (!hasShownOnceRef.current) {
-        activeSecondsRef.current += 1
-      } else {
-        secondsSinceCloseRef.current += 1
-      }
-
+      activeSecondsRef.current += 1
       syncScrollDepth()
       evaluateTrigger()
     }, 1000)
 
     window.addEventListener("scroll", handleScroll, { passive: true })
-    window.addEventListener("wheel", markUserScrolled, { passive: true })
-    window.addEventListener("touchmove", markUserScrolled, { passive: true })
     document.body?.addEventListener("scroll", handleScroll, { passive: true })
-    document.addEventListener("scroll", handleScroll, { passive: true, capture: true })
     document.documentElement.addEventListener("mouseleave", handleMouseLeave)
 
     return () => {
       window.clearInterval(intervalId)
       window.removeEventListener("scroll", handleScroll)
-      window.removeEventListener("wheel", markUserScrolled)
-      window.removeEventListener("touchmove", markUserScrolled)
       document.body?.removeEventListener("scroll", handleScroll)
-      document.removeEventListener("scroll", handleScroll, { capture: true })
       document.documentElement.removeEventListener("mouseleave", handleMouseLeave)
       intersectionObserver?.disconnect()
       mutationObserver?.disconnect()
@@ -258,8 +221,8 @@ export default function ErpScrollContactPopup({
   const handleOpenChange = (nextOpen: boolean) => {
     openRef.current = nextOpen
     if (!nextOpen) {
-      secondsSinceCloseRef.current = 0
-      hasScrolledSinceCloseRef.current = false
+      hasTriggeredRef.current = true
+      markSchoolsOsPopupDone()
     }
     setOpen(nextOpen)
   }

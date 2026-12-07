@@ -31,21 +31,21 @@ export const metadata: Metadata = {
 }
 
 export default function TechLabSetupPage() {
-    return (
-        <main className="pt-20">
-            <TechLabHero />
-            <PartnerWithUs />
-            <HowWeBuild />
-            <HowWeDoIt />
-            <RealProof />
-            <RobotSection />
-            <ProgramStages />
-            <CurriculumDifferent />
-            <CorePrinciples />
-            <WhatToExpect />
-            <GentleLearning />
-            <ReachUsSection />
-            <Footer />
-        </main>
-    )
+  return (
+    <main className="pt-20">
+      <TechLabHero />
+      <PartnerWithUs />
+      <HowWeBuild />
+      <HowWeDoIt />
+      <RealProof />
+      <RobotSection />
+      <ProgramStages />
+      <CurriculumDifferent />
+      <CorePrinciples />
+      <WhatToExpect />
+      <GentleLearning />
+      <ReachUsSection />
+      <Footer />
+    </main>
+  )
 }
