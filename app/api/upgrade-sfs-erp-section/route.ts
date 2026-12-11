@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server'
 import { fetchStrapi, getStrapiMediaUrl } from '@/lib/strapi'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
     try {
         const query = 'populate=*'
         const endpoint = `/api/upgrade-sfs-erp-section?${query}`
-        const json = await fetchStrapi(endpoint)
+        const json = await fetchStrapi(endpoint, { cache: 'no-store' })
 
         if (!json?.data || (Array.isArray(json.data) && json.data.length === 0)) {
             return NextResponse.json({ data: null }, { status: 200 })
@@ -26,11 +28,12 @@ export async function GET() {
             data: {
                 title: itemData.title || "",
                 description: itemData.description || "",
-                section_image: getStrapiMediaUrl(mediaUrl) || ""
+                section_image: getStrapiMediaUrl(mediaUrl) || "",
+                detail: itemData.Detail ?? itemData.detail ?? ""
             }
         }, {
             headers: {
-                'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+                'Cache-Control': 'no-store, max-age=0',
             },
         })
     } catch (error) {
