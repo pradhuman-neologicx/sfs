@@ -1,1 +1,5 @@
-export { default, generateMetadata } from "../time-table/page";
+import { permanentRedirect } from "next/navigation";
+
+export default function TimetableAliasPage() {
+  permanentRedirect("/SchoolsOS/time-table");
+}

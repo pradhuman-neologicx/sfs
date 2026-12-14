@@ -2,6 +2,8 @@
  * Core Type Definitions for School For Schools (SFS) UI Platform
  */
 
+import type { ComponentType, SVGProps } from 'react'
+
 // Generic Strapi API Response Shapes
 export interface StrapiMedia {
   id?: number | string;
@@ -17,16 +19,16 @@ export interface StrapiAttributes {
   createdAt?: string;
   updatedAt?: string;
   publishedAt?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface StrapiItem<T = StrapiAttributes> {
   id: number | string;
   attributes?: T;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
-export interface StrapiResponse<T = any> {
+export interface StrapiResponse<T = unknown> {
   data: T | null;
   meta?: {
     pagination?: {
@@ -40,7 +42,7 @@ export interface StrapiResponse<T = any> {
     status: number;
     name: string;
     message: string;
-    details?: any;
+    details?: unknown;
   };
 }
 
@@ -59,7 +61,7 @@ export interface OfferingItem {
   description: string;
   info_footer: string;
   svg?: string | null;
-  icon?: any;
+  icon?: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
 // Feature & Hero Cards
@@ -67,7 +69,7 @@ export interface FeatureCard {
   id?: string | number;
   title: string;
   description: string;
-  icon?: any;
+  icon?: ComponentType<SVGProps<SVGSVGElement>>;
   svg_icon?: string | null;
   badge?: string;
   href?: string;

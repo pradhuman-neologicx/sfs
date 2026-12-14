@@ -4,6 +4,12 @@ import { ensureHttpsImageUrl } from "@/lib/utils"
 const HOMEPAGE_REVALIDATE_SECONDS = 3600
 const HOMEPAGE_DATA_TIMEOUT_MS = 8000
 
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null
+}
+
 export interface WhyGoForUsTab {
   id: number
   tabTitle: string
@@ -98,19 +104,30 @@ export async function getWhyGoForUsData(): Promise<WhyGoForUsSectionData | null>
       }
     }
 
-    const tabsData = firstItem.tabs || []
+    const tabsData: unknown[] = Array.isArray(firstItem.tabs) ? firstItem.tabs : []
 
-    const mappedTabs: WhyGoForUsTab[] = tabsData.map((tab: any) => {
-      const mediaData = tab.banner_media?.data?.attributes || tab.banner_media
-      const mediaUrl = mediaData?.url
+    const mappedTabs = tabsData.flatMap((rawTab, index): WhyGoForUsTab[] => {
+      const tab = asRecord(rawTab)
+      if (!tab) return []
 
-      return {
-        id: tab.id,
-        tabTitle: tab.tab_title || "",
-        title: tab.banner_title || "",
-        description: tab.banner_description || "",
+      const mediaField = asRecord(tab.banner_media)
+      const mediaData = asRecord(mediaField?.data) ?? mediaField
+      const mediaAttributes = asRecord(mediaData?.attributes)
+      const mediaUrl =
+        typeof mediaAttributes?.url === "string"
+          ? mediaAttributes.url
+          : typeof mediaData?.url === "string"
+            ? mediaData.url
+            : ""
+
+      return [{
+        id: typeof tab.id === "number" ? tab.id : index,
+        tabTitle: typeof tab.tab_title === "string" ? tab.tab_title : "",
+        title: typeof tab.banner_title === "string" ? tab.banner_title : "",
+        description:
+          typeof tab.banner_description === "string" ? tab.banner_description : "",
         gifUrl: mediaUrl ? getOptimizedWhyMediaUrl(mediaUrl) : "",
-      }
+      }]
     })
 
     return {

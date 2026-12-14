@@ -1,4 +1,7 @@
 "use client";
+import { extractPlainText, extractTextList } from "@/lib/strapi-rich-text";
+import { renderHeadingWithOrange } from "@/lib/highlight-heading";
+import { renderStrapiRichText } from "@/lib/strapi-rich-text-renderer";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -44,131 +47,15 @@ function ImagePlaceholder({
   );
 }
 
-// Helper: Extract plain text recursively from Strapi blocks or strings
-function extractPlainText(content: any): string {
-  if (!content) return "";
-  if (typeof content === "string") return content;
-  if (Array.isArray(content)) {
-    return content.map(extractPlainText).filter(Boolean).join(" ");
-  }
-  if (typeof content === "object") {
-    if (content.text) return content.text;
-    if (content.children && Array.isArray(content.children)) {
-      return content.children.map(extractPlainText).join("");
-    }
-  }
-  return "";
-}
 
 // Helper: Extract array of strings from Strapi blocks
-function extractTextList(points: any): string[] {
-  if (!points) return [];
-  const items: string[] = [];
-  if (Array.isArray(points)) {
-    for (const p of points) {
-      let text = "";
-      if (typeof p === "string") {
-        text = p;
-      } else if (p && typeof p === "object") {
-        if (p.children && Array.isArray(p.children)) {
-          text = p.children.map((c: any) => c.text || "").join("");
-        } else if (p.text) {
-          text = p.text;
-        }
-      }
-      const subItems = text
-        .split("\n")
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0);
-      items.push(...subItems);
-    }
-  } else if (typeof points === "string") {
-    const subItems = points
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-    items.push(...subItems);
-  }
-  return items;
-}
 
 // Helper: Render Strapi Rich Text Blocks
-function renderRichText(blocks: any, pClassName?: string) {
-  if (!blocks) return null;
-  if (typeof blocks === "string") {
-    return <p className={pClassName || "leading-relaxed mb-3"}>{blocks}</p>;
-  }
-  if (!Array.isArray(blocks)) return null;
-
-  return blocks.map((block: any, bIdx: number) => {
-    if (block.type === "paragraph") {
-      const hasText = block.children?.some(
-        (c: any) => c.text && c.text.trim().length > 0
-      );
-      if (!hasText) return null;
-
-      return (
-        <p key={bIdx} className={pClassName || "leading-relaxed mb-3"}>
-          {block.children?.map((child: any, cIdx: number) => {
-            let cls = "";
-            if (child.bold) cls += " font-bold text-on-surface";
-            if (child.italic) cls += " italic";
-            if (child.underline) cls += " underline";
-            return (
-              <span key={cIdx} className={cls || undefined}>
-                {child.text}
-              </span>
-            );
-          })}
-        </p>
-      );
-    }
-    if (block.type === "list") {
-      const ListTag = block.format === "ordered" ? "ol" : "ul";
-      return (
-        <ListTag
-          key={bIdx}
-          className={`pl-5 mb-3 space-y-1.5 ${block.format === "ordered" ? "list-decimal" : "list-disc"
-            }`}
-        >
-          {block.children?.map((item: any, iIdx: number) => (
-            <li key={iIdx}>
-              {item.children?.map((child: any, cIdx: number) => (
-                <span
-                  key={cIdx}
-                  className={`${child.bold ? "font-bold text-on-surface" : ""} ${child.italic ? "italic" : ""
-                    }`}
-                >
-                  {child.text}
-                </span>
-              ))}
-            </li>
-          ))}
-        </ListTag>
-      );
-    }
-    return null;
+const renderRichText = (blocks: unknown, pClassName?: string) =>
+  renderStrapiRichText(blocks, pClassName, "text-on-surface", {
+    listItemClassName: null,
   });
-}
 
-// Helper: Highlight keyword in orange
-function renderHeadingWithOrange(text: string, highlightWord?: string) {
-  if (!text) return null;
-  if (!highlightWord || !text.toLowerCase().includes(highlightWord.toLowerCase())) {
-    return text;
-  }
-  const regex = new RegExp(`(${highlightWord})`, "i");
-  const parts = text.split(regex);
-  return parts.map((part, index) =>
-    part.toLowerCase() === highlightWord.toLowerCase() ? (
-      <span key={index} className="text-[#f48120]">
-        {part}
-      </span>
-    ) : (
-      part
-    )
-  );
-}
 
 export default function StudentAttendanceFramework({
   onTabChange,
@@ -176,16 +63,13 @@ export default function StudentAttendanceFramework({
   initialData,
 }: StudentAttendanceFrameworkProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [data, setData] = useState<any>(initialData || null);
+  const [fetchedData, setData] = useState<any>(null);
+  const data = initialData ?? fetchedData;
   const [isLoading, setIsLoading] = useState<boolean>(!initialData);
 
   // Client-side fetch fallback if initialData was not provided via SSR
   useEffect(() => {
-    if (initialData) {
-      setData(initialData);
-      setIsLoading(false);
-      return;
-    }
+    if (initialData) return;
     let isMounted = true;
     async function loadData() {
       try {
@@ -216,7 +100,7 @@ export default function StudentAttendanceFramework({
     };
   }, [initialData]);
 
-  if (isLoading || !data) {
+  if ((!initialData && isLoading) || !data) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center">
         <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-4"></div>

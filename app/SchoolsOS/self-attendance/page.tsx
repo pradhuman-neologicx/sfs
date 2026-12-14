@@ -1,44 +1,41 @@
 import type { Metadata } from "next";
 import SelfAttendanceFramework from "@/components/new-home/self-attendance-framework";
-import { getStrapiUrl, getStrapiHeaders } from "@/lib/strapi";
+import { fetchStrapi } from "@/lib/strapi";
+
+interface FrameworkSection {
+  Heading?: string;
+  Discription?: string;
+  [key: string]: unknown;
+}
+
+interface FrameworkSectionsResponse {
+  data?: FrameworkSection[] | null;
+}
 
 async function getSelfAttendanceData() {
   try {
     const endpoint =
       "api/schools-o-sin-actionframeworksections?filters[id][$eq]=21&populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
-    const fullUrl = getStrapiUrl(endpoint);
-    const res = await fetch(fullUrl, {
-      headers: getStrapiHeaders(),
+    const res = await fetchStrapi<FrameworkSectionsResponse>(endpoint, {
       next: { revalidate: 60 },
     });
 
-    if (res.ok) {
-      const json = await res.json();
-      if (json?.data && json.data.length > 0) {
-        return json.data[0];
-      }
+    if (res.data?.length) {
+      return res.data[0];
     }
 
     // Fallback: search across all sections if filter by ID 21 fails
     const fallbackEndpoint =
       "api/schools-o-sin-actionframeworksections?populate[CardOverview][populate]=*&populate[KeyFeaturesTabel][populate]=*&populate[KeyFeatureCard][populate][FeatureCards][populate]=*&populate[StepsToResult][populate][StepsCard][populate]=*&populate[QuestionCard][populate]=*&populate[FrequentlyAskedQuestion][populate]=*&populate[CTASection][populate]=*";
-    const fallbackUrl = getStrapiUrl(fallbackEndpoint);
-    const fallbackRes = await fetch(fallbackUrl, {
-      headers: getStrapiHeaders(),
+    const fallbackRes = await fetchStrapi<FrameworkSectionsResponse>(fallbackEndpoint, {
       next: { revalidate: 60 },
     });
 
-    if (fallbackRes.ok) {
-      const fallbackJson = await fallbackRes.json();
-      if (fallbackJson?.data && fallbackJson.data.length > 0) {
-        const matched = fallbackJson.data.find(
-          (item: any) =>
-            item.Heading?.toLowerCase().includes("self attendance") ||
-            item.Heading?.toLowerCase().includes("self")
-        );
-        if (matched) return matched;
-      }
-    }
+    const matched = fallbackRes.data?.find((item) => {
+      const heading = item.Heading?.toLowerCase() ?? "";
+      return heading.includes("self attendance") || heading.includes("self");
+    });
+    if (matched) return matched;
 
     return null;
   } catch (error) {

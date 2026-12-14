@@ -1,4 +1,7 @@
 "use client";
+import { extractPlainText, extractTextList } from "@/lib/strapi-rich-text";
+import { renderHeadingWithOrange } from "@/lib/highlight-heading";
+import { renderStrapiRichText as renderRichText } from "@/lib/strapi-rich-text-renderer";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -52,139 +55,11 @@ function ImagePlaceholder({
   );
 }
 
-// Helper: Extract plain text recursively from Strapi blocks or strings
-function extractPlainText(content: any): string {
-  if (!content) return "";
-  if (typeof content === "string") return content;
-  if (Array.isArray(content)) {
-    return content.map(extractPlainText).filter(Boolean).join(" ");
-  }
-  if (typeof content === "object") {
-    if (content.text) return content.text;
-    if (content.children && Array.isArray(content.children)) {
-      return content.children.map(extractPlainText).join("");
-    }
-  }
-  return "";
-}
 
 // Helper: Render Strapi Rich Text Blocks
-function renderRichText(blocks: any, pClassName?: string, boldClassName?: string) {
-  if (!blocks) return null;
-  if (typeof blocks === "string") {
-    return <p className={pClassName || "leading-relaxed mb-3"}>{blocks}</p>;
-  }
-  if (!Array.isArray(blocks)) return null;
-
-  return blocks.map((block: any, bIdx: number) => {
-    if (block.type === "paragraph") {
-      const hasText = block.children?.some(
-        (c: any) => c.text && c.text.trim().length > 0
-      );
-      if (!hasText) return null;
-
-      return (
-        <p key={bIdx} className={pClassName || "leading-relaxed mb-3"}>
-          {block.children?.map((child: any, cIdx: number) => {
-            let cls = "";
-            if (child.bold) cls += ` font-bold ${boldClassName || "text-on-surface"}`;
-            if (child.italic) cls += " italic";
-            if (child.underline) cls += " underline";
-            return (
-              <span key={cIdx} className={cls.trim() || undefined}>
-                {child.text}
-              </span>
-            );
-          })}
-        </p>
-      );
-    }
-    if (block.type === "list") {
-      const ListTag = block.format === "ordered" ? "ol" : "ul";
-      return (
-        <ListTag
-          key={bIdx}
-          className={`pl-5 mb-3 space-y-1.5 ${block.format === "ordered" ? "list-decimal" : "list-disc"
-            }`}
-        >
-          {block.children?.map((item: any, iIdx: number) => (
-            <li key={iIdx} className="leading-relaxed">
-              {item.children?.map((child: any, cIdx: number) => (
-                <span
-                  key={cIdx}
-                  className={`${child.bold ? "font-bold text-on-surface" : ""
-                    } ${child.italic ? "italic" : ""}`}
-                >
-                  {child.text}
-                </span>
-              ))}
-            </li>
-          ))}
-        </ListTag>
-      );
-    }
-    return null;
-  });
-}
 
 // Helper: Extract list of text items from Strapi rich text blocks (for table rows/columns)
-function extractTextList(richText: any): string[] {
-  if (!richText) return [];
-  if (typeof richText === "string") {
-    return richText
-      .split("\n")
-      .map((l: string) => l.trim())
-      .filter(Boolean);
-  }
-  if (!Array.isArray(richText)) return [];
 
-  const items: string[] = [];
-  for (const block of richText) {
-    if (block.type === "paragraph" && block.children) {
-      const text = block.children
-        .map((child: any) => child.text || "")
-        .join("")
-        .trim();
-      if (text) {
-        const lines = text
-          .split("\n")
-          .map((l: string) => l.trim())
-          .filter(Boolean);
-        items.push(...lines);
-      }
-    } else if (block.type === "list" && block.children) {
-      for (const item of block.children) {
-        if (item.children) {
-          const text = item.children
-            .map((child: any) => child.text || "")
-            .join("")
-            .trim();
-          if (text) items.push(text);
-        }
-      }
-    }
-  }
-  return items;
-}
-
-// Helper: Highlight keyword in orange
-function renderHeadingWithOrange(text: string, highlightWord?: string) {
-  if (!text) return null;
-  if (!highlightWord || !text.toLowerCase().includes(highlightWord.toLowerCase())) {
-    return text;
-  }
-  const regex = new RegExp(`(${highlightWord})`, "i");
-  const parts = text.split(regex);
-  return parts.map((part, index) =>
-    part.toLowerCase() === highlightWord.toLowerCase() ? (
-      <span key={index} className="text-[#f48120]">
-        {part}
-      </span>
-    ) : (
-      part
-    )
-  );
-}
 
 export default function EventsHolidaysFramework({
   onTabChange,
@@ -192,18 +67,11 @@ export default function EventsHolidaysFramework({
   initialData,
 }: EventsHolidaysFrameworkProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [data, setData] = useState<any>(initialData || null);
+  const [fetchedData, setData] = useState<any>(null);
+  const data = initialData ?? fetchedData;
   const [isLoading, setIsLoading] = useState<boolean>(!initialData);
   const [zoomImage, setZoomImage] = useState<{ src: string; title: string } | null>(null);
   const [activeDeepDiveIndex, setActiveDeepDiveIndex] = useState<number>(0);
-
-  // Sync state if initialData prop changes
-  const [prevInitialData, setPrevInitialData] = useState(initialData);
-  if (initialData !== prevInitialData) {
-    setPrevInitialData(initialData);
-    setData(initialData);
-    setIsLoading(false);
-  }
 
   // Handle escape key to close zoom modal
   useEffect(() => {
@@ -244,7 +112,7 @@ export default function EventsHolidaysFramework({
     setOpenFaq(openFaq === index ? null : index);
   };
 
-  if (isLoading || !data) {
+  if ((!initialData && isLoading) || !data) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center font-montserrat">
         <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-4"></div>

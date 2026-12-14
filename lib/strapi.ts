@@ -32,7 +32,7 @@ export function getStrapiHeaders(): HeadersInit {
 }
 
 // In-memory cache for graceful fallback when Strapi restarts or has transient 502/503 errors
-const strapiMemoryCache = new Map<string, any>()
+const strapiMemoryCache = new Map<string, unknown>()
 
 /**
  * Fetch data from Strapi with proper error handling, auto-retries on 502/503, and memory fallback
@@ -45,7 +45,7 @@ export async function fetchStrapi<T = any>(
     const url = getStrapiUrl(endpoint)
     const headers = getStrapiHeaders()
     const maxRetries = 2
-    let lastError: any = null
+    let lastError: unknown = null
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
@@ -91,17 +91,23 @@ export async function fetchStrapi<T = any>(
                 strapiMemoryCache.set(endpoint, json)
             }
             return json as T
-        } catch (error: any) {
+        } catch (error: unknown) {
+            const errorDetails =
+                typeof error === 'object' && error !== null
+                    ? error as { digest?: unknown; message?: unknown; name?: unknown }
+                    : undefined
+
             // Next.js internal control-flow errors (like DYNAMIC_SERVER_USAGE) must be re-thrown
             if (
-                error?.digest === 'DYNAMIC_SERVER_USAGE' ||
-                error?.message?.includes('Dynamic server usage')
+                errorDetails?.digest === 'DYNAMIC_SERVER_USAGE' ||
+                (typeof errorDetails?.message === 'string' &&
+                    errorDetails.message.includes('Dynamic server usage'))
             ) {
                 throw error
             }
 
             // If request was aborted by AbortSignal, don't retry with same aborted signal
-            if (error?.name === 'AbortError' || options.signal?.aborted) {
+            if (errorDetails?.name === 'AbortError' || options.signal?.aborted) {
                 lastError = error
                 break
             }
@@ -148,6 +154,37 @@ export interface StrapiMediaItem {
     alt: string
 }
 
+type StrapiRecord = Record<string, unknown>
+
+function isRecord(value: unknown): value is StrapiRecord {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function toStrapiMediaItem(value: unknown, fallbackId: number): StrapiMediaItem | null {
+    if (!isRecord(value)) return null
+
+    const attributes = isRecord(value.attributes) ? value.attributes : undefined
+    const url = typeof value.url === 'string'
+        ? value.url
+        : typeof attributes?.url === 'string'
+            ? attributes.url
+            : undefined
+    if (!url) return null
+
+    const id = typeof value.id === 'string' || typeof value.id === 'number'
+        ? value.id
+        : fallbackId
+    const alternativeText = value.alternativeText ?? attributes?.alternativeText
+    const name = value.name ?? attributes?.name
+    const alt = typeof alternativeText === 'string'
+        ? alternativeText
+        : typeof name === 'string'
+            ? name
+            : ''
+
+    return { id, url, alt }
+}
+
 /**
  * Extract an array of media objects from Strapi media fields.
  * Supports:
@@ -155,60 +192,34 @@ export interface StrapiMediaItem {
  * - Strapi Single Media (single object with url)
  * - Strapi v4 wrapper with .data (array or object with attributes)
  */
-export function extractStrapiMediaList(mediaField: any): StrapiMediaItem[] {
+export function extractStrapiMediaList(mediaField: unknown): StrapiMediaItem[] {
     if (!mediaField) return []
 
     // 1. Direct Array of media items (Strapi Multiple Media)
     if (Array.isArray(mediaField)) {
         return mediaField
-            .map((item, idx) => {
-                if (!item) return null
-                const url = item.url || item.attributes?.url
-                if (!url) return null
-                return {
-                    id: item.id ?? idx,
-                    url,
-                    alt: item.alternativeText || item.name || item.attributes?.alternativeText || item.attributes?.name || '',
-                }
-            })
+            .map(toStrapiMediaItem)
             .filter((item): item is StrapiMediaItem => Boolean(item))
     }
 
     // 2. Strapi v4 wrapper with data
-    if (mediaField.data) {
-        if (Array.isArray(mediaField.data)) {
-            return mediaField.data
-                .map((item: any, idx: number) => {
-                    if (!item) return null
-                    const url = item.attributes?.url || item.url
-                    if (!url) return null
-                    return {
-                        id: item.id ?? idx,
-                        url,
-                        alt: item.attributes?.alternativeText || item.attributes?.name || item.name || '',
-                    }
-                })
-                .filter((item: any): item is StrapiMediaItem => Boolean(item))
-        }
-        if (typeof mediaField.data === 'object') {
-            const url = mediaField.data.attributes?.url || mediaField.data.url
-            if (url) {
-                return [{
-                    id: mediaField.data.id ?? 0,
-                    url,
-                    alt: mediaField.data.attributes?.alternativeText || mediaField.data.attributes?.name || '',
-                }]
-            }
-        }
+    if (!isRecord(mediaField)) return []
+
+    const data = mediaField.data
+    if (Array.isArray(data)) {
+        return data
+            .map(toStrapiMediaItem)
+            .filter((item): item is StrapiMediaItem => Boolean(item))
+    }
+    if (isRecord(data)) {
+        const mediaItem = toStrapiMediaItem(data, 0)
+        if (mediaItem) return [mediaItem]
     }
 
     // 3. Single object with .url
-    if (typeof mediaField === 'object' && mediaField.url) {
-        return [{
-            id: mediaField.id ?? 0,
-            url: mediaField.url,
-            alt: mediaField.alternativeText || mediaField.name || '',
-        }]
+    const mediaItem = toStrapiMediaItem(mediaField, 0)
+    if (mediaItem) {
+        return [mediaItem]
     }
 
     return []

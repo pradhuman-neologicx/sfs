@@ -91,8 +91,7 @@ sfs-ui/
 │   ├── terms-and-conditions/         # /terms-and-conditions user agreement
 │   ├── delete-account/               # /delete-account compliance flow for mobile apps
 │   ├── new-home/                     # Modern V2 home layout module
-│   ├── home/                         # Legacy V1 home page route
-│   └── api/                          # 36 API Route Handlers (Server-side Strapi Proxies)
+│   └── api/                          # API Route Handlers (CMS proxies and application endpoints)
 │       ├── offerings/                # Offerings data proxy
 │       ├── main-hero/                # Hero section proxy
 │       ├── testimonials/             # Client testimonials proxy
@@ -188,7 +187,7 @@ sfs-ui/
 │   ├── migrate-strapi.js             # Export/import utility to migrate Strapi data
 │   └── strapi-export/                # Local cache of exported Strapi content
 │
-├── .env.example                      # Documented environment variables template
+├── .env.example                      # Runtime and migration environment template
 ├── Jenkinsfile                       # CI/CD automated deployment pipeline
 ├── next.config.mjs                   # Next.js build configuration (Turbopack, images)
 ├── package.json                      # Dependencies and npm script definitions
@@ -295,7 +294,7 @@ sequenceDiagram
 
 ## 🔌 API Proxy Routes Reference
 
-The project includes 36 optimized route handlers inside `app/api/`:
+The project includes 40 route handlers inside `app/api/`. The table below lists selected examples; consult `app/api/` for the complete and current route list. Some page data is fetched directly from server components or client components rather than through these handlers, so this is not a complete map of all Strapi access.
 
 | API Route | Strapi Target Endpoint | Primary Consumer |
 | :--- | :--- | :--- |
@@ -322,8 +321,8 @@ The project includes 36 optimized route handlers inside `app/api/`:
 ## 🚀 Getting Started & Local Setup
 
 ### Prerequisites
-- **Node.js**: `v18.17.0` or higher (Node 20+ recommended)
-- **Package Manager**: `npm` (v9+) or `yarn` / `pnpm`
+- **Node.js**: Node 22 is used by the Jenkins deployment pipeline; use Node 22 locally for parity.
+- **Package Manager**: npm (the repository includes `package-lock.json`).
 
 ### Step 1: Clone & Install Dependencies
 ```bash
@@ -338,12 +337,20 @@ Copy the documented `.env.example` file to `.env.local`:
 cp .env.example .env.local
 ```
 
-Open `.env.local` and verify the values:
+Open `.env.local` and configure the values required by the features you use:
 ```env
 NEXT_PUBLIC_STRAPI_BASE_URL=https://strapi.schoolforschools.ai
 NEW_STRAPI_URL=https://strapi.schoolforschools.ai
 NEW_STRAPI_API_TOKEN=your-token-if-needed
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=your-smtp-user
+SMTP_PASS=your-smtp-password-or-app-password
+SMTP_TO_EMAIL=recipient@example.com
 ```
+
+The SMTP settings are required for successful contact-form email delivery. Keep credentials in the deployment environment or an ignored `.env.local`; never commit them. `NEW_STRAPI_API_TOKEN` is server-side configuration despite its name and should not be given a `NEXT_PUBLIC_` prefix.
 
 ### Step 3: Run the Development Server
 ```bash
@@ -370,10 +377,16 @@ npm run start
 | Variable Name | Required? | Default / Example Value | Description |
 | :--- | :---: | :--- | :--- |
 | `NEXT_PUBLIC_STRAPI_BASE_URL` | **Yes** | `https://strapi.schoolforschools.ai` | Primary base URL for Strapi CMS API and media assets. |
-| `NEW_STRAPI_URL` | **Yes** | `https://strapi.schoolforschools.ai` | Target URL used by migration scripts and fallback API handlers. |
-| `NEW_STRAPI_API_TOKEN` | Optional | `Bearer string...` | Strapi API Token with permissions to query draft and published data. |
-| `OLD_STRAPI_URL` | Optional | `https://career.tech4bizsolutions.com` | Source Strapi server used only when running migration scripts. |
-| `VERCEL` | Optional | `1` or `0` | Flag to enable `@vercel/analytics` when hosted on Vercel infrastructure. |
+| `NEW_STRAPI_URL` | Feature-dependent | Strapi URL | Used by selected legacy API handlers and migration scripts; the shared Strapi client uses `NEXT_PUBLIC_STRAPI_BASE_URL`. |
+| `NEW_STRAPI_API_TOKEN` | Feature-dependent | Empty | Server-side Strapi bearer token used by the shared client and migration scripts. Supply it when the configured endpoints require authentication. |
+| `OLD_STRAPI_URL` | Migration only | Source Strapi URL | Source server used by migration scripts. The migration script reads this variable; it is not a general runtime CMS setting. |
+| `SMTP_HOST` | Contact email | `smtp.gmail.com` | SMTP server hostname. |
+| `SMTP_PORT` | Contact email | `465` | SMTP server port. |
+| `SMTP_SECURE` | Contact email | `true` | Whether to use a secure SMTP connection. |
+| `SMTP_USER` | Contact email | `info@schoolforschools.ai` | SMTP account username. |
+| `SMTP_PASS` | Contact email | Set privately | SMTP password or provider app password. Required for email delivery. |
+| `SMTP_TO_EMAIL` | Contact email | `info@schoolforschools.ai` | Recipient for contact submissions. |
+| `VERCEL` | Optional | Platform-provided | The root layout checks this value before rendering Vercel Analytics. |
 
 ---
 
@@ -465,10 +478,10 @@ The repository includes a production-ready declarative `Jenkinsfile` for automat
 7. **Email Notifications**: Dispatches build success/failure summaries with Git commit metadata.
 
 ### Deployment on Vercel
-This project is fully compatible with Vercel:
+The repository includes a Jenkins deployment pipeline. Vercel compatibility should be confirmed against the current environment variables and route behavior before adopting it:
 1. Connect the Git repository to Vercel.
 2. Ensure framework preset is **Next.js**.
-3. Add the environment variables from `.env.example` in the Vercel Project Settings.
+3. Add the required runtime variables documented above in Vercel Project Settings.
 4. Deploy!
 
 ---
