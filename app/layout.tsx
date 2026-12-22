@@ -81,7 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/images/logo.png" as="image" fetchPriority="high" />
         <link rel="preload" href="/images/banner vector.svg" as="image" type="image/svg+xml" fetchPriority="high" />
       </head>
-      <body className="font-sans antialiased scrollbar-hide">
+      <body className="font-sans antialiased scrollbar-hide" suppressHydrationWarning>
         <DeferredAnalytics />
         <noscript>
           <iframe
