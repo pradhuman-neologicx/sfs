@@ -1,0 +1,39 @@
+name: Deploy SFS UI Frontend
+
+on:
+  push:
+    branches:
+      - dev-frontend
+
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to Ubuntu Server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          fingerprint: ${{ secrets.SERVER_HOST_FINGERPRINT }}
+          script: |
+            set -e
+
+            cd /home/ubuntu/sfs-ui
+
+            git fetch origin
+            git reset --hard origin/dev-frontend
+
+            export NVM_DIR="$HOME/.nvm"
+            source "$NVM_DIR/nvm.sh"
+
+            npm ci
+            npm run build
+
+            pm2 restart sfs-ui --update-env
+            pm2 save
+
+            echo "Frontend deployment successful!"
