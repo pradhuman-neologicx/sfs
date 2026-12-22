@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import React, { useState, useEffect, useMemo } from "react"
-import Image from "next/image"
-import Link from "next/link"
+import React, { useState, useEffect, useMemo } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,7 +19,7 @@ import {
   ChevronDown,
   XCircle,
   Share2,
-} from "lucide-react"
+} from "lucide-react";
 import {
   CHAPTERS,
   CORE_PILLARS,
@@ -28,160 +28,183 @@ import {
   findChapterBySlug,
   parseStrapiFaqs,
   type StrapiFaqItem,
-} from "@/lib/blog-data"
-import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi"
-import ErpGetDemoSection from "@/components/new-home/erp-get-demo-section"
-import Footer from "@/components/new-home/footer"
-import BlogSearchModal from "@/components/blog/blog-search-modal"
-import BlogAskAiWidget from "@/components/blog/blog-ask-ai-widget"
+} from "@/lib/blog-data";
+import { fetchStrapi, getStrapiMediaUrl } from "@/lib/strapi";
+import ErpGetDemoSection from "@/components/new-home/erp-get-demo-section";
+import Footer from "@/components/new-home/footer";
+import BlogSearchModal from "@/components/blog/blog-search-modal";
+import BlogAskAiWidget from "@/components/blog/blog-ask-ai-widget";
 import { renderStrapiContent } from "@/components/blog/blog-content-renderer";
 
 interface BlogChapterDetailProps {
-  slug: string
-  initialBlogScreens?: any[]
-  initialStrapiData?: any
+  slug: string;
+  initialBlogScreens?: any[];
+  initialStrapiData?: any;
 }
-
 
 export default function BlogChapterDetail({
   slug,
   initialBlogScreens,
   initialStrapiData,
 }: BlogChapterDetailProps) {
-  const [copied, setCopied] = useState(false)
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0)
+  const [copied, setCopied] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  const initialList = initialBlogScreens || (initialStrapiData ? (Array.isArray(initialStrapiData) ? initialStrapiData : [initialStrapiData]) : null)
-  const [blogScreens, setBlogScreens] = useState<any[] | null>(initialList)
-  const [strapiFaqs, setStrapiFaqs] = useState<StrapiFaqItem[] | null>(null)
+  const initialList =
+    initialBlogScreens ||
+    (initialStrapiData
+      ? Array.isArray(initialStrapiData)
+        ? initialStrapiData
+        : [initialStrapiData]
+      : null);
+  const [blogScreens, setBlogScreens] = useState<any[] | null>(initialList);
+  const [strapiFaqs, setStrapiFaqs] = useState<StrapiFaqItem[] | null>(null);
 
-  const chapter = findChapterBySlug(slug)
-  const isCorePillars = slug === "core-pillars" || slug === "everyday-management-pillars"
-  const isComparison = slug === "comparison" || slug === "schoolsos-vs-traditional"
-  const isFaqs = slug === "faqs" || slug === "frequently-asked-questions"
+  const chapter = findChapterBySlug(slug);
+  const isCorePillars =
+    slug === "core-pillars" || slug === "everyday-management-pillars";
+  const isComparison =
+    slug === "comparison" || slug === "schoolsos-vs-traditional";
+  const isFaqs = slug === "faqs" || slug === "frequently-asked-questions";
 
   useEffect(() => {
-    let isMounted = true
+    let isMounted = true;
 
     if (!blogScreens || blogScreens.length === 0) {
       async function loadStrapi() {
         try {
-          const res = await fetchStrapi<any>("/api/blog-screens?populate=*")
+          const res = await fetchStrapi<any>("/api/blog-screens?populate=*");
           if (isMounted && res?.data) {
-            const list = Array.isArray(res.data) ? res.data : [res.data]
+            const list = Array.isArray(res.data) ? res.data : [res.data];
             if (list.length > 0) {
-              setBlogScreens(list)
-              return
+              setBlogScreens(list);
+              return;
             }
           }
-          const localRes = await fetch("/api/blog-screens")
+          const localRes = await fetch("/api/blog-screens");
           if (localRes.ok) {
-            const localJson = await localRes.json()
+            const localJson = await localRes.json();
             if (isMounted && localJson?.data) {
-              const list = Array.isArray(localJson.data) ? localJson.data : [localJson.data]
+              const list = Array.isArray(localJson.data)
+                ? localJson.data
+                : [localJson.data];
               if (list.length > 0) {
-                setBlogScreens(list)
+                setBlogScreens(list);
               }
             }
           }
         } catch (err) {
-          console.error("Failed to load strapi data in BlogChapterDetail:", err)
+          console.error(
+            "Failed to load strapi data in BlogChapterDetail:",
+            err,
+          );
         }
       }
-      loadStrapi()
+      loadStrapi();
     }
 
     if (isFaqs) {
       async function loadFaqs() {
         try {
-          const res = await fetchStrapi<any>("/api/blog-frequently-asked-questions?populate=*")
-          const parsed = parseStrapiFaqs(res)
+          const res = await fetchStrapi<any>(
+            "/api/blog-frequently-asked-questions?populate=*",
+          );
+          const parsed = parseStrapiFaqs(res);
           if (isMounted && parsed.length > 0) {
-            setStrapiFaqs(parsed)
-            return
+            setStrapiFaqs(parsed);
+            return;
           }
-          const localRes = await fetch("/api/blog-faqs")
+          const localRes = await fetch("/api/blog-faqs");
           if (localRes.ok) {
-            const localJson = await localRes.json()
-            const localParsed = parseStrapiFaqs(localJson)
+            const localJson = await localRes.json();
+            const localParsed = parseStrapiFaqs(localJson);
             if (isMounted && localParsed.length > 0) {
-              setStrapiFaqs(localParsed)
+              setStrapiFaqs(localParsed);
             }
           }
         } catch (err) {
-          console.error("Failed to load FAQs in BlogChapterDetail:", err)
+          console.error("Failed to load FAQs in BlogChapterDetail:", err);
         }
       }
-      loadFaqs()
+      loadFaqs();
     }
 
     return () => {
-      isMounted = false
-    }
-  }, [blogScreens, isFaqs])
+      isMounted = false;
+    };
+  }, [blogScreens, isFaqs]);
 
   // Find matching Strapi entry for current chapter/slug
   const currentStrapiMatch = blogScreens?.find((item: any) => {
-    const s = (item.SLUG || item.slug || "").toLowerCase().trim()
-    const currentSlug = slug.toLowerCase().trim()
+    const s = (item.SLUG || item.slug || "").toLowerCase().trim();
+    const currentSlug = slug.toLowerCase().trim();
     return (
       s === currentSlug ||
-      (chapter && (
-        s === chapter.slug.toLowerCase().trim() ||
-        s === chapter.id.toLowerCase().trim() ||
-        chapter.aliases?.some((a) => a.toLowerCase().trim() === s)
-      ))
-    )
-  })
+      (chapter &&
+        (s === chapter.slug.toLowerCase().trim() ||
+          s === chapter.id.toLowerCase().trim() ||
+          chapter.aliases?.some((a) => a.toLowerCase().trim() === s)))
+    );
+  });
 
   const strapiItem = currentStrapiMatch?.attributes
     ? { ...currentStrapiMatch.attributes, ...currentStrapiMatch }
-    : currentStrapiMatch
+    : currentStrapiMatch;
 
   // Find the resolved chapter (either direct or by matching strapi item)
   const currentChapter =
     chapter ||
     CHAPTERS.find((c, idx) => {
-      const sItem = blogScreens?.[idx]
-      if (!sItem) return false
-      const s = (sItem.SLUG || sItem.slug || "").toLowerCase().trim()
-      return s === slug.toLowerCase().trim()
-    })
+      const sItem = blogScreens?.[idx];
+      if (!sItem) return false;
+      const s = (sItem.SLUG || sItem.slug || "").toLowerCase().trim();
+      return s === slug.toLowerCase().trim();
+    });
 
   // Dynamically compute all cards from live Strapi data (fallback to CHAPTERS)
   const allCards = useMemo(() => {
     if (blogScreens && blogScreens.length > 0) {
       return blogScreens.map((item: any, idx: number) => {
-        const data = item?.attributes ? { ...item.attributes, id: item.id, documentId: item.documentId } : item
-        const s = (data.SLUG || data.slug || "").toLowerCase().trim()
+        const data = item?.attributes
+          ? { ...item.attributes, id: item.id, documentId: item.documentId }
+          : item;
+        const s = (data.SLUG || data.slug || "").toLowerCase().trim();
         const matched = CHAPTERS.find((c) => {
-          const cSlug = c.slug.toLowerCase().trim()
-          const cId = c.id.toLowerCase().trim()
-          return s === cSlug || s === cId || c.aliases?.some((a) => a.toLowerCase().trim() === s)
-        })
+          const cSlug = c.slug.toLowerCase().trim();
+          const cId = c.id.toLowerCase().trim();
+          return (
+            s === cSlug ||
+            s === cId ||
+            c.aliases?.some((a) => a.toLowerCase().trim() === s)
+          );
+        });
 
-        let imgUrl: string | null = null
+        let imgUrl: string | null = null;
         if (data.coverImage) {
           const raw =
             data.coverImage?.url ||
             data.coverImage?.data?.attributes?.url ||
-            (typeof data.coverImage === "string" ? data.coverImage : "")
-          if (raw) imgUrl = getStrapiMediaUrl(raw)
+            (typeof data.coverImage === "string" ? data.coverImage : "");
+          if (raw) imgUrl = getStrapiMediaUrl(raw);
         } else if (matched?.image) {
-          imgUrl = matched.image
+          imgUrl = matched.image;
         }
 
         return {
           id: data.id || data.documentId || `card-${idx}`,
           slug: data.SLUG || data.slug || matched?.slug || `chapter-${idx + 1}`,
-          title: data.Title || data.title || matched?.title || "Untitled Guide Section",
+          title:
+            data.Title ||
+            data.title ||
+            matched?.title ||
+            "Untitled Guide Section",
           category: data.category || data.Category || matched?.category || "",
           readTime: data.readTime || data.read_time || matched?.readTime || "",
           imageUrl: imgUrl,
           chapterNum: String(idx + 1).padStart(2, "0"),
-        }
-      })
+        };
+      });
     }
     return CHAPTERS.map((c, idx) => ({
       id: c.id,
@@ -191,49 +214,60 @@ export default function BlogChapterDetail({
       readTime: c.readTime,
       imageUrl: c.image,
       chapterNum: c.chapterNum || String(idx + 1).padStart(2, "0"),
-    }))
-  }, [blogScreens])
+    }));
+  }, [blogScreens]);
 
-  const currentCardSlug = (strapiItem?.SLUG || strapiItem?.slug || currentChapter?.slug || slug || "").toLowerCase().trim()
-  const unselectedChapters = allCards.filter(
-    (c) => c.slug.toLowerCase().trim() !== currentCardSlug
+  const currentCardSlug = (
+    strapiItem?.SLUG ||
+    strapiItem?.slug ||
+    currentChapter?.slug ||
+    slug ||
+    ""
   )
+    .toLowerCase()
+    .trim();
+  const unselectedChapters = allCards.filter(
+    (c) => c.slug.toLowerCase().trim() !== currentCardSlug,
+  );
 
-  const currentStrapiIndex = blogScreens?.findIndex((item: any) => {
-    const s = (item.SLUG || item.slug || "").toLowerCase().trim()
-    return s === currentCardSlug
-  }) ?? -1
+  const currentStrapiIndex =
+    blogScreens?.findIndex((item: any) => {
+      const s = (item.SLUG || item.slug || "").toLowerCase().trim();
+      return s === currentCardSlug;
+    }) ?? -1;
 
   const chapterNumDisplay =
     currentChapter?.chapterNum ||
-    (currentStrapiIndex >= 0 ? String(currentStrapiIndex + 1).padStart(2, "0") : "")
+    (currentStrapiIndex >= 0
+      ? String(currentStrapiIndex + 1).padStart(2, "0")
+      : "");
 
   const copyUrlToClipboard = () => {
     if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2500)
+      navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
     }
-  }
+  };
 
   const currentTitle = strapiItem?.Title
     ? strapiItem.Title
     : currentChapter
-    ? currentChapter.title
-    : isCorePillars
-    ? "6 Core Everyday Management Pillars"
-    : isComparison
-    ? "SchoolsOS vs Traditional Administration"
-    : isFaqs
-    ? "11 Frequently Asked Questions"
-    : "Guide Chapter"
+      ? currentChapter.title
+      : isCorePillars
+        ? "6 Core Everyday Management Pillars"
+        : isComparison
+          ? "SchoolsOS vs Traditional Administration"
+          : isFaqs
+            ? "11 Frequently Asked Questions"
+            : "Guide Chapter";
 
   return (
     <div className="min-h-screen bg-[#FBFBFC] text-neutral-900 font-sans selection:bg-[#F48120]/15 selection:text-[#F48120] pt-16">
       {/* ========================================================================= */}
       {/* 1. TOP SUB-NAVBAR WITH BACK BUTTON & SHARE                                */}
       {/* ========================================================================= */}
-      <div className="sticky top-16 z-30 w-full bg-white/95 backdrop-blur-md border-b border-neutral-200/80 shadow-2xs">
+      <div className="relative z-10 w-full bg-white/95 backdrop-blur-md border-b border-neutral-200/80 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
           {/* Back button */}
           <Link
@@ -302,35 +336,49 @@ export default function BlogChapterDetail({
                   {/* Category & Title */}
                   <div className="flex flex-col gap-2.5">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#f48120]">
-                      {chapterNumDisplay ? `CHAPTER ${chapterNumDisplay} • ` : ""}
-                      {strapiItem.category || currentChapter?.category || "GUIDE SECTION"}
+                      {chapterNumDisplay
+                        ? `CHAPTER ${chapterNumDisplay} • `
+                        : ""}
+                      {strapiItem.category ||
+                        currentChapter?.category ||
+                        "GUIDE SECTION"}
                     </span>
                     <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-neutral-900 tracking-tight leading-tight">
-                      {strapiItem.Title || currentChapter?.longTitle || currentChapter?.title}
+                      {strapiItem.Title ||
+                        currentChapter?.longTitle ||
+                        currentChapter?.title}
                     </h1>
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       <span>October 2024</span>
                       <span>&bull;</span>
-                      <span>{strapiItem.readTime || currentChapter?.readTime || "2 min read"}</span>
+                      <span>
+                        {strapiItem.readTime ||
+                          currentChapter?.readTime ||
+                          "2 min read"}
+                      </span>
                       <span>&bull;</span>
-                      <span className="text-neutral-700 font-semibold">School For Schools</span>
+                      <span className="text-neutral-700 font-semibold">
+                        School For Schools
+                      </span>
                     </div>
                   </div>
 
                   {/* Featured Image - STRICTLY only render if uploaded in Strapi */}
                   {(() => {
-                    let featuredImageUrl: string | null = null
+                    let featuredImageUrl: string | null = null;
                     if (strapiItem.coverImage) {
                       const raw =
                         strapiItem.coverImage?.url ||
                         strapiItem.coverImage?.data?.attributes?.url ||
-                        (typeof strapiItem.coverImage === "string" ? strapiItem.coverImage : "")
+                        (typeof strapiItem.coverImage === "string"
+                          ? strapiItem.coverImage
+                          : "");
                       if (raw) {
-                        featuredImageUrl = getStrapiMediaUrl(raw)
+                        featuredImageUrl = getStrapiMediaUrl(raw);
                       }
                     }
 
-                    if (!featuredImageUrl) return null
+                    if (!featuredImageUrl) return null;
 
                     return (
                       <div className="w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl bg-[#F6F4EE] border border-neutral-200/80 relative overflow-hidden flex items-center justify-center p-4 sm:p-6">
@@ -343,7 +391,7 @@ export default function BlogChapterDetail({
                           priority
                         />
                       </div>
-                    )
+                    );
                   })()}
 
                   {/* Share button row */}
@@ -355,21 +403,39 @@ export default function BlogChapterDetail({
                       <Share2 className="w-3.5 h-3.5" />
                       <span>{copied ? "Link Copied!" : "Share Chapter"}</span>
                     </button>
-                    <span className="text-xs text-neutral-400 italic">SchoolsOS Architecture</span>
+                    <span className="text-xs text-neutral-400 italic">
+                      SchoolsOS Architecture
+                    </span>
                   </div>
 
                   {/* Editorial Prose from Strapi */}
-                  {strapiItem.content && (
-                    <div className="space-y-5 text-sm sm:text-base text-neutral-700 leading-relaxed font-normal">
-                      {renderStrapiContent(strapiItem.content, strapiItem.Title)}
-                    </div>
-                  )}
+                  {(() => {
+                    const hasContent = Array.isArray(strapiItem.content)
+                      ? strapiItem.content.length > 0
+                      : typeof strapiItem.content === "string"
+                        ? strapiItem.content.trim().length > 0
+                        : false;
 
-                  {!strapiItem.content && (
-                    <div className="py-8 text-neutral-500 text-sm leading-relaxed">
-                      <p>{strapiItem.Brief_Information || "Detailed content for this guide section will be published soon."}</p>
-                    </div>
-                  )}
+                    if (hasContent) {
+                      return (
+                        <div className="space-y-5 text-sm sm:text-base text-neutral-700 leading-relaxed font-normal">
+                          {renderStrapiContent(
+                            strapiItem.content,
+                            strapiItem.Title,
+                          )}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="py-8 text-neutral-500 text-sm leading-relaxed">
+                        <p>
+                          {strapiItem.Brief_Information ||
+                            "Detailed content for this guide section will be published soon."}
+                        </p>
+                      </div>
+                    );
+                  })()}
                 </article>
               )}
 
@@ -389,7 +455,9 @@ export default function BlogChapterDetail({
                       <span>&bull;</span>
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
-                      <span className="text-neutral-700 font-semibold">School For Schools</span>
+                      <span className="text-neutral-700 font-semibold">
+                        School For Schools
+                      </span>
                     </div>
                   </div>
 
@@ -402,24 +470,47 @@ export default function BlogChapterDetail({
                       <Share2 className="w-3.5 h-3.5" />
                       <span>{copied ? "Link Copied!" : "Share Chapter"}</span>
                     </button>
-                    <span className="text-xs text-neutral-400 italic">SchoolsOS Architecture</span>
+                    <span className="text-xs text-neutral-400 italic">
+                      SchoolsOS Architecture
+                    </span>
                   </div>
 
                   <div className="space-y-5 text-sm sm:text-base text-neutral-700 leading-relaxed font-normal">
                     <p>
-                      Running a school involves far more than delivering lessons in a classroom. Every day, school leaders, administrators and teachers manage attendance, timetables, student information, academic progress, communication, transport and countless other activities that keep the institution moving.
+                      Running a school involves far more than delivering lessons
+                      in a classroom. Every day, school leaders, administrators
+                      and teachers manage attendance, timetables, student
+                      information, academic progress, communication, transport
+                      and countless other activities that keep the institution
+                      moving.
                     </p>
                     <p>
-                      When these processes are spread across paperwork, spreadsheets and disconnected systems, even simple tasks can become unnecessarily time-consuming.
+                      When these processes are spread across paperwork,
+                      spreadsheets and disconnected systems, even simple tasks
+                      can become unnecessarily time-consuming.
                     </p>
                     <p>
-                      <strong className="text-neutral-900 font-bold">School For Schools</strong> is an education technology company focused on helping schools bring technology and learning together. Through <strong className="text-neutral-900 font-bold">SchoolsOS</strong>, its school management ecosystem, School For Schools aims to make everyday school operations simpler, more connected and easier for administrators, teachers, students and parents to navigate.
+                      <strong className="text-neutral-900 font-bold">
+                        School For Schools
+                      </strong>{" "}
+                      is an education technology company focused on helping
+                      schools bring technology and learning together. Through{" "}
+                      <strong className="text-neutral-900 font-bold">
+                        SchoolsOS
+                      </strong>
+                      , its school management ecosystem, School For Schools aims
+                      to make everyday school operations simpler, more connected
+                      and easier for administrators, teachers, students and
+                      parents to navigate.
                     </p>
 
                     {/* Pull Quote */}
                     <div className="relative my-4 p-5 sm:p-6 rounded-2xl bg-orange-50/60 border-l-4 border-[#f48120] border-y border-r border-orange-200/60">
                       <blockquote className="text-base sm:text-lg font-serif italic text-neutral-900 leading-relaxed">
-                        &ldquo;Instead of treating technology as another layer of complexity, the idea is straightforward: give schools practical digital tools that support the people who use them every day.&rdquo;
+                        &ldquo;Instead of treating technology as another layer
+                        of complexity, the idea is straightforward: give schools
+                        practical digital tools that support the people who use
+                        them every day.&rdquo;
                       </blockquote>
                       <div className="mt-2 text-xs uppercase font-mono tracking-wider text-[#f48120] font-bold">
                         Core Guiding Principle &bull; SchoolsOS Architecture
@@ -427,10 +518,22 @@ export default function BlogChapterDetail({
                     </div>
 
                     <p>
-                      School For Schools is built around the evolving needs of modern schools. Education is changing quickly. Parents expect timely information, teachers are balancing classroom responsibilities with administrative work, and school leaders need easier access to reliable information while students grow up in an increasingly digital and AI-driven world.
+                      School For Schools is built around the evolving needs of
+                      modern schools. Education is changing quickly. Parents
+                      expect timely information, teachers are balancing
+                      classroom responsibilities with administrative work, and
+                      school leaders need easier access to reliable information
+                      while students grow up in an increasingly digital and
+                      AI-driven world.
                     </p>
                     <p>
-                      Its broader vision is reflected in its message of allowing technology and learning to evolve <em className="text-neutral-900 font-medium">hand in hand</em>, positioning technology as something that works alongside education rather than distract from it.
+                      Its broader vision is reflected in its message of allowing
+                      technology and learning to evolve{" "}
+                      <em className="text-neutral-900 font-medium">
+                        hand in hand
+                      </em>
+                      , positioning technology as something that works alongside
+                      education rather than distract from it.
                     </p>
                   </div>
                 </article>
@@ -450,7 +553,9 @@ export default function BlogChapterDetail({
                       <span>&bull;</span>
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
-                      <span className="text-neutral-700 font-semibold">School For Schools</span>
+                      <span className="text-neutral-700 font-semibold">
+                        School For Schools
+                      </span>
                     </div>
                   </div>
 
@@ -462,20 +567,29 @@ export default function BlogChapterDetail({
                             <XCircle className="w-4 h-4" />
                           </div>
                           <div>
-                            <h3 className="text-sm font-bold text-neutral-900">The Disconnected Morning</h3>
-                            <p className="text-[11px] text-rose-600 font-medium">Friction across separate tools</p>
+                            <h3 className="text-sm font-bold text-neutral-900">
+                              The Disconnected Morning
+                            </h3>
+                            <p className="text-[11px] text-rose-600 font-medium">
+                              Friction across separate tools
+                            </p>
                           </div>
                         </div>
                         <p className="text-xs text-neutral-600 leading-relaxed">
-                          Teachers record attendance, check timetables, communicate notices, and review assignments across different apps. Staff spend valuable time finding information instead of acting on it.
+                          Teachers record attendance, check timetables,
+                          communicate notices, and review assignments across
+                          different apps. Staff spend valuable time finding
+                          information instead of acting on it.
                         </p>
                       </div>
                       <ul className="text-[11px] space-y-1.5 text-neutral-600 pt-2 border-t border-rose-100">
                         <li className="flex items-center gap-1.5 text-rose-600">
-                          <span>✕</span> Repeatedly moving between registers &amp; apps
+                          <span>✕</span> Repeatedly moving between registers
+                          &amp; apps
                         </li>
                         <li className="flex items-center gap-1.5 text-rose-600">
-                          <span>✕</span> Information stored in isolated spreadsheets
+                          <span>✕</span> Information stored in isolated
+                          spreadsheets
                         </li>
                       </ul>
                     </div>
@@ -487,20 +601,29 @@ export default function BlogChapterDetail({
                             <CheckCircle2 className="w-4 h-4" />
                           </div>
                           <div>
-                            <h3 className="text-sm font-bold text-neutral-900">What is SchoolsOS?</h3>
-                            <p className="text-[11px] text-[#f48120] font-semibold">Unified school ecosystem</p>
+                            <h3 className="text-sm font-bold text-neutral-900">
+                              What is SchoolsOS?
+                            </h3>
+                            <p className="text-[11px] text-[#f48120] font-semibold">
+                              Unified school ecosystem
+                            </p>
                           </div>
                         </div>
                         <p className="text-xs text-neutral-600 leading-relaxed">
-                          SchoolsOS connects important academic and administrative activities within a unified system, bringing students, parents and teachers together on a single platform.
+                          SchoolsOS connects important academic and
+                          administrative activities within a unified system,
+                          bringing students, parents and teachers together on a
+                          single platform.
                         </p>
                       </div>
                       <ul className="text-[11px] space-y-1.5 text-neutral-600 pt-2 border-t border-orange-100">
                         <li className="flex items-center gap-1.5 text-emerald-600 font-semibold">
-                          <Check className="w-3.5 h-3.5" /> Integrated attendance, timetable &amp; transport
+                          <Check className="w-3.5 h-3.5" /> Integrated
+                          attendance, timetable &amp; transport
                         </li>
                         <li className="flex items-center gap-1.5 text-emerald-600 font-semibold">
-                          <Check className="w-3.5 h-3.5" /> Important school data in one place
+                          <Check className="w-3.5 h-3.5" /> Important school
+                          data in one place
                         </li>
                       </ul>
                     </div>
@@ -524,7 +647,10 @@ export default function BlogChapterDetail({
                       Reducing Friction Across the Entire School Day
                     </h3>
                     <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                      Rather than expecting staff to move between registers, files and disconnected applications, a well-designed digital ecosystem makes important school information easier to access from one place.
+                      Rather than expecting staff to move between registers,
+                      files and disconnected applications, a well-designed
+                      digital ecosystem makes important school information
+                      easier to access from one place.
                     </p>
                   </div>
                 </article>
@@ -544,7 +670,9 @@ export default function BlogChapterDetail({
                       <span>&bull;</span>
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
-                      <span className="text-neutral-700 font-semibold">School For Schools</span>
+                      <span className="text-neutral-700 font-semibold">
+                        School For Schools
+                      </span>
                     </div>
                   </div>
 
@@ -561,15 +689,28 @@ export default function BlogChapterDetail({
 
                   <div className="space-y-4 text-sm sm:text-base text-neutral-700 leading-relaxed">
                     <p>
-                      SchoolsOS includes <strong className="text-neutral-900 font-bold">SOFISTO</strong>, a built-in AI chatbot designed to help teachers and administrators find school information more quickly. Users can ask SOFISTO questions in plain English instead of searching through multiple screens.
+                      SchoolsOS includes{" "}
+                      <strong className="text-neutral-900 font-bold">
+                        SOFISTO
+                      </strong>
+                      , a built-in AI chatbot designed to help teachers and
+                      administrators find school information more quickly. Users
+                      can ask SOFISTO questions in plain English instead of
+                      searching through multiple screens.
                     </p>
                     <p>
-                      The platform identifies student details, timetables, attendance summaries, exam marks and transport information as examples of information the chatbot can help users access.
+                      The platform identifies student details, timetables,
+                      attendance summaries, exam marks and transport information
+                      as examples of information the chatbot can help users
+                      access.
                     </p>
 
                     <div className="p-5 rounded-2xl bg-orange-50/60 border-l-4 border-[#f48120] border-y border-r border-orange-200/60">
                       <blockquote className="text-base font-serif italic text-neutral-900 leading-relaxed">
-                        &ldquo;Instead of thinking about where the information is stored, the user can focus on what they want to know. That is one practical way AI can become useful in school administration.&rdquo;
+                        &ldquo;Instead of thinking about where the information
+                        is stored, the user can focus on what they want to know.
+                        That is one practical way AI can become useful in school
+                        administration.&rdquo;
                       </blockquote>
                       <div className="mt-2 text-xs uppercase font-mono tracking-wider text-[#f48120] font-bold">
                         School For Schools AI Philosophy
@@ -577,7 +718,10 @@ export default function BlogChapterDetail({
                     </div>
 
                     <p>
-                      AI in a school management system should not exist merely because artificial intelligence is popular. Its value depends on whether it can remove unnecessary steps from genuine tasks.
+                      AI in a school management system should not exist merely
+                      because artificial intelligence is popular. Its value
+                      depends on whether it can remove unnecessary steps from
+                      genuine tasks.
                     </p>
                   </div>
                 </article>
@@ -597,7 +741,9 @@ export default function BlogChapterDetail({
                       <span>&bull;</span>
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
-                      <span className="text-neutral-700 font-semibold">School For Schools</span>
+                      <span className="text-neutral-700 font-semibold">
+                        School For Schools
+                      </span>
                     </div>
                   </div>
 
@@ -614,15 +760,26 @@ export default function BlogChapterDetail({
 
                   <div className="space-y-4 text-sm sm:text-base text-neutral-700 leading-relaxed">
                     <p>
-                      Alongside teaching, lesson preparation and student support, teachers regularly interact with attendance records, timetables, assignments, marks, reports, messages and other administrative information.
+                      Alongside teaching, lesson preparation and student
+                      support, teachers regularly interact with attendance
+                      records, timetables, assignments, marks, reports, messages
+                      and other administrative information.
                     </p>
                     <div className="p-5 rounded-2xl bg-white border border-neutral-200 shadow-2xs space-y-2">
                       <div className="flex items-center gap-2 text-neutral-900 font-bold text-sm sm:text-base">
                         <HeartHandshake className="w-4 h-4 text-[#f48120]" />
-                        <span>Technology Supports Strengths, It Does Not Replace Them</span>
+                        <span>
+                          Technology Supports Strengths, It Does Not Replace
+                          Them
+                        </span>
                       </div>
                       <p className="text-xs text-neutral-600 leading-relaxed">
-                        The goal is not to automate the role of a teacher. Teaching depends on judgement, empathy, subject expertise and human relationships. Technology is most useful when it supports those strengths by making routine digital and administrative tasks easier to manage.
+                        The goal is not to automate the role of a teacher.
+                        Teaching depends on judgement, empathy, subject
+                        expertise and human relationships. Technology is most
+                        useful when it supports those strengths by making
+                        routine digital and administrative tasks easier to
+                        manage.
                       </p>
                     </div>
                   </div>
@@ -643,7 +800,9 @@ export default function BlogChapterDetail({
                       <span>&bull;</span>
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
-                      <span className="text-neutral-700 font-semibold">School For Schools</span>
+                      <span className="text-neutral-700 font-semibold">
+                        School For Schools
+                      </span>
                     </div>
                   </div>
 
@@ -654,7 +813,8 @@ export default function BlogChapterDetail({
                         <span>For School Leaders</span>
                       </div>
                       <p className="text-[11px] text-neutral-500 leading-relaxed">
-                        Operational visibility across school processes to guide institutional direction with reliable information.
+                        Operational visibility across school processes to guide
+                        institutional direction with reliable information.
                       </p>
                     </div>
 
@@ -664,7 +824,8 @@ export default function BlogChapterDetail({
                         <span>For Administrators</span>
                       </div>
                       <p className="text-[11px] text-neutral-500 leading-relaxed">
-                        Easier access to information throughout the day without repetitive searching across separate files.
+                        Easier access to information throughout the day without
+                        repetitive searching across separate files.
                       </p>
                     </div>
 
@@ -674,7 +835,8 @@ export default function BlogChapterDetail({
                         <span>For Teachers</span>
                       </div>
                       <p className="text-[11px] text-neutral-500 leading-relaxed">
-                        Frequently used functions—attendance, timetables, and homework—in a straightforward digital environment.
+                        Frequently used functions—attendance, timetables, and
+                        homework—in a straightforward digital environment.
                       </p>
                     </div>
 
@@ -684,7 +846,8 @@ export default function BlogChapterDetail({
                         <span>For Parents &amp; Students</span>
                       </div>
                       <p className="text-[11px] text-neutral-500 leading-relaxed">
-                        Clear access to timetables, homework, transport updates, and notifications through the mobile application.
+                        Clear access to timetables, homework, transport updates,
+                        and notifications through the mobile application.
                       </p>
                     </div>
                   </div>
@@ -715,7 +878,9 @@ export default function BlogChapterDetail({
                       <span>&bull;</span>
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
-                      <span className="text-neutral-700 font-semibold">School For Schools</span>
+                      <span className="text-neutral-700 font-semibold">
+                        School For Schools
+                      </span>
                     </div>
                   </div>
 
@@ -731,14 +896,21 @@ export default function BlogChapterDetail({
 
                   <div className="space-y-4 text-sm sm:text-base text-neutral-700 leading-relaxed">
                     <p>
-                      A future-ready school adopts useful technologies without losing sight of what education is ultimately about: <em className="text-neutral-900 font-medium">students, teachers, learning and human development.</em>
+                      A future-ready school adopts useful technologies without
+                      losing sight of what education is ultimately about:{" "}
+                      <em className="text-neutral-900 font-medium">
+                        students, teachers, learning and human development.
+                      </em>
                     </p>
                     <div className="p-5 rounded-2xl bg-white border-l-4 border-[#f48120] border-y border-r border-neutral-200 shadow-2xs">
                       <span className="text-xs font-bold uppercase tracking-wider text-[#f48120] block mb-1">
                         The Evaluative Standard
                       </span>
                       <p className="font-semibold text-neutral-900 italic text-sm sm:text-base leading-relaxed">
-                        &ldquo;Technology should solve problems before it creates new possibilities. That is a useful standard against which any school management system can be evaluated.&rdquo;
+                        &ldquo;Technology should solve problems before it
+                        creates new possibilities. That is a useful standard
+                        against which any school management system can be
+                        evaluated.&rdquo;
                       </p>
                     </div>
                   </div>
@@ -756,13 +928,14 @@ export default function BlogChapterDetail({
                       6 Core Everyday Management Pillars
                     </h1>
                     <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                      Intuitive tools bringing frequently used school functions into a unified digital environment:
+                      Intuitive tools bringing frequently used school functions
+                      into a unified digital environment:
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {CORE_PILLARS.map((pillar, idx) => {
-                      const IconComp = pillar.icon
+                      const IconComp = pillar.icon;
                       return (
                         <div
                           key={idx}
@@ -777,21 +950,26 @@ export default function BlogChapterDetail({
                                 {pillar.category}
                               </span>
                             </div>
-                            <h3 className="text-sm font-bold text-neutral-900 mb-1.5">{pillar.title}</h3>
+                            <h3 className="text-sm font-bold text-neutral-900 mb-1.5">
+                              {pillar.title}
+                            </h3>
                             <p className="text-xs text-neutral-500 leading-relaxed mb-3">
                               {pillar.description}
                             </p>
                           </div>
                           <div className="pt-2.5 border-t border-neutral-100 space-y-1">
                             {pillar.points.map((pt, pIdx) => (
-                              <div key={pIdx} className="flex items-center gap-1.5 text-xs text-neutral-700">
+                              <div
+                                key={pIdx}
+                                className="flex items-center gap-1.5 text-xs text-neutral-700"
+                              >
                                 <CheckCircle2 className="w-3 h-3 text-[#f48120] shrink-0" />
                                 <span>{pt}</span>
                               </div>
                             ))}
                           </div>
                         </div>
-                      )
+                      );
                     })}
                   </div>
                 </article>
@@ -815,14 +993,26 @@ export default function BlogChapterDetail({
                         className="p-4 rounded-xl bg-neutral-50/70 border border-neutral-200/90 grid grid-cols-1 md:grid-cols-2 gap-3"
                       >
                         <div className="space-y-1">
-                          <span className="text-[10px] uppercase font-mono text-rose-600 font-bold">Traditional</span>
-                          <h4 className="text-xs font-bold text-neutral-900">{col.traditionalTitle}</h4>
-                          <p className="text-xs text-neutral-600">{col.traditionalDesc}</p>
+                          <span className="text-[10px] uppercase font-mono text-rose-600 font-bold">
+                            Traditional
+                          </span>
+                          <h4 className="text-xs font-bold text-neutral-900">
+                            {col.traditionalTitle}
+                          </h4>
+                          <p className="text-xs text-neutral-600">
+                            {col.traditionalDesc}
+                          </p>
                         </div>
                         <div className="space-y-1 md:border-l md:border-neutral-200 md:pl-3">
-                          <span className="text-[10px] uppercase font-mono text-emerald-600 font-bold">SchoolsOS</span>
-                          <h4 className="text-xs font-bold text-neutral-900">{col.schoolsOSTitle}</h4>
-                          <p className="text-xs text-neutral-700">{col.schoolsOSDesc}</p>
+                          <span className="text-[10px] uppercase font-mono text-emerald-600 font-bold">
+                            SchoolsOS
+                          </span>
+                          <h4 className="text-xs font-bold text-neutral-900">
+                            {col.schoolsOSTitle}
+                          </h4>
+                          <p className="text-xs text-neutral-700">
+                            {col.schoolsOSDesc}
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -834,13 +1024,19 @@ export default function BlogChapterDetail({
                 <article className="flex flex-col gap-6 sm:gap-8">
                   <div className="flex flex-col gap-2.5">
                     <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-neutral-900 tracking-tight">
-                      {(strapiFaqs && strapiFaqs.length > 0 ? strapiFaqs.length : FAQS.length)} Official FAQs
+                      {strapiFaqs && strapiFaqs.length > 0
+                        ? strapiFaqs.length
+                        : FAQS.length}{" "}
+                      Official FAQs
                     </h1>
                   </div>
 
                   <div className="flex flex-col gap-2.5">
-                    {(strapiFaqs && strapiFaqs.length > 0 ? strapiFaqs : FAQS).map((faq, index) => {
-                      const isOpen = openFaqIndex === index
+                    {(strapiFaqs && strapiFaqs.length > 0
+                      ? strapiFaqs
+                      : FAQS
+                    ).map((faq, index) => {
+                      const isOpen = openFaqIndex === index;
                       return (
                         <div
                           key={index}
@@ -848,10 +1044,14 @@ export default function BlogChapterDetail({
                         >
                           <button
                             type="button"
-                            onClick={() => setOpenFaqIndex(isOpen ? null : index)}
+                            onClick={() =>
+                              setOpenFaqIndex(isOpen ? null : index)
+                            }
                             className="w-full p-4 text-left flex items-center justify-between gap-3 cursor-pointer"
                           >
-                            <h3 className="text-xs sm:text-sm font-bold text-neutral-900">{faq.q}</h3>
+                            <h3 className="text-xs sm:text-sm font-bold text-neutral-900">
+                              {faq.q}
+                            </h3>
                             <ChevronDown
                               className={`w-4 h-4 text-neutral-400 shrink-0 transition-transform ${
                                 isOpen ? "rotate-180 text-[#f48120]" : ""
@@ -864,7 +1064,7 @@ export default function BlogChapterDetail({
                             </div>
                           )}
                         </div>
-                      )
+                      );
                     })}
                   </div>
                 </article>
@@ -875,9 +1075,9 @@ export default function BlogChapterDetail({
           {/* ========================================================================= */}
           {/* RIGHT COLUMN: SIDEBAR WITH UNSELECTED CHAPTER CARDS (LIKE REFERENCE)      */}
           {/* ========================================================================= */}
-          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-[84px] lg:self-start">
             {/* Unselected Chapters Card Container */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs">
+            <div className="bg-white rounded-2xl sm:rounded-3xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs lg:max-h-[calc(100vh-104px)] lg:overflow-y-auto">
               <div className="flex items-center justify-between pb-3.5 border-b border-neutral-100 mb-2">
                 <h3 className="font-bold text-neutral-900 text-sm sm:text-base">
                   {currentChapter ? "Other Chapters" : "Guide Chapters"}
@@ -926,13 +1126,15 @@ export default function BlogChapterDetail({
                                 {item.category}
                               </span>
                             )}
-                            {item.category && item.readTime && <span>&bull;</span>}
+                            {item.category && item.readTime && (
+                              <span>&bull;</span>
+                            )}
                             {item.readTime && <span>{item.readTime}</span>}
                           </div>
                         )}
                       </div>
                     </Link>
-                  )
+                  );
                 })}
               </div>
             </div>
@@ -953,10 +1155,10 @@ export default function BlogChapterDetail({
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         onSelect={(sectionId) => {
-          window.location.href = `/blog/${sectionId}`
+          window.location.href = `/blog/${sectionId}`;
         }}
       />
       <BlogAskAiWidget />
     </div>
-  )
+  );
 }

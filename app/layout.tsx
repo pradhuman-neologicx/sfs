@@ -1,58 +1,69 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Analytics } from "@vercel/analytics/next"
-import { Inter, Montserrat } from "next/font/google"
-import "./globals.css"
-import Navbar from "@/components/navbar"
-import GlobalPreloader from "@/components/global-preloader"
-import ScrollToTop from "@/components/ScrollToTop"
-import DeferredAnalytics from "@/components/deferred-analytics"
+import type React from "react";
+import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { Inter, Montserrat } from "next/font/google";
+import "./globals.css";
+import Navbar from "@/components/navbar";
+import GlobalPreloader from "@/components/global-preloader";
+import ScrollToTop from "@/components/ScrollToTop";
+import DeferredAnalytics from "@/components/deferred-analytics";
 
-import { getStrapiMediaUrl, getStrapiHeaders, getStrapiUrl, STRAPI_CONFIG } from "@/lib/strapi"
+import {
+  getStrapiMediaUrl,
+  getStrapiHeaders,
+  getStrapiUrl,
+  STRAPI_CONFIG,
+} from "@/lib/strapi";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
   adjustFontFallback: true,
-})
+});
 
 const montserrat = Montserrat({
   subsets: ["latin"],
   variable: "--font-montserrat",
   display: "swap",
   adjustFontFallback: true,
-})
+});
 
-async function getFaviconData(): Promise<{ url: string; mimeType?: string } | null> {
+async function getFaviconData(): Promise<{
+  url: string;
+  mimeType?: string;
+} | null> {
   try {
-    const url = getStrapiUrl('/api/fav-icons?populate=*')
+    const url = getStrapiUrl("/api/fav-icons?populate=*");
     const res = await fetch(url, {
       headers: getStrapiHeaders(),
-      next: { revalidate: 3600 }
-    })
-    if (!res.ok) return null
-    const json = await res.json()
-    const item = json?.data?.[0]
-    const iconObj = Array.isArray(item?.FavIcon) ? item.FavIcon[0] : item?.FavIcon
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const item = json?.data?.[0];
+    const iconObj = Array.isArray(item?.FavIcon)
+      ? item.FavIcon[0]
+      : item?.FavIcon;
     if (iconObj?.url) {
       return {
         url: getStrapiMediaUrl(iconObj.url),
         mimeType: iconObj.mime || undefined,
-      }
+      };
     }
   } catch (error) {
-    console.error("Error fetching favicon from Strapi:", error)
+    console.error("Error fetching favicon from Strapi:", error);
   }
-  return null
+  return null;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const favicon = await getFaviconData()
+  const favicon = await getFaviconData();
 
   return {
     title: "School For Schools",
-    description: "Combining expertise in education with cutting-edge technology",
+    description:
+      "Combining expertise in education with cutting-edge technology",
     icons: favicon?.url
       ? {
           icon: [{ url: favicon.url, type: favicon.mimeType }],
@@ -63,10 +74,14 @@ export async function generateMetadata(): Promise<Metadata> {
     verification: {
       google: "FLtUwtyoMVJp_uuWftjl0Ei2IREgYtJXrDNH1BW9eB8",
     },
-  }
+  };
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" className={`${inter.variable} ${montserrat.variable}`}>
       <head>
@@ -78,10 +93,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Preconnect to Meta Pixel origin for faster script load */}
         <link rel="dns-prefetch" href="https://connect.facebook.net" />
         {/* Preload logo and LCP-critical background image with highest priority */}
-        <link rel="preload" href="/images/logo.png" as="image" fetchPriority="high" />
-        <link rel="preload" href="/images/banner vector.svg" as="image" type="image/svg+xml" fetchPriority="high" />
+        <link
+          rel="preload"
+          href="/images/logo.png"
+          as="image"
+          fetchPriority="high"
+        />
+        <link
+          rel="preload"
+          href="/images/banner vector.svg"
+          as="image"
+          type="image/svg+xml"
+          fetchPriority="high"
+        />
       </head>
-      <body className="font-sans antialiased scrollbar-hide">
+      <body
+        className="font-sans antialiased scrollbar-hide"
+        suppressHydrationWarning
+      >
         <DeferredAnalytics />
         <noscript>
           <iframe
@@ -110,5 +139,5 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </GlobalPreloader>
       </body>
     </html>
-  )
+  );
 }
