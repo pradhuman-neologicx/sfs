@@ -13,7 +13,6 @@ export default function ContactPage() {
         <MapSection />
       </main>
       <SupportSection />
-      <p>abc</p>
       <Footer />
     </div>
   );
