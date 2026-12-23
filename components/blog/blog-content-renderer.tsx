@@ -77,7 +77,160 @@ function renderPullQuote(text: string, key: number) {
   );
 }
 
-function renderBlockChildren(children: unknown[]): ReactNode[] {
+function isTableRowLine(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed.startsWith("|") && trimmed.endsWith("|") && trimmed.length >= 3;
+}
+
+function splitTableRowCells(line: string): string[] {
+  const trimmed = line.trim();
+  const inner = trimmed.slice(1, -1);
+  return inner.split(/(?<!\\)\|/).map((cell) => cell.replace(/\\\|/g, "|").trim());
+}
+
+type TableAlignment = "left" | "center" | "right";
+
+function parseTableSeparatorRow(line: string): TableAlignment[] | null {
+  if (!isTableRowLine(line)) return null;
+  const cells = splitTableRowCells(line);
+  if (cells.length === 0) return null;
+  const alignments: TableAlignment[] = [];
+  for (const cell of cells) {
+    if (!/^:?-+:?$/.test(cell)) return null;
+    if (cell.startsWith(":") && cell.endsWith(":")) {
+      alignments.push("center");
+    } else if (cell.endsWith(":")) {
+      alignments.push("right");
+    } else {
+      alignments.push("left");
+    }
+  }
+  return alignments;
+}
+
+function splitBlockChildrenIntoTableCells(children: unknown[]): unknown[][] {
+  const cells: unknown[][] = [[]];
+
+  for (const rawChild of children) {
+    if (!isStrapiRecord(rawChild)) continue;
+    if (rawChild.type === "link" || typeof rawChild.text !== "string") {
+      cells[cells.length - 1].push(rawChild);
+      continue;
+    }
+
+    const parts = rawChild.text.split(/(?<!\\)\|/);
+    parts.forEach((part, partIdx) => {
+      if (partIdx > 0) {
+        cells.push([]);
+      }
+      const cleaned = part.replace(/\\\|/g, "|");
+      if (cleaned) {
+        cells[cells.length - 1].push({ ...rawChild, text: cleaned });
+      }
+    });
+  }
+
+  // Drop outer empty cells created by leading and trailing '|'
+  if (cells.length > 0 && extractPlainText(cells[0]).trim() === "") {
+    cells.shift();
+  }
+  if (
+    cells.length > 0 &&
+    extractPlainText(cells[cells.length - 1]).trim() === ""
+  ) {
+    cells.pop();
+  }
+
+  return cells;
+}
+
+function getAlignmentClass(alignment: TableAlignment | undefined): string {
+  if (alignment === "center") return "text-center";
+  if (alignment === "right") return "text-right";
+  return "text-left";
+}
+
+function renderMarkdownTable(
+  headerCells: ReactNode[],
+  bodyRows: ReactNode[][],
+  alignments: TableAlignment[],
+  key: number
+) {
+  const colCount = headerCells.length;
+  return (
+    <div
+      key={key}
+      className="my-6 overflow-x-auto rounded-2xl border border-neutral-200/90 bg-white shadow-2xs"
+    >
+      <table className="w-full min-w-[480px] border-collapse text-sm sm:text-base">
+        <thead className="bg-neutral-50 border-b border-neutral-200">
+          <tr>
+            {headerCells.map((cell, cIdx) => (
+              <th
+                key={cIdx}
+                className={`px-4 py-3 font-bold text-neutral-900 border-r border-neutral-200/80 last:border-r-0 align-top ${getAlignmentClass(
+                  alignments[cIdx]
+                )}`}
+              >
+                {cell}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {bodyRows.map((row, rIdx) => (
+            <tr
+              key={rIdx}
+              className="border-b border-neutral-200/80 last:border-b-0 even:bg-neutral-50/40"
+            >
+              {Array.from({ length: colCount }).map((_, cIdx) => (
+                <td
+                  key={cIdx}
+                  className={`px-4 py-3 text-neutral-700 border-r border-neutral-200/80 last:border-r-0 align-top leading-relaxed ${getAlignmentClass(
+                    alignments[cIdx]
+                  )}`}
+                >
+                  {row[cIdx] ?? null}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function parseMarkdownTableFromLines(text: string, key: number): ReactNode | null {
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (lines.length < 2) return null;
+  if (!isTableRowLine(lines[0])) return null;
+
+  const alignments = parseTableSeparatorRow(lines[1]);
+  if (!alignments) return null;
+
+  const rawHeaders = splitTableRowCells(lines[0]);
+  if (rawHeaders.length !== alignments.length) return null;
+
+  const bodyLines = lines.slice(2);
+  if (bodyLines.some((line) => !isTableRowLine(line))) return null;
+
+  const headerCells = rawHeaders.map((cell) => renderInlineFormatting(cell));
+  const bodyRows = bodyLines.map((line) =>
+    splitTableRowCells(line).map((cell) => renderInlineFormatting(cell))
+  );
+
+  return renderMarkdownTable(headerCells, bodyRows, alignments, key);
+}
+
+function renderBlockChildren(
+  children: unknown[],
+  parseMarkdown = false
+): ReactNode[] {
   return children.map((rawChild, idx) => {
     if (!isStrapiRecord(rawChild)) return null;
 
@@ -98,7 +251,7 @@ function renderBlockChildren(children: unknown[]): ReactNode[] {
           rel={target === "_blank" ? "noopener noreferrer" : undefined}
           className="text-[#f48120] hover:underline font-medium"
         >
-          {renderBlockChildren(linkChildren)}
+          {renderBlockChildren(linkChildren, parseMarkdown)}
         </a>
       );
     }
@@ -106,7 +259,7 @@ function renderBlockChildren(children: unknown[]): ReactNode[] {
     const text = typeof rawChild.text === "string" ? rawChild.text : "";
     if (!text) return null;
 
-    let node: ReactNode = text;
+    let node: ReactNode = parseMarkdown ? renderInlineFormatting(text) : text;
     if (rawChild.code) {
       node = (
         <code className="px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-900 font-mono text-[0.9em]">
@@ -132,17 +285,20 @@ function renderBlockChildren(children: unknown[]): ReactNode[] {
 }
 
 function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
-  return blocks.map((rawBlock, idx) => {
-    if (!isStrapiRecord(rawBlock)) return null;
+  const rendered: ReactNode[] = [];
+
+  for (let idx = 0; idx < blocks.length; idx++) {
+    const rawBlock = blocks[idx];
+    if (!isStrapiRecord(rawBlock)) continue;
 
     const children = Array.isArray(rawBlock.children) ? rawBlock.children : [];
     const plainText = extractPlainText(children).trim();
 
     if (rawBlock.type === "heading") {
-      if (!plainText || isDuplicateTitle(plainText, idx, title)) return null;
+      if (!plainText || isDuplicateTitle(plainText, idx, title)) continue;
       const level = typeof rawBlock.level === "number" ? rawBlock.level : 2;
       if (level <= 2) {
-        return (
+        rendered.push(
           <h2
             key={idx}
             className="text-xl sm:text-2xl font-bold text-neutral-900 mt-8 mb-3 tracking-tight"
@@ -150,9 +306,10 @@ function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
             {renderBlockChildren(children)}
           </h2>
         );
+        continue;
       }
       if (level === 3) {
-        return (
+        rendered.push(
           <h3
             key={idx}
             className="text-lg sm:text-xl font-bold text-neutral-900 mt-6 mb-2 tracking-tight"
@@ -160,8 +317,9 @@ function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
             {renderBlockChildren(children)}
           </h3>
         );
+        continue;
       }
-      return (
+      rendered.push(
         <h4
           key={idx}
           className="text-base sm:text-lg font-bold text-neutral-900 mt-5 mb-2 tracking-tight"
@@ -169,14 +327,68 @@ function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
           {renderBlockChildren(children)}
         </h4>
       );
+      continue;
     }
 
     if (rawBlock.type === "paragraph") {
-      if (!plainText || isDuplicateTitle(plainText, idx, title)) return null;
-      if (isPullQuoteText(plainText)) {
-        return renderPullQuote(plainText, idx);
+      if (!plainText || isDuplicateTitle(plainText, idx, title)) continue;
+
+      // Single paragraph block containing a multi-line Markdown table
+      const multiLineTable = parseMarkdownTableFromLines(plainText, idx);
+      if (multiLineTable) {
+        rendered.push(multiLineTable);
+        continue;
       }
-      return (
+
+      // Consecutive paragraph blocks representing a Markdown table (Strapi splits rows on Enter)
+      if (isTableRowLine(plainText) && idx + 1 < blocks.length) {
+        const nextBlock = blocks[idx + 1];
+        if (isStrapiRecord(nextBlock) && nextBlock.type === "paragraph") {
+          const nextChildren = Array.isArray(nextBlock.children)
+            ? nextBlock.children
+            : [];
+          const nextText = extractPlainText(nextChildren).trim();
+          const alignments = parseTableSeparatorRow(nextText);
+          const rawHeaderCells = splitBlockChildrenIntoTableCells(children);
+
+          if (alignments && rawHeaderCells.length === alignments.length) {
+            const headerCells = rawHeaderCells.map((cell) =>
+              renderBlockChildren(cell, true)
+            );
+            const bodyRows: ReactNode[][] = [];
+            let rowIdx = idx + 2;
+
+            while (rowIdx < blocks.length) {
+              const rowBlock = blocks[rowIdx];
+              if (!isStrapiRecord(rowBlock) || rowBlock.type !== "paragraph") {
+                break;
+              }
+              const rowChildren = Array.isArray(rowBlock.children)
+                ? rowBlock.children
+                : [];
+              const rowText = extractPlainText(rowChildren).trim();
+              if (!isTableRowLine(rowText)) break;
+              const rowCells = splitBlockChildrenIntoTableCells(
+                rowChildren
+              ).map((cell) => renderBlockChildren(cell, true));
+              bodyRows.push(rowCells);
+              rowIdx++;
+            }
+
+            rendered.push(
+              renderMarkdownTable(headerCells, bodyRows, alignments, idx)
+            );
+            idx = rowIdx - 1;
+            continue;
+          }
+        }
+      }
+
+      if (isPullQuoteText(plainText)) {
+        rendered.push(renderPullQuote(plainText, idx));
+        continue;
+      }
+      rendered.push(
         <p
           key={idx}
           className="text-sm sm:text-base text-neutral-700 leading-relaxed font-normal"
@@ -184,12 +396,13 @@ function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
           {renderBlockChildren(children)}
         </p>
       );
+      continue;
     }
 
     if (rawBlock.type === "image" && isStrapiRecord(rawBlock.image)) {
       const rawUrl =
         typeof rawBlock.image.url === "string" ? rawBlock.image.url : "";
-      if (!rawUrl) return null;
+      if (!rawUrl) continue;
       const imageUrl = getStrapiMediaUrl(rawUrl);
       const alt =
         typeof rawBlock.image.alternativeText === "string" &&
@@ -204,7 +417,7 @@ function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
           ? rawBlock.image.caption
           : null;
 
-      return (
+      rendered.push(
         <figure key={idx} className="my-6">
           <img
             src={imageUrl}
@@ -219,12 +432,13 @@ function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
           )}
         </figure>
       );
+      continue;
     }
 
     if (rawBlock.type === "list") {
       const isOrdered = rawBlock.format === "ordered";
       const ListTag = isOrdered ? "ol" : "ul";
-      return (
+      rendered.push(
         <ListTag
           key={idx}
           className={`pl-5 space-y-2 text-sm sm:text-base text-neutral-700 leading-relaxed ${
@@ -240,16 +454,23 @@ function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
           })}
         </ListTag>
       );
+      continue;
     }
 
     if (rawBlock.type === "quote") {
-      if (!plainText) return null;
-      return renderPullQuote(plainText, idx);
+      if (!plainText) continue;
+      rendered.push(renderPullQuote(plainText, idx));
+      continue;
     }
 
     if (rawBlock.type === "code") {
-      if (!plainText) return null;
-      return (
+      if (!plainText) continue;
+      const tableFromCode = parseMarkdownTableFromLines(plainText, idx);
+      if (tableFromCode) {
+        rendered.push(tableFromCode);
+        continue;
+      }
+      rendered.push(
         <pre
           key={idx}
           className="my-4 p-4 rounded-xl bg-neutral-900 text-neutral-100 text-xs sm:text-sm overflow-x-auto"
@@ -257,10 +478,11 @@ function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
           <code>{plainText}</code>
         </pre>
       );
+      continue;
     }
+  }
 
-    return null;
-  });
+  return rendered;
 }
 
 export function renderStrapiContent(content: unknown, title?: string) {
@@ -281,6 +503,12 @@ export function renderStrapiContent(content: unknown, title?: string) {
     // Avoid repeating article headline if it appears as the first line of content
     if (isDuplicateTitle(para, idx, title)) {
       return null;
+    }
+
+    // Markdown table
+    const table = parseMarkdownTableFromLines(para, idx);
+    if (table) {
+      return table;
     }
 
     // Markdown H3
