@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { extractPlainText, isStrapiRecord } from "@/lib/strapi-rich-text";
 import { getStrapiMediaUrl } from "@/lib/strapi";
 
@@ -101,8 +101,10 @@ function parseTableSeparatorRow(line: string): TableAlignment[] | null {
       alignments.push("center");
     } else if (cell.endsWith(":")) {
       alignments.push("right");
-    } else {
+    } else if (cell.startsWith(":")) {
       alignments.push("left");
+    } else {
+      alignments.push("center");
     }
   }
   return alignments;
@@ -145,9 +147,9 @@ function splitBlockChildrenIntoTableCells(children: unknown[]): unknown[][] {
 }
 
 function getAlignmentClass(alignment: TableAlignment | undefined): string {
-  if (alignment === "center") return "text-center";
+  if (alignment === "left") return "text-left";
   if (alignment === "right") return "text-right";
-  return "text-left";
+  return "text-center";
 }
 
 function renderMarkdownTable(
@@ -168,7 +170,7 @@ function renderMarkdownTable(
             {headerCells.map((cell, cIdx) => (
               <th
                 key={cIdx}
-                className={`px-4 py-3 font-bold text-neutral-900 border-r border-neutral-200/80 last:border-r-0 align-top ${getAlignmentClass(
+                className={`px-4 py-3 font-bold text-neutral-900 border-r border-neutral-200/80 last:border-r-0 align-middle ${getAlignmentClass(
                   alignments[cIdx]
                 )}`}
               >
@@ -186,7 +188,7 @@ function renderMarkdownTable(
               {Array.from({ length: colCount }).map((_, cIdx) => (
                 <td
                   key={cIdx}
-                  className={`px-4 py-3 text-neutral-700 border-r border-neutral-200/80 last:border-r-0 align-top leading-relaxed ${getAlignmentClass(
+                  className={`px-4 py-3 text-neutral-700 border-r border-neutral-200/80 last:border-r-0 align-middle leading-relaxed ${getAlignmentClass(
                     alignments[cIdx]
                   )}`}
                 >
@@ -280,7 +282,7 @@ function renderBlockChildren(
       node = <s className="line-through">{node}</s>;
     }
 
-    return <span key={idx}>{node}</span>;
+    return <Fragment key={idx}>{node}</Fragment>;
   });
 }
 
