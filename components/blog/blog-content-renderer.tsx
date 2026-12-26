@@ -34,21 +34,22 @@ function isSafeHref(url: string): boolean {
   );
 }
 
-function isDuplicateTitle(text: string, idx: number, title?: string): boolean {
-  if (!title) return false;
-  const normalizedText = text
-    .replace(/^#+\s*/, "")
-    .toLowerCase()
-    .trim();
-  const normalizedTitle = title.toLowerCase().trim();
-  return (
-    text.toLowerCase().trim() === normalizedTitle ||
-    normalizedText === normalizedTitle ||
-    (idx === 0 &&
-      text.length < 120 &&
-      text.toLowerCase().includes(normalizedTitle.slice(0, 30)))
-  );
-}
+// Temporarily disabled so headings matching the article title still render in content.
+// function isDuplicateTitle(text: string, idx: number, title?: string): boolean {
+//   if (!title) return false;
+//   const normalizedText = text
+//     .replace(/^#+\s*/, "")
+//     .toLowerCase()
+//     .trim();
+//   const normalizedTitle = title.toLowerCase().trim();
+//   return (
+//     text.toLowerCase().trim() === normalizedTitle ||
+//     normalizedText === normalizedTitle ||
+//     (idx === 0 &&
+//       text.length < 120 &&
+//       text.toLowerCase().includes(normalizedTitle.slice(0, 30)))
+//   );
+// }
 
 function isPullQuoteText(text: string): boolean {
   return (
@@ -297,7 +298,8 @@ function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
     const plainText = extractPlainText(children).trim();
 
     if (rawBlock.type === "heading") {
-      if (!plainText || isDuplicateTitle(plainText, idx, title)) continue;
+      if (!plainText) continue;
+      // if (isDuplicateTitle(plainText, idx, title)) continue;
       const level = typeof rawBlock.level === "number" ? rawBlock.level : 2;
       if (level <= 2) {
         rendered.push(
@@ -333,7 +335,8 @@ function renderStrapiBlocks(blocks: unknown[], title?: string): ReactNode[] {
     }
 
     if (rawBlock.type === "paragraph") {
-      if (!plainText || isDuplicateTitle(plainText, idx, title)) continue;
+      if (!plainText) continue;
+      // if (isDuplicateTitle(plainText, idx, title)) continue;
 
       // Single paragraph block containing a multi-line Markdown table
       const multiLineTable = parseMarkdownTableFromLines(plainText, idx);
@@ -503,9 +506,9 @@ export function renderStrapiContent(content: unknown, title?: string) {
 
   return paragraphs.map((para, idx) => {
     // Avoid repeating article headline if it appears as the first line of content
-    if (isDuplicateTitle(para, idx, title)) {
-      return null;
-    }
+    // if (isDuplicateTitle(para, idx, title)) {
+    //   return null;
+    // }
 
     // Markdown table
     const table = parseMarkdownTableFromLines(para, idx);
