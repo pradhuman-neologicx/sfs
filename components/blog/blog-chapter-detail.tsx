@@ -350,7 +350,7 @@ export default function BlogChapterDetail({
                     </h1>
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
-                      <span>&bull;</span>
+                      {/* <span>&bull;</span> */}
                       <span>
                         {strapiItem.readTime ||
                           currentChapter?.readTime ||
@@ -442,7 +442,7 @@ export default function BlogChapterDetail({
                     </h1>
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
-                      <span>&bull;</span>
+                      {/* <span>&bull;</span> */}
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
@@ -540,7 +540,7 @@ export default function BlogChapterDetail({
                     </h1>
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
-                      <span>&bull;</span>
+                      {/* <span>&bull;</span> */}
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
@@ -657,7 +657,7 @@ export default function BlogChapterDetail({
                     </h1>
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
-                      <span>&bull;</span>
+                      {/* <span>&bull;</span> */}
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
@@ -728,7 +728,7 @@ export default function BlogChapterDetail({
                     </h1>
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
-                      <span>&bull;</span>
+                      {/* <span>&bull;</span> */}
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
@@ -787,7 +787,7 @@ export default function BlogChapterDetail({
                     </h1>
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
-                      <span>&bull;</span>
+                      {/* <span>&bull;</span> */}
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
@@ -865,7 +865,7 @@ export default function BlogChapterDetail({
                     </h1>
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
-                      <span>&bull;</span>
+                      {/* <span>&bull;</span> */}
                       <span>{chapter.readTime}</span>
                       <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
