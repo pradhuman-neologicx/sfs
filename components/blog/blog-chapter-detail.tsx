@@ -351,14 +351,14 @@ export default function BlogChapterDetail({
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
                       {/* <span>&bull;</span> */}
+                      <span className="text-neutral-700 font-semibold">
+                        School For Schools
+                      </span>
+                      <span>&bull;</span>
                       <span>
                         {strapiItem.readTime ||
                           currentChapter?.readTime ||
                           "2 min read"}
-                      </span>
-                      <span>&bull;</span>
-                      <span className="text-neutral-700 font-semibold">
-                        School For Schools
                       </span>
                     </div>
                   </div>
@@ -443,11 +443,11 @@ export default function BlogChapterDetail({
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
                       {/* <span>&bull;</span> */}
-                      <span>{chapter.readTime}</span>
-                      <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
                         School For Schools
                       </span>
+                      <span>&bull;</span>
+                      <span>{chapter.readTime}</span>
                     </div>
                   </div>
 
@@ -541,11 +541,11 @@ export default function BlogChapterDetail({
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
                       {/* <span>&bull;</span> */}
-                      <span>{chapter.readTime}</span>
-                      <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
                         School For Schools
                       </span>
+                      <span>&bull;</span>
+                      <span>{chapter.readTime}</span>
                     </div>
                   </div>
 
@@ -658,11 +658,11 @@ export default function BlogChapterDetail({
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
                       {/* <span>&bull;</span> */}
-                      <span>{chapter.readTime}</span>
-                      <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
                         School For Schools
                       </span>
+                      <span>&bull;</span>
+                      <span>{chapter.readTime}</span>
                     </div>
                   </div>
 
@@ -729,11 +729,11 @@ export default function BlogChapterDetail({
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
                       {/* <span>&bull;</span> */}
-                      <span>{chapter.readTime}</span>
-                      <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
                         School For Schools
                       </span>
+                      <span>&bull;</span>
+                      <span>{chapter.readTime}</span>
                     </div>
                   </div>
 
@@ -788,11 +788,11 @@ export default function BlogChapterDetail({
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
                       {/* <span>&bull;</span> */}
-                      <span>{chapter.readTime}</span>
-                      <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
                         School For Schools
                       </span>
+                      <span>&bull;</span>
+                      <span>{chapter.readTime}</span>
                     </div>
                   </div>
 
@@ -866,11 +866,11 @@ export default function BlogChapterDetail({
                     <div className="flex items-center gap-3 text-xs text-neutral-400 font-medium pt-1">
                       {/* <span>October 2024</span> */}
                       {/* <span>&bull;</span> */}
-                      <span>{chapter.readTime}</span>
-                      <span>&bull;</span>
                       <span className="text-neutral-700 font-semibold">
                         School For Schools
                       </span>
+                      <span>&bull;</span>
+                      <span>{chapter.readTime}</span>
                     </div>
                   </div>
 
