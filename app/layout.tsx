@@ -7,6 +7,8 @@ import Navbar from "@/components/navbar"
 import GlobalPreloader from "@/components/global-preloader"
 import ScrollToTop from "@/components/ScrollToTop"
 import DeferredAnalytics from "@/components/deferred-analytics"
+import EventLoadPopup from "@/components/event-load-popup"
+import { EVENT_POPUP_CONFIG } from "@/lib/event-popup-config"
 
 import { getStrapiMediaUrl, getStrapiHeaders, getStrapiUrl, STRAPI_CONFIG } from "@/lib/strapi"
 
@@ -106,6 +108,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
           {/* All page content */}
           {children}
+          {EVENT_POPUP_CONFIG.enabled && (
+            <EventLoadPopup config={EVENT_POPUP_CONFIG} />
+          )}
           {process.env.VERCEL === "1" && <Analytics />}
         </GlobalPreloader>
       </body>
