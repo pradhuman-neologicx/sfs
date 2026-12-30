@@ -21,7 +21,7 @@ export interface EventPopupConfig {
 }
 
 export const EVENT_POPUP_CONFIG: EventPopupConfig = {
-  enabled: false,
+  enabled: true,
   title: "SchoolsOS Presents The Future School Summit '27 by ET Education",
   description: "22nd Jan 2027 at Shangri-La, New Delhi. Limited seats available.",
   imageSrc: "/event/Website-Event-Popup.webp",
